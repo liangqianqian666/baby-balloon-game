@@ -1,0 +1,46 @@
+name: Visitor Alert
+
+on:
+  schedule:
+    - cron: "23 2 * * *" # 每天 UTC 02:23（北京时间 10:23）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check GoatCounter total visits
+        id: check
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          VISITOR_ALERT_THRESHOLD: ${{ vars.VISITOR_ALERT_THRESHOLD || '10000' }}
+        run: python3 .github/scripts/check_visitors.py
+      - name: Open alert issue (once per threshold crossing)
+        if: steps.check.outputs.alert == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOTAL: ${{ steps.check.outputs.total }}
+          THRESHOLD: ${{ vars.VISITOR_ALERT_THRESHOLD || '10000' }}
+        run: |
+          set -e
+          existing=$(gh issue list -R "$GITHUB_REPOSITORY" --label "visitor-alert" --state open --json number --jq 'length')
+          if [ "$existing" -gt 0 ]; then
+            echo "已有未关闭的 visitor-alert issue，跳过（关闭它可重置提醒）。"
+            exit 0
+          fi
+          gh label create visitor-alert -R "$GITHUB_REPOSITORY" --color "FFD93D" --description "访问量阈值提醒" 2>/dev/null || true
+          gh issue create -R "$GITHUB_REPOSITORY" \
+            --title "⚠️ 访问量已达到 ${TOTAL} 次（阈值 ${THRESHOLD}）" \
+            --assignee liangqianqian666 \
+            --label "visitor-alert" \
+            --body "GoatCounter 累计访问量：**${TOTAL}** 次，已超过阈值 **${THRESHOLD}**。
+
+          - 参考：GitHub Pages 软带宽上限约 100GB/月（≈ 30 万次访问/月）。
+          - 建议：关注流量后，可把站点镜像到 Cloudflare Pages（静态免费、带宽基本无上限）。
+
+          关闭本 issue 后，下次再达到阈值会重新提醒。"

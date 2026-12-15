@@ -6,6 +6,8 @@ Pop the Balloon! — 幼儿英语体感游戏（摄像头举手戳气球学单�
 
 👉 https://liangqianqian666.github.io/baby-balloon-game/
 
+> 学习数据只存在你本机浏览器（不上传）；访问量用 [GoatCounter](https://www.goatcounter.com/) 做无 Cookie 统计。
+
 ## 运行
 
 ```bash
