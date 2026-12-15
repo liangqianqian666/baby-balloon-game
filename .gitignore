@@ -5,3 +5,6 @@
 # 日志与系统文件
 *.log
 .DS_Store
+
+# Python 缓存
+__pycache__/
