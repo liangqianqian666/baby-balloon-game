@@ -20,3 +20,13 @@ python3 -m http.server 8080
 ## 玩法
 
 点 START → 允许摄像头 → 举手戳对应颜色的气球（语音提示颜色）
+
+## 开发与发布流程
+
+- 改：在本地 `dev` 分支开发；改了 JS 把 `index.html` 的 `?v=N` +1
+- 试：`git push staging dev:main` → 预览站（真机内测）<https://liangqianqian666.github.io/baby-balloon-game-dev/>
+- 发：正式仓开 PR `dev → main` 合并（`main` 受保护必须走 PR），合并后自动部署
+- 标：`git checkout main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`
+- 版本号：`Z+1` = 修复/微调；`Y+1` = 新功能/新关卡
+
+> 只有 `dev` 合进 `main` 才会改变线上；本地/预览站测试不影响正式站。
