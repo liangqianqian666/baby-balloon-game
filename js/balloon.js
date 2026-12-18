@@ -18,13 +18,9 @@ function preloadLevelImages(levelKey) {
   const level = LEVELS[levelKey];
   if (!level) return Promise.resolve();
   const promises = level.items
-    .filter(item => {
-      if (CONFIG.imageStyle === 'photo' && item.photo) return true;
-      return item.display && item.display.startsWith('assets/');
-    })
+    .filter(item => !item.emoji && item.display && item.display.startsWith('assets/'))
     .map(item => new Promise(resolve => {
-      const src = (CONFIG.imageStyle === 'photo' && item.photo) ? item.photo : item.display;
-      const img = preloadImage(src);
+      const img = preloadImage(item.display);
       if (img.complete) resolve();
       else { img.onload = resolve; img.onerror = resolve; }
     }));
@@ -63,22 +59,18 @@ class Balloon {
     this._resolveDisplay();
   }
 
+  // 有什么显示什么：emoji 优先，其次 SVG 图片，再退回文字/纯色气球
   _resolveDisplay() {
     this._img = null;
     this._useEmoji = false;
     this._loadFailed = false;
 
-    if (CONFIG.imageStyle === 'photo' && this.item.photo) {
-      // 实物照片模式
-      const img = preloadImage(this.item.photo);
-      img.onerror = () => { this._loadFailed = true; this._fallbackToEmoji(); };
-      this._img = img;
-    } else if (CONFIG.imageStyle === 'emoji' && this.item.emoji) {
-      // Emoji 模式
+    if (this.item.emoji) {
       this._useEmoji = true;
     } else if (this.item.display && this.item.display.startsWith('assets/')) {
-      // 手绘 SVG 模式（默认）
-      this._img = preloadImage(this.item.display);
+      const img = preloadImage(this.item.display);
+      img.onerror = () => { this._loadFailed = true; this._fallbackToEmoji(); };
+      this._img = img;
     }
   }
 

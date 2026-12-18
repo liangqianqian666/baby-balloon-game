@@ -84,6 +84,4 @@ const CONFIG = {
   currentProfile: 'Luna',
   // 背景模式: 'none' = 纯摄像头无背景, 'transparent' = 半透明童趣背景
   backgroundMode: 'none',
-  // 图片风格暂只保留 emoji（无 emoji 的专题回退 SVG/文字/纯色气球）
-  imageStyle: 'emoji',
 };
