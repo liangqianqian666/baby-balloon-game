@@ -149,7 +149,8 @@ function bindTouchInput(game) {
   const onStartMove = (e) => {
     e.preventDefault();
     if (primaryId === null) primaryId = e.touches[0].identifier;
-    place([...e.touches].find(t => t.identifier === primaryId));
+    const t = [...e.touches].find(t => t.identifier === primaryId);
+    place(t ? { x: t.clientX, y: t.clientY } : null);
   };
   const onEnd = (e) => {
     for (const t of e.changedTouches) {
