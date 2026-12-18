@@ -165,14 +165,23 @@ class Balloon {
     const dwellScale = this.dwellTime > 0 ? 1 + (this.dwellTime / this.dwellThreshold) * 0.15 : 1;
     const r = this.radius * breathScale * dwellScale;
 
-    // 悬停光圈
+    // 蓄力进度环：停留时显示"按住蓄力"进度，短点无反应不再被误解
     if (this.dwellTime > 0 && !this.shaking) {
-      const progress = this.dwellTime / this.dwellThreshold;
-      ctx.strokeStyle = `rgba(255, 215, 0, ${progress * 0.8})`;
-      ctx.lineWidth = 4 + progress * 4;
+      const progress = Math.min(1, this.dwellTime / this.dwellThreshold);
+      const ringR = r * 1.2 + 6;
+      // 底环轨迹
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.arc(drawX, this.y, r * 1.15 + 6, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+      ctx.arc(drawX, this.y, ringR, 0, Math.PI * 2);
       ctx.stroke();
+      // 进度弧（顶部起顺时针填充，转满即命中）
+      ctx.strokeStyle = 'rgba(255, 170, 0, 0.95)';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(drawX, this.y, ringR, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
     }
 
     if (this._useEmoji) {

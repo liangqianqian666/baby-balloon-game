@@ -30,6 +30,7 @@ class Game {
     this.confetti = [];
     this.balloonCount = CONFIG.balloonCount;
     this.streak = 0;
+    this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
 
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
@@ -37,6 +38,7 @@ class Game {
     this.screenFlashColor = '#FFD700';
     this.comboText = '';      // 连击文字
     this.comboTextTimer = 0;
+    this.holdHint = 0;        // "请多按一会儿"提示计时（触屏短按）
     this.ripples = [];        // 彩虹波纹
     this.starRain = [];       // 星星雨
     this.hintTimer = 0;       // 找不到计时器
@@ -107,12 +109,20 @@ class Game {
   _getCirclePosition(index, total) {
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const positions = [
-      { x: w * 0.12, y: h * 0.45 },  // 左
-      { x: w * 0.37, y: h * 0.22 },  // 左上
-      { x: w * 0.63, y: h * 0.22 },  // 右上
-      { x: w * 0.88, y: h * 0.45 },  // 右
-    ];
+    // 移动端 2×2 网格（避开左上星星瓶、手指不易遮挡）；桌面菱形
+    const positions = this.inputMode === 'touch'
+      ? [
+          { x: w * 0.30, y: h * 0.36 },  // 左上
+          { x: w * 0.70, y: h * 0.36 },  // 右上
+          { x: w * 0.30, y: h * 0.70 },  // 左下
+          { x: w * 0.70, y: h * 0.70 },  // 右下
+        ]
+      : [
+          { x: w * 0.12, y: h * 0.45 },  // 左
+          { x: w * 0.37, y: h * 0.22 },  // 左上
+          { x: w * 0.63, y: h * 0.22 },  // 右上
+          { x: w * 0.88, y: h * 0.45 },  // 右
+        ];
     return positions[index % positions.length];
   }
 
@@ -142,7 +152,8 @@ class Game {
     }
     const pos = this._getCirclePosition(slot, this.balloonCount);
     const item = this._pickNewItem();
-    const b = new Balloon(pos.x, pos.y, item, CONFIG.balloonRadius);
+    const radius = this.inputMode === 'touch' ? CONFIG.balloonRadiusTouch : CONFIG.balloonRadius;
+    const b = new Balloon(pos.x, pos.y, item, radius);
     b.slot = slot;
     b.fadeIn = 0;
     this.balloons.push(b);
@@ -243,6 +254,8 @@ class Game {
 
     // 更新连击文字
     if (this.comboTextTimer > 0) this.comboTextTimer--;
+    // 更新"请多按一会儿"提示
+    if (this.holdHint > 0) this.holdHint--;
 
     // 更新彩虹波纹
     this.ripples.forEach(r => { r.radius += CONFIG.fx.rippleSpeed; r.life -= 0.02; });
@@ -401,6 +414,22 @@ class Game {
     }, CONFIG.wrongSpeechTimeoutMs);
   }
 
+  // 触屏短按（未蓄满就松手）：提示"多按一会儿"
+  onTouchRelease() {
+    if (this.inputMode !== 'touch' || this.state !== GameState.PLAYING) return;
+    for (const b of this.balloons) {
+      if (b.popping || !b.alive) continue;
+      if (b.dwellTime > 0 && b.dwellTime < b.dwellThreshold) {
+        this._showHoldHint();
+        break;
+      }
+    }
+  }
+
+  _showHoldHint() {
+    this.holdHint = 90; // ~1.5s @60fps
+  }
+
   spawnConfetti(x, y) {
     const colors = CONFIG.fx.colors;
     for (let i = 0; i < CONFIG.fx.confettiPerPop; i++) {
@@ -453,7 +482,7 @@ class Game {
     };
     const en = this.targetItem.id;
     const cn = cnMap[en];
-    UI.setHintHTML(`${this.targetItem.label}<br><span style="font-size:28px;color:#555">👆 Find the ${en}! 👆</span>`);
+    UI.setHintHTML(`${this.targetItem.label}<br><span class="hint-sub">👆 Find the ${en}! 👆</span>`);
     if (cn) {
       AudioManager.speakGeneric(`${en}! It means ${cn}! Find the ${en}!`);
     } else {

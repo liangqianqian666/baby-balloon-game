@@ -3,7 +3,7 @@
 let game;
 let renderer;
 let rafId = null; // 主循环句柄：显式 start/stop，首页不空转
-let cameraAvailable = false;
+let inputMode = 'camera'; // 输入模式：camera=桌面挥手/鼠标，touch=移动端手指戳
 
 // 兼容旧代码：LearningTracker 指向 SpacedRep
 const LearningTracker = {
@@ -34,6 +34,12 @@ window.addEventListener('DOMContentLoaded', () => {
   AudioManager.init();
   SpacedRep.init();
   Analytics.init();
+
+  // 输入模式：手机/平板手指戳，桌面摄像头挥手（?input= 可覆盖）
+  inputMode = detectInputMode();
+  document.getElementById('device-note').textContent = inputMode === 'touch'
+    ? '👆 手机/平板：直接用手指戳气球'
+    : '🖱️ 电脑：挥手或用鼠标戳气球';
 
   // 从 localStorage 恢复背景模式
   const savedBgMode = localStorage.getItem('backgroundMode');
@@ -118,6 +124,52 @@ function showLevelSelect() {
   });
 }
 
+// 输入模式判定：?input=touch|camera 覆盖，否则按 pointer 类型自动（手机/平板→touch）
+function detectInputMode() {
+  const q = new URLSearchParams(location.search).get('input');
+  if (q === 'touch' || q === 'camera') return q;
+  return matchMedia('(pointer: coarse)').matches ? 'touch' : 'camera';
+}
+
+// 桌面无摄像头兜底：鼠标位置即光标
+function bindMouseInput(game) {
+  const canvas = document.getElementById('game-canvas');
+  canvas.addEventListener('mousemove', (e) => {
+    game.handCursor.leftHand.x = e.clientX;
+    game.handCursor.leftHand.y = e.clientY;
+    game.handCursor.leftHand.visible = true;
+  });
+}
+
+// 移动端：前两指映射 leftHand/rightHand；touchstart 计 dwell，touchend 隐藏光标
+function bindTouchInput(game) {
+  const canvas = document.getElementById('game-canvas');
+  const active = new Map(); // touch id → {x,y}
+  const sync = () => {
+    const hands = [game.handCursor.leftHand, game.handCursor.rightHand];
+    const touches = [...active.values()];
+    for (let i = 0; i < 2; i++) {
+      const t = touches[i];
+      if (t) { hands[i].x = t.x; hands[i].y = t.y; hands[i].visible = true; }
+      else hands[i].visible = false;
+    }
+  };
+  const onStartMove = (e) => {
+    e.preventDefault();
+    for (const t of e.touches) active.set(t.identifier, { x: t.clientX, y: t.clientY });
+    sync();
+  };
+  const onEnd = (e) => {
+    for (const t of e.changedTouches) active.delete(t.identifier);
+    game.onTouchRelease(); // 短按未蓄满：提示"多按一会儿"
+    sync();
+  };
+  canvas.addEventListener('touchstart', onStartMove, { passive: false });
+  canvas.addEventListener('touchmove', onStartMove, { passive: false });
+  canvas.addEventListener('touchend', onEnd);
+  canvas.addEventListener('touchcancel', onEnd);
+}
+
 async function startGame(levelKey) {
   document.getElementById('level-screen').style.display = 'none';
   document.getElementById('game-canvas').style.display = 'block';
@@ -135,24 +187,17 @@ async function startGame(levelKey) {
     game = new Game(canvas);
     renderer = new Renderer(game); // 渲染层：只读 game 状态绘制
 
-    // 初始化摄像头
-    try {
-      await Camera.init();
-      cameraAvailable = true;
-    } catch (e) {
-      console.warn('Camera not available:', e.message);
-      canvas.addEventListener('mousemove', (e) => {
-        game.handCursor.leftHand.x = e.clientX;
-        game.handCursor.leftHand.y = e.clientY;
-        game.handCursor.leftHand.visible = true;
-      });
-      canvas.addEventListener('touchmove', (ev) => {
-        ev.preventDefault();
-        const t = ev.touches[0];
-        game.handCursor.leftHand.x = t.clientX;
-        game.handCursor.leftHand.y = t.clientY;
-        game.handCursor.leftHand.visible = true;
-      });
+    game.inputMode = inputMode;
+    if (inputMode === 'touch') {
+      bindTouchInput(game); // 手机/平板：跳过摄像头，手指戳
+    } else {
+      // 桌面：摄像头挥手；不可用则退鼠标
+      try {
+        await Camera.init();
+      } catch (e) {
+        console.warn('Camera not available:', e.message);
+        bindMouseInput(game);
+      }
     }
   }
 

@@ -278,3 +278,15 @@ body {
   display: none;
   letter-spacing: 4px;
 }
+
+/* 中文提示副行（Find the X!） */
+.hint-sub {
+  font-size: 28px;
+  color: #555;
+}
+
+/* 移动端：提示字号缩小、副行一行显示 */
+@media (pointer: coarse) {
+  #color-hint { font-size: 40px; letter-spacing: 2px; }
+  .hint-sub { font-size: 22px; letter-spacing: 0; white-space: nowrap; }
+}

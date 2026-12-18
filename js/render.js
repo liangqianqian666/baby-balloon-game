@@ -105,47 +105,25 @@ class Renderer {
   // === 背景渲染（根据 CONFIG.backgroundMode）===
 
   _drawBackground(ctx, w, h) {
-    const g = this.game;
-    const bgMode = CONFIG.backgroundMode;
     const video = UI.els.video;
+    const hasVideo = video.readyState >= 2;
 
-    if (bgMode === 'none') {
-      // 纯摄像头画面，无背景装饰
-      if (video.readyState >= 2) {
+    if (CONFIG.backgroundMode === 'none') {
+      if (hasVideo) {
+        // 纯摄像头画面
         ctx.save();
         ctx.translate(w, 0);
         ctx.scale(-1, 1);
         ctx.drawImage(video, 0, 0, w, h);
         ctx.restore();
+      } else {
+        // 无摄像头（移动端/权限拒绝）：降级画童趣背景，避免空白
+        this._drawCartoonScene(ctx, w, h);
       }
-    } else if (bgMode === 'transparent') {
-      // 先画童趣背景
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
-      skyGrad.addColorStop(0, '#87CEEB');
-      skyGrad.addColorStop(1, '#E0F7FF');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      const grassGrad = ctx.createLinearGradient(0, h * 0.75, 0, h);
-      grassGrad.addColorStop(0, '#90D26D');
-      grassGrad.addColorStop(1, '#6BBF4E');
-      ctx.fillStyle = grassGrad;
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.78);
-      for (let x = 0; x <= w; x += w / 8) {
-        ctx.quadraticCurveTo(x + w / 16, h * 0.75 + Math.sin(x * 0.005 + g.time * 0.01) * 8, x + w / 8, h * 0.78);
-      }
-      ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
-      ctx.closePath();
-      ctx.fill();
-
-      this._drawCloud(ctx, ((g.time * 0.15) % (w + 200)) - 100, h * 0.12, 60);
-      this._drawCloud(ctx, ((g.time * 0.1 + w * 0.5) % (w + 200)) - 100, h * 0.22, 45);
-      this._drawCloud(ctx, ((g.time * 0.08 + w * 0.25) % (w + 200)) - 100, h * 0.08, 35);
-
+    } else if (CONFIG.backgroundMode === 'transparent') {
+      this._drawCartoonScene(ctx, w, h);
       // 半透明摄像头叠加
-      if (video.readyState >= 2) {
+      if (hasVideo) {
         ctx.save();
         ctx.globalAlpha = 0.5;
         ctx.translate(w, 0);
@@ -155,6 +133,36 @@ class Renderer {
         ctx.globalAlpha = 1;
       }
     }
+  }
+
+  _drawCartoonScene(ctx, w, h) {
+    const g = this.game;
+    // 天空
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+    skyGrad.addColorStop(0, '#87CEEB');
+    skyGrad.addColorStop(1, '#E0F7FF');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 草地
+    const grassGrad = ctx.createLinearGradient(0, h * 0.75, 0, h);
+    grassGrad.addColorStop(0, '#90D26D');
+    grassGrad.addColorStop(1, '#6BBF4E');
+    ctx.fillStyle = grassGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.78);
+    for (let x = 0; x <= w; x += w / 8) {
+      ctx.quadraticCurveTo(x + w / 16, h * 0.75 + Math.sin(x * 0.005 + g.time * 0.01) * 8, x + w / 8, h * 0.78);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // 云
+    this._drawCloud(ctx, ((g.time * 0.15) % (w + 200)) - 100, h * 0.12, 60);
+    this._drawCloud(ctx, ((g.time * 0.1 + w * 0.5) % (w + 200)) - 100, h * 0.22, 45);
+    this._drawCloud(ctx, ((g.time * 0.08 + w * 0.25) % (w + 200)) - 100, h * 0.08, 35);
   }
 
   _drawCloud(ctx, x, y, size) {
@@ -349,6 +357,20 @@ class Renderer {
       ctx.shadowColor = 'rgba(0,0,0,0.3)';
       ctx.shadowBlur = 8;
       ctx.fillText(g.comboText, 0, 0);
+      ctx.restore();
+    }
+
+    // "请多按一会儿"提示（触屏短按未蓄满）
+    if (g.holdHint > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, g.holdHint / 20);
+      ctx.font = 'bold 40px "PingFang SC", "Arial Rounded MT Bold", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFD700';
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 8;
+      ctx.fillText('请多按一会儿～', w / 2, h * 0.18);
       ctx.restore();
     }
   }
