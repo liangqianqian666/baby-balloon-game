@@ -34,6 +34,25 @@ const AudioManager = {
     };
     if (speechSynthesis.getVoices().length) findVoice();
     else speechSynthesis.onvoiceschanged = findVoice;
+
+    // Safari/移动端：AudioContext 需在用户手势内 resume、TTS 需预热，否则全程静音
+    this._unlockAudio();
+  },
+
+  // 首次用户手势时创建并 resume AudioContext + 预热 speechSynthesis
+  _unlockAudio() {
+    const unlock = () => {
+      const ctx = this._getCtx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      try {
+        const u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+    ['pointerdown', 'touchstart', 'keydown'].forEach(evt =>
+      document.addEventListener(evt, unlock, { once: true, passive: true })
+    );
   },
 
   // 播放预录音频
@@ -55,13 +74,18 @@ const AudioManager = {
     u.rate = 0.65;
     u.pitch = 1.4;
     if (this._preferredVoice) u.voice = this._preferredVoice;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    this._speak(u);
   },
 
   // 打断当前 TTS（切关/回首页/销毁）；配合 roundId 守卫防止过期回调
   stopSpeech() {
     try { speechSynthesis.cancel(); } catch (e) {}
+  },
+
+  // 统一 speak 入口：cancel 后微延迟再 speak，规避 Safari「cancel 吞 speak」静音 bug
+  _speak(u) {
+    speechSynthesis.cancel();
+    setTimeout(() => speechSynthesis.speak(u), 15);
   },
 
   // --- 游戏语音接口 ---
@@ -74,8 +98,7 @@ const AudioManager = {
     u.pitch = 1.4;
     if (this._preferredVoice) u.voice = this._preferredVoice;
     if (onDone) u.onend = onDone;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    this._speak(u);
   },
 
   // "Pop the [color] balloon!" (保留兼容)
@@ -94,8 +117,7 @@ const AudioManager = {
     u.pitch = 1.4;
     if (this._preferredVoice) u.voice = this._preferredVoice;
     if (onDone) u.onend = onDone;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    this._speak(u);
   },
 
   // 表扬（根据连击等级递进）
@@ -146,6 +168,8 @@ const AudioManager = {
   _ctx: null,
   _getCtx() {
     if (!this._ctx) this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // Safari：非手势时创建的 context 可能 suspended，随时尝试恢复
+    if (this._ctx.state === 'suspended') this._ctx.resume().catch(() => {});
     return this._ctx;
   },
 
