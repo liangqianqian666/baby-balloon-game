@@ -15,8 +15,15 @@ const LearningTracker = {
 };
 
 // 页面加载 → 显示关卡选择
-// 拦截 iOS/Safari 双指捏合缩放：缩放会导致画布整体放大且被裁切
-document.addEventListener('gesturestart', (e) => e.preventDefault());
+// 拦截 iOS/Safari 双指捏合缩放：缩放会导致画布整体放大且被裁切。
+// 仅在当前未缩放时拦截；已处于放大状态则放行，允许用户双指捏回 1x。
+const _zoomed = () => (window.visualViewport && visualViewport.scale > 1.01);
+['gesturestart', 'gesturechange'].forEach(ev => {
+  document.addEventListener(ev, (e) => { if (!_zoomed()) e.preventDefault(); }, { passive: false, capture: true });
+});
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 && !_zoomed()) e.preventDefault();
+}, { passive: false, capture: true });
 
 window.addEventListener('DOMContentLoaded', () => {
   // 旧数据迁移：如果没有角色列表但有旧学习数据，迁移到 Luna 名下
@@ -130,28 +137,27 @@ function bindMouseInput(game) {
   });
 }
 
-// 移动端：前两指映射 leftHand/rightHand；touchstart 计 dwell，touchend 隐藏光标
+// 移动端：只认第一根手指（第二指忽略，避免误触）；touchstart 计 dwell，touchend 隐藏光标
 function bindTouchInput(game) {
   const canvas = document.getElementById('game-canvas');
-  const active = new Map(); // touch id → {x,y}
-  const sync = () => {
-    const hands = [game.handCursor.leftHand, game.handCursor.rightHand];
-    const touches = [...active.values()];
-    for (let i = 0; i < 2; i++) {
-      const t = touches[i];
-      if (t) { hands[i].x = t.x; hands[i].y = t.y; hands[i].visible = true; }
-      else hands[i].visible = false;
-    }
+  const hand = game.handCursor.leftHand;
+  let primaryId = null;
+  const place = (t) => {
+    if (t) { hand.x = t.x; hand.y = t.y; hand.visible = true; }
+    else hand.visible = false;
   };
   const onStartMove = (e) => {
     e.preventDefault();
-    for (const t of e.touches) active.set(t.identifier, { x: t.clientX, y: t.clientY });
-    sync();
+    if (primaryId === null) primaryId = e.touches[0].identifier;
+    place([...e.touches].find(t => t.identifier === primaryId));
   };
   const onEnd = (e) => {
-    for (const t of e.changedTouches) active.delete(t.identifier);
-    game.onTouchRelease(); // 短按未蓄满：提示"多按一会儿"
-    sync();
+    for (const t of e.changedTouches) {
+      if (t.identifier !== primaryId) continue;
+      primaryId = null;
+      place(null);
+      game.onTouchRelease(); // 短按未蓄满：提示"多按一会儿"
+    }
   };
   canvas.addEventListener('touchstart', onStartMove, { passive: false });
   canvas.addEventListener('touchmove', onStartMove, { passive: false });
