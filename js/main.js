@@ -41,12 +41,6 @@ window.addEventListener('DOMContentLoaded', () => {
     ? '👆 手机/平板：直接用手指戳气球'
     : '🖱️ 电脑：挥手或用鼠标戳气球';
 
-  // 从 localStorage 恢复背景模式
-  const savedBgMode = localStorage.getItem('backgroundMode');
-  if (savedBgMode && ['none', 'transparent'].includes(savedBgMode)) {
-    CONFIG.backgroundMode = savedBgMode;
-  }
-
   // 从 localStorage 恢复通关星星数
   const savedStars = localStorage.getItem('starsToWin');
   if (savedStars) {
@@ -54,7 +48,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   initProfileSelector();
-  initBgToggle();
   initStarsToggle();
   initKeyboardNav();
   showLevelSelect();
@@ -322,21 +315,6 @@ function initProfileSelector() {
   container.appendChild(addBtn);
 }
 
-// 背景模式切换
-function initBgToggle() {
-  const btns = document.querySelectorAll('.bg-mode-btn');
-  // 高亮当前模式
-  btns.forEach(btn => {
-    if (btn.dataset.mode === CONFIG.backgroundMode) btn.classList.add('active');
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      CONFIG.backgroundMode = btn.dataset.mode;
-      localStorage.setItem('backgroundMode', btn.dataset.mode);
-    });
-  });
-}
-
 // 通关星星数调整（+/- 按钮 + 滚轮）
 function initStarsToggle() {
   const display = document.getElementById('stars-value');
@@ -378,21 +356,14 @@ function startNextLevel() {
 }
 
 // 首页键盘导航
-// 可聚焦区域：bgToggle（背景模式）、starsToggle（星星数）、levels（关卡按钮网格）
+// 可聚焦区域：starsToggle（星星数）、levels（关卡按钮网格）
 function initKeyboardNav() {
-  // 当前聚焦区域: 'bg' | 'stars' | 'levels'
+  // 当前聚焦区域: 'stars' | 'levels'
   let zone = 'levels';
   let levelIndex = 0;
 
   function getLevelBtns() {
     return Array.from(document.querySelectorAll('#level-buttons .level-btn'));
-  }
-  function getBgBtns() {
-    return Array.from(document.querySelectorAll('.bg-mode-btn'));
-  }
-  function getActiveBgIndex() {
-    const btns = getBgBtns();
-    return Math.max(0, btns.findIndex(b => b.classList.contains('active')));
   }
 
   function highlightLevel(idx) {
@@ -403,24 +374,17 @@ function initKeyboardNav() {
       btns[idx].scrollIntoView({ block: 'nearest' });
     }
   }
-  function highlightBg(idx) {
-    const btns = getBgBtns();
-    btns.forEach(b => b.style.outline = '');
-    if (btns[idx]) btns[idx].style.outline = '4px solid #FF6B6B';
-  }
   function highlightStars() {
     document.getElementById('stars-toggle').style.outline = '4px solid #FF6B6B';
   }
   function clearAll() {
     getLevelBtns().forEach(b => b.style.outline = '');
-    getBgBtns().forEach(b => b.style.outline = '');
     document.getElementById('stars-toggle').style.outline = '';
   }
 
   function applyHighlight() {
     clearAll();
-    if (zone === 'bg') highlightBg(getActiveBgIndex());
-    else if (zone === 'stars') highlightStars();
+    if (zone === 'stars') highlightStars();
     else if (zone === 'levels') highlightLevel(levelIndex);
   }
 
@@ -444,7 +408,6 @@ function initKeyboardNav() {
     e.preventDefault();
 
     const levelBtns = getLevelBtns();
-    const bgBtns = getBgBtns();
     const cols = getCols();
 
     if (key === 'ArrowUp') {
@@ -454,13 +417,9 @@ function initKeyboardNav() {
         } else {
           zone = 'stars';
         }
-      } else if (zone === 'stars') {
-        zone = 'bg';
       }
     } else if (key === 'ArrowDown') {
-      if (zone === 'bg') {
-        zone = 'stars';
-      } else if (zone === 'stars') {
+      if (zone === 'stars') {
         zone = 'levels';
         levelIndex = Math.min(levelIndex, levelBtns.length - 1);
       } else if (zone === 'levels') {
@@ -471,18 +430,12 @@ function initKeyboardNav() {
     } else if (key === 'ArrowLeft') {
       if (zone === 'levels') {
         if (levelIndex > 0) levelIndex--;
-      } else if (zone === 'bg') {
-        const idx = getActiveBgIndex();
-        if (idx > 0) bgBtns[idx - 1].click();
       } else if (zone === 'stars') {
         document.getElementById('stars-minus').click();
       }
     } else if (key === 'ArrowRight') {
       if (zone === 'levels') {
         if (levelIndex < levelBtns.length - 1) levelIndex++;
-      } else if (zone === 'bg') {
-        const idx = getActiveBgIndex();
-        if (idx < bgBtns.length - 1) bgBtns[idx + 1].click();
       } else if (zone === 'stars') {
         document.getElementById('stars-plus').click();
       }

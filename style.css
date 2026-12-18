@@ -228,25 +228,6 @@ body {
   color: #FF6B6B;
 }
 
-/* 背景模式切换按钮 */
-.bg-mode-btn {
-  font-size: 14px;
-  padding: 8px 16px;
-  border: 2px solid #ddd;
-  border-radius: 12px;
-  background: white;
-  color: #555;
-  cursor: pointer;
-  margin: 0 4px;
-  transition: all 0.15s;
-}
-.bg-mode-btn.active {
-  background: #FF6B6B;
-  color: white;
-  border-color: #FF6B6B;
-  box-shadow: 0 2px 0 #cc5555;
-}
-
 .stars-adj-btn {
   font-size: 20px;
   width: 36px;

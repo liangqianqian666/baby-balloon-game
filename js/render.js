@@ -102,36 +102,18 @@ class Renderer {
     g.handCursor.draw(ctx);
   }
 
-  // === 背景渲染（根据 CONFIG.backgroundMode）===
+  // === 背景渲染：有摄像头就全屏镜像，无摄像头（移动端/权限拒绝）降级童趣背景 ===
 
   _drawBackground(ctx, w, h) {
     const video = UI.els.video;
-    const hasVideo = video.readyState >= 2;
-
-    if (CONFIG.backgroundMode === 'none') {
-      if (hasVideo) {
-        // 纯摄像头画面
-        ctx.save();
-        ctx.translate(w, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, w, h);
-        ctx.restore();
-      } else {
-        // 无摄像头（移动端/权限拒绝）：降级画童趣背景，避免空白
-        this._drawCartoonScene(ctx, w, h);
-      }
-    } else if (CONFIG.backgroundMode === 'transparent') {
+    if (video.readyState >= 2) {
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.restore();
+    } else {
       this._drawCartoonScene(ctx, w, h);
-      // 半透明摄像头叠加
-      if (hasVideo) {
-        ctx.save();
-        ctx.globalAlpha = 0.5;
-        ctx.translate(w, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, w, h);
-        ctx.restore();
-        ctx.globalAlpha = 1;
-      }
     }
   }
 
