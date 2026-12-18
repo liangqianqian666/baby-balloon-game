@@ -30,6 +30,7 @@ class Game {
     this.confetti = [];
     this.balloonCount = CONFIG.balloonCount;
     this.streak = 0;
+    this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
 
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
@@ -107,12 +108,20 @@ class Game {
   _getCirclePosition(index, total) {
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const positions = [
-      { x: w * 0.12, y: h * 0.45 },  // 左
-      { x: w * 0.37, y: h * 0.22 },  // 左上
-      { x: w * 0.63, y: h * 0.22 },  // 右上
-      { x: w * 0.88, y: h * 0.45 },  // 右
-    ];
+    // 移动端 2×2 网格（避开左上星星瓶、手指不易遮挡）；桌面菱形
+    const positions = this.inputMode === 'touch'
+      ? [
+          { x: w * 0.30, y: h * 0.36 },  // 左上
+          { x: w * 0.70, y: h * 0.36 },  // 右上
+          { x: w * 0.30, y: h * 0.70 },  // 左下
+          { x: w * 0.70, y: h * 0.70 },  // 右下
+        ]
+      : [
+          { x: w * 0.12, y: h * 0.45 },  // 左
+          { x: w * 0.37, y: h * 0.22 },  // 左上
+          { x: w * 0.63, y: h * 0.22 },  // 右上
+          { x: w * 0.88, y: h * 0.45 },  // 右
+        ];
     return positions[index % positions.length];
   }
 
@@ -142,7 +151,8 @@ class Game {
     }
     const pos = this._getCirclePosition(slot, this.balloonCount);
     const item = this._pickNewItem();
-    const b = new Balloon(pos.x, pos.y, item, CONFIG.balloonRadius);
+    const radius = this.inputMode === 'touch' ? CONFIG.balloonRadiusTouch : CONFIG.balloonRadius;
+    const b = new Balloon(pos.x, pos.y, item, radius);
     b.slot = slot;
     b.fadeIn = 0;
     this.balloons.push(b);

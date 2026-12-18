@@ -21,25 +21,26 @@ baby-balloon-game/
 - **显式状态机**：`IDLE→PLAYING⇄TRANSITION→COMPLETE→IDLE`；`setState` 校验转换表、拦截非法转换；进 IDLE 停 update + 清定时器 + 断语音
 - **代际守卫 + 定时器驱动推进**：`roundId` 切关自增，过期回调作废；定时器统一 `_setTimeout` 托管，切关/回首页/销毁清空；答对推进由自有定时器驱动（`correctProgressDelayMs`），与 TTS 回调完全解耦；补气球槽位防撞兜底（重叠不可能）
 - **生命周期配对**：init↔destroy（Game.destroy / Camera.stop / Analytics.flush）；rAF `startLoop/stopLoop`；`pagehide` 统一拆除
+- **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、前两指映射左右手，命中仍是停留判定
 
 ## 文件职责表
 | 文件 | 行数 | 职责 | 全局导出 |
 |---|---|---|---|
-| config.js | 79 | 全部可调参数（玩法/提示/连击/特效/星星瓶） | `CONFIG` |
+| config.js | 89 | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
 | levels.js | 439 | 14 专题词汇 + prompt/correctSay/wrongSay 模板 | `LEVELS` `LEVEL_CATEGORIES` |
 | spaced-rep.js | 234 | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
-| game.js | 576 | 状态机校验、碰撞、计分、特效状态更新、托管定时器 | `GameState` `Game` |
-| render.js | 355 | 纯渲染（背景/星星瓶/气球/特效）+ DOM 代理 | `Renderer` `UI` |
+| game.js | 586 | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式 | `GameState` `Game` |
+| render.js | 363 | 纯渲染（背景降级/星星瓶/气球/特效）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 296 | 气球实体 + 图片缓存/预载/dispose | `Balloon` `_imageCache` |
 | hand-cursor.js | 169 | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 91 | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
 | audio.js | 246 | TTS / 预录音 / 合成音效 + stopSpeech | `AudioManager` |
 | analytics.js | 113 | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 473 | 初始化、rAF 循环启停、关卡 UI、角色/设置 | `game` `renderer` 等 |
+| main.js | 517 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`
-2. 开局：`startGame` → 预载图片（先清旧缓存）→ `new Game + Renderer`（仅首次）→ `Camera.init` → `startLoop()`
+2. 开局：`startGame` → 预载图片（先清旧缓存）→ `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
 3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
 4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
 5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING；通关：星满→COMPLETE→延迟回首页
@@ -50,3 +51,4 @@ baby-balloon-game/
 - 学习数据：`SpacedRep._data` ⇄ `balloon-learning-data-<角色>`；埋点 ⇄ `balloon-analytics-<角色>`
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
+- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；无摄像头时 `none` 背景降级画童趣背景
