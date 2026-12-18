@@ -359,5 +359,19 @@ class Renderer {
       ctx.fillText(g.comboText, 0, 0);
       ctx.restore();
     }
+
+    // "请多按一会儿"提示（触屏短按未蓄满）
+    if (g.holdHint > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, g.holdHint / 20);
+      ctx.font = 'bold 40px "PingFang SC", "Arial Rounded MT Bold", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFD700';
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 8;
+      ctx.fillText('请多按一会儿～', w / 2, h * 0.18);
+      ctx.restore();
+    }
   }
 }

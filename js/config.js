@@ -15,7 +15,7 @@ const CONFIG = {
   starsRange: { min: 1, max: 50 },   // 首页"通关星星"可调范围
   balloonCount: 4,
   balloonRadius: 65,
-  balloonRadiusTouch: 80,       // 移动端触屏：气球更大，便于手指戳
+  balloonRadiusTouch: 72,       // 移动端触屏气球半径（桌面 65；实测 80 偏大，取 90%）
   balloonImmunityFrames: 60,         // 新气球生成保护帧数（~1s @60fps）
   dwellThresholdFrames: 12,          // 停留多少帧算一次命中（~200ms @60fps）
   hitRadiusFactor: 2.5,              // 命中判定面积 = 半径² × 系数

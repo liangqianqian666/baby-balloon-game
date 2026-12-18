@@ -161,6 +161,7 @@ function bindTouchInput(game) {
   };
   const onEnd = (e) => {
     for (const t of e.changedTouches) active.delete(t.identifier);
+    game.onTouchRelease(); // 短按未蓄满：提示"多按一会儿"
     sync();
   };
   canvas.addEventListener('touchstart', onStartMove, { passive: false });

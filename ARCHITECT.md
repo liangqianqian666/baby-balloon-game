@@ -29,14 +29,14 @@ baby-balloon-game/
 | config.js | 89 | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
 | levels.js | 439 | 14 专题词汇 + prompt/correctSay/wrongSay 模板 | `LEVELS` `LEVEL_CATEGORIES` |
 | spaced-rep.js | 234 | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
-| game.js | 586 | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式 | `GameState` `Game` |
-| render.js | 363 | 纯渲染（背景降级/星星瓶/气球/特效）+ DOM 代理 | `Renderer` `UI` |
-| balloon.js | 296 | 气球实体 + 图片缓存/预载/dispose | `Balloon` `_imageCache` |
+| game.js | 605 | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
+| render.js | 377 | 纯渲染（背景降级/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
+| balloon.js | 305 | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 169 | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 91 | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
 | audio.js | 246 | TTS / 预录音 / 合成音效 + stopSpeech | `AudioManager` |
 | analytics.js | 113 | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 517 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
+| main.js | 518 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`
