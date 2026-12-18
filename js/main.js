@@ -15,6 +15,16 @@ const LearningTracker = {
 };
 
 // 页面加载 → 显示关卡选择
+// 拦截 iOS/Safari 双指捏合缩放：缩放会导致画布整体放大且被裁切。
+// 仅在当前未缩放时拦截；已处于放大状态则放行，允许用户双指捏回 1x。
+const _zoomed = () => (window.visualViewport && visualViewport.scale > 1.01);
+['gesturestart', 'gesturechange'].forEach(ev => {
+  document.addEventListener(ev, (e) => { if (!_zoomed()) e.preventDefault(); }, { passive: false, capture: true });
+});
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 && !_zoomed()) e.preventDefault();
+}, { passive: false, capture: true });
+
 window.addEventListener('DOMContentLoaded', () => {
   // 旧数据迁移：如果没有角色列表但有旧学习数据，迁移到 Luna 名下
   migrateOldData();
@@ -41,18 +51,6 @@ window.addEventListener('DOMContentLoaded', () => {
     ? '👆 手机/平板：直接用手指戳气球'
     : '🖱️ 电脑：挥手或用鼠标戳气球';
 
-  // 从 localStorage 恢复背景模式
-  const savedBgMode = localStorage.getItem('backgroundMode');
-  if (savedBgMode && ['none', 'transparent'].includes(savedBgMode)) {
-    CONFIG.backgroundMode = savedBgMode;
-  }
-
-  // 从 localStorage 恢复图片风格
-  const savedStyle = localStorage.getItem('imageStyle');
-  if (savedStyle && ['svg', 'photo', 'emoji'].includes(savedStyle)) {
-    CONFIG.imageStyle = savedStyle;
-  }
-
   // 从 localStorage 恢复通关星星数
   const savedStars = localStorage.getItem('starsToWin');
   if (savedStars) {
@@ -60,8 +58,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   initProfileSelector();
-  initBgToggle();
-  initStyleToggle();
   initStarsToggle();
   initKeyboardNav();
   showLevelSelect();
@@ -141,28 +137,28 @@ function bindMouseInput(game) {
   });
 }
 
-// 移动端：前两指映射 leftHand/rightHand；touchstart 计 dwell，touchend 隐藏光标
+// 移动端：只认第一根手指（第二指忽略，避免误触）；touchstart 计 dwell，touchend 隐藏光标
 function bindTouchInput(game) {
   const canvas = document.getElementById('game-canvas');
-  const active = new Map(); // touch id → {x,y}
-  const sync = () => {
-    const hands = [game.handCursor.leftHand, game.handCursor.rightHand];
-    const touches = [...active.values()];
-    for (let i = 0; i < 2; i++) {
-      const t = touches[i];
-      if (t) { hands[i].x = t.x; hands[i].y = t.y; hands[i].visible = true; }
-      else hands[i].visible = false;
-    }
+  const hand = game.handCursor.leftHand;
+  let primaryId = null;
+  const place = (t) => {
+    if (t) { hand.x = t.x; hand.y = t.y; hand.visible = true; }
+    else hand.visible = false;
   };
   const onStartMove = (e) => {
     e.preventDefault();
-    for (const t of e.touches) active.set(t.identifier, { x: t.clientX, y: t.clientY });
-    sync();
+    if (primaryId === null) primaryId = e.touches[0].identifier;
+    const t = [...e.touches].find(t => t.identifier === primaryId);
+    place(t ? { x: t.clientX, y: t.clientY } : null);
   };
   const onEnd = (e) => {
-    for (const t of e.changedTouches) active.delete(t.identifier);
-    game.onTouchRelease(); // 短按未蓄满：提示"多按一会儿"
-    sync();
+    for (const t of e.changedTouches) {
+      if (t.identifier !== primaryId) continue;
+      primaryId = null;
+      place(null);
+      game.onTouchRelease(); // 短按未蓄满：提示"多按一会儿"
+    }
   };
   canvas.addEventListener('touchstart', onStartMove, { passive: false });
   canvas.addEventListener('touchmove', onStartMove, { passive: false });
@@ -329,35 +325,6 @@ function initProfileSelector() {
   container.appendChild(addBtn);
 }
 
-// 背景模式切换
-function initBgToggle() {
-  const btns = document.querySelectorAll('.bg-mode-btn');
-  // 高亮当前模式
-  btns.forEach(btn => {
-    if (btn.dataset.mode === CONFIG.backgroundMode) btn.classList.add('active');
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      CONFIG.backgroundMode = btn.dataset.mode;
-      localStorage.setItem('backgroundMode', btn.dataset.mode);
-    });
-  });
-}
-
-// 图片风格切换
-function initStyleToggle() {
-  const btns = document.querySelectorAll('.style-btn');
-  btns.forEach(btn => {
-    if (btn.dataset.style === CONFIG.imageStyle) btn.classList.add('active');
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      CONFIG.imageStyle = btn.dataset.style;
-      localStorage.setItem('imageStyle', btn.dataset.style);
-    });
-  });
-}
-
 // 通关星星数调整（+/- 按钮 + 滚轮）
 function initStarsToggle() {
   const display = document.getElementById('stars-value');
@@ -399,21 +366,14 @@ function startNextLevel() {
 }
 
 // 首页键盘导航
-// 可聚焦区域：bgToggle（背景模式）、starsToggle（星星数）、levels（关卡按钮网格）
+// 可聚焦区域：starsToggle（星星数）、levels（关卡按钮网格）
 function initKeyboardNav() {
-  // 当前聚焦区域: 'bg' | 'stars' | 'levels'
+  // 当前聚焦区域: 'stars' | 'levels'
   let zone = 'levels';
   let levelIndex = 0;
 
   function getLevelBtns() {
     return Array.from(document.querySelectorAll('#level-buttons .level-btn'));
-  }
-  function getBgBtns() {
-    return Array.from(document.querySelectorAll('.bg-mode-btn'));
-  }
-  function getActiveBgIndex() {
-    const btns = getBgBtns();
-    return Math.max(0, btns.findIndex(b => b.classList.contains('active')));
   }
 
   function highlightLevel(idx) {
@@ -424,24 +384,17 @@ function initKeyboardNav() {
       btns[idx].scrollIntoView({ block: 'nearest' });
     }
   }
-  function highlightBg(idx) {
-    const btns = getBgBtns();
-    btns.forEach(b => b.style.outline = '');
-    if (btns[idx]) btns[idx].style.outline = '4px solid #FF6B6B';
-  }
   function highlightStars() {
     document.getElementById('stars-toggle').style.outline = '4px solid #FF6B6B';
   }
   function clearAll() {
     getLevelBtns().forEach(b => b.style.outline = '');
-    getBgBtns().forEach(b => b.style.outline = '');
     document.getElementById('stars-toggle').style.outline = '';
   }
 
   function applyHighlight() {
     clearAll();
-    if (zone === 'bg') highlightBg(getActiveBgIndex());
-    else if (zone === 'stars') highlightStars();
+    if (zone === 'stars') highlightStars();
     else if (zone === 'levels') highlightLevel(levelIndex);
   }
 
@@ -465,7 +418,6 @@ function initKeyboardNav() {
     e.preventDefault();
 
     const levelBtns = getLevelBtns();
-    const bgBtns = getBgBtns();
     const cols = getCols();
 
     if (key === 'ArrowUp') {
@@ -475,13 +427,9 @@ function initKeyboardNav() {
         } else {
           zone = 'stars';
         }
-      } else if (zone === 'stars') {
-        zone = 'bg';
       }
     } else if (key === 'ArrowDown') {
-      if (zone === 'bg') {
-        zone = 'stars';
-      } else if (zone === 'stars') {
+      if (zone === 'stars') {
         zone = 'levels';
         levelIndex = Math.min(levelIndex, levelBtns.length - 1);
       } else if (zone === 'levels') {
@@ -492,18 +440,12 @@ function initKeyboardNav() {
     } else if (key === 'ArrowLeft') {
       if (zone === 'levels') {
         if (levelIndex > 0) levelIndex--;
-      } else if (zone === 'bg') {
-        const idx = getActiveBgIndex();
-        if (idx > 0) bgBtns[idx - 1].click();
       } else if (zone === 'stars') {
         document.getElementById('stars-minus').click();
       }
     } else if (key === 'ArrowRight') {
       if (zone === 'levels') {
         if (levelIndex < levelBtns.length - 1) levelIndex++;
-      } else if (zone === 'bg') {
-        const idx = getActiveBgIndex();
-        if (idx < bgBtns.length - 1) bgBtns[idx + 1].click();
       } else if (zone === 'stars') {
         document.getElementById('stars-plus').click();
       }

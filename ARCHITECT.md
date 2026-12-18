@@ -21,7 +21,7 @@ baby-balloon-game/
 - **显式状态机**：`IDLE→PLAYING⇄TRANSITION→COMPLETE→IDLE`；`setState` 校验转换表、拦截非法转换；进 IDLE 停 update + 清定时器 + 断语音
 - **代际守卫 + 定时器驱动推进**：`roundId` 切关自增，过期回调作废；定时器统一 `_setTimeout` 托管，切关/回首页/销毁清空；答对推进由自有定时器驱动（`correctProgressDelayMs`），与 TTS 回调完全解耦；补气球槽位防撞兜底（重叠不可能）
 - **生命周期配对**：init↔destroy（Game.destroy / Camera.stop / Analytics.flush）；rAF `startLoop/stopLoop`；`pagehide` 统一拆除
-- **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、前两指映射左右手，命中仍是停留判定
+- **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、仅首指映射光标（双指不参与操作），命中仍是停留判定；禁页面捏合缩放（touch-action + gesturestart）
 
 ## 文件职责表
 | 文件 | 行数 | 职责 | 全局导出 |
@@ -34,7 +34,7 @@ baby-balloon-game/
 | balloon.js | 305 | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 169 | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 91 | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
-| audio.js | 246 | TTS / 预录音 / 合成音效 + stopSpeech | `AudioManager` |
+| audio.js | 270 | TTS / 预录音 / 合成音效 + Safari 音频解锁 | `AudioManager` |
 | analytics.js | 113 | 本地埋点（幂等 init + flush） | `Analytics` |
 | main.js | 518 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 
@@ -47,8 +47,8 @@ baby-balloon-game/
 6. 拆除：回首页 `setState(IDLE)` + `stopLoop()`；`pagehide` → destroy + Camera.stop + flush
 
 ## 数据流
-- 设置：`CONFIG` ← localStorage 覆盖（backgroundMode / imageStyle / starsToWin / currentProfile）
+- 设置：`CONFIG` ← localStorage 覆盖（starsToWin / currentProfile）
 - 学习数据：`SpacedRep._data` ⇄ `balloon-learning-data-<角色>`；埋点 ⇄ `balloon-analytics-<角色>`
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
-- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；无摄像头时 `none` 背景降级画童趣背景
+- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级童趣背景
