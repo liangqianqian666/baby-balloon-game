@@ -15,6 +15,9 @@ const LearningTracker = {
 };
 
 // 页面加载 → 显示关卡选择
+// 拦截 iOS/Safari 双指捏合缩放：缩放会导致画布整体放大且被裁切
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
 window.addEventListener('DOMContentLoaded', () => {
   // 旧数据迁移：如果没有角色列表但有旧学习数据，迁移到 Luna 名下
   migrateOldData();

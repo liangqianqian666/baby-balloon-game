@@ -21,7 +21,7 @@ baby-balloon-game/
 - **显式状态机**：`IDLE→PLAYING⇄TRANSITION→COMPLETE→IDLE`；`setState` 校验转换表、拦截非法转换；进 IDLE 停 update + 清定时器 + 断语音
 - **代际守卫 + 定时器驱动推进**：`roundId` 切关自增，过期回调作废；定时器统一 `_setTimeout` 托管，切关/回首页/销毁清空；答对推进由自有定时器驱动（`correctProgressDelayMs`），与 TTS 回调完全解耦；补气球槽位防撞兜底（重叠不可能）
 - **生命周期配对**：init↔destroy（Game.destroy / Camera.stop / Analytics.flush）；rAF `startLoop/stopLoop`；`pagehide` 统一拆除
-- **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、前两指映射左右手，命中仍是停留判定
+- **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、前两指映射左右手，命中仍是停留判定；禁页面捏合缩放（touch-action + gesturestart）
 
 ## 文件职责表
 | 文件 | 行数 | 职责 | 全局导出 |
