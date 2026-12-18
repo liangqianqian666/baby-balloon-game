@@ -55,7 +55,9 @@ assets/images/      — SVG 图片资源（按专题分文件夹）
 
 ## 开发规范
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
-- **版本缓存**：每次改动 JS 文件后，index.html 的 `?v=N` 版本号 +1
+- **版本缓存**：每次改动 JS 文件后，index.html 的 `?v=N` 版本号 +1（CI `check.yml` 自动校验）
+- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check`（CI `check.yml` 同步运行）
+- **真机问题**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）
