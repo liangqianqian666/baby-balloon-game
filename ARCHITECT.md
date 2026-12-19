@@ -25,19 +25,19 @@ baby-balloon-game/
 - **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、仅首指映射光标（双指不参与操作），命中仍是停留判定；禁页面捏合缩放（touch-action + gesturestart）
 
 ## 文件职责表
-| 文件 | 行数 | 职责 | 全局导出 |
-|---|---|---|---|
-| config.js | 90 | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
-| levels.js | 472 | 14 专题词汇 + prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
-| spaced-rep.js | 234 | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
-| game.js | 574 | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
-| render.js | 377 | 纯渲染（背景降级/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
-| balloon.js | 305 | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
-| hand-cursor.js | 169 | 手掌光标 + 连击光环拖尾 | `HandCursor` |
-| camera.js | 91 | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
-| audio.js | 353 | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
-| analytics.js | 113 | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 461 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
+| 文件 | 职责 | 全局导出 |
+|---|---|---|
+| config.js | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
+| levels.js | 14 专题词汇 + prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
+| spaced-rep.js | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
+| game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
+| render.js | 纯渲染（背景降级/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
+| balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
+| hand-cursor.js | 手掌光标 + 连击光环拖尾 | `HandCursor` |
+| camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
+| audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
+| analytics.js | 本地埋点（幂等 init + flush） | `Analytics` |
+| main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`
