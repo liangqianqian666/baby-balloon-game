@@ -13,7 +13,8 @@ baby-balloon-game/
 │   ├── game.js    # GameState 状态机 + Game（逻辑/碰撞/计分/特效状态）
 │   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
 │   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
-└── assets/        # images/ 按专题 SVG+照片 · voices/ 预录 mp3
+├── tools/         # gen-voices.js 语音批量生成 · voice-texts.js 语句收集（生成/测试共用）
+└── assets/        # images/ 按专题 SVG+照片 · voices/ 预录 mp3（manifest.json + phrases/）
 ```
 
 ## 架构模式
@@ -27,20 +28,20 @@ baby-balloon-game/
 | 文件 | 行数 | 职责 | 全局导出 |
 |---|---|---|---|
 | config.js | 89 | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
-| levels.js | 439 | 14 专题词汇 + prompt/correctSay/wrongSay 模板 | `LEVELS` `LEVEL_CATEGORIES` |
+| levels.js | 472 | 14 专题词汇 + prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
 | spaced-rep.js | 234 | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
-| game.js | 605 | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
+| game.js | 574 | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
 | render.js | 377 | 纯渲染（背景降级/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 305 | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 169 | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 91 | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
-| audio.js | 270 | TTS / 预录音 / 合成音效 + Safari 音频解锁 | `AudioManager` |
+| audio.js | 339 | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
 | analytics.js | 113 | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 518 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
+| main.js | 461 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`
-2. 开局：`startGame` → 预载图片（先清旧缓存）→ `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
+2. 开局：`startGame` → 预载图片（先清旧缓存）+ `AudioManager.preloadLevel` → `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
 3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
 4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
 5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING；通关：星满→COMPLETE→延迟回首页
@@ -49,6 +50,7 @@ baby-balloon-game/
 ## 数据流
 - 设置：`CONFIG` ← localStorage 覆盖（starsToWin / currentProfile）
 - 学习数据：`SpacedRep._data` ⇄ `balloon-learning-data-<角色>`；埋点 ⇄ `balloon-analytics-<角色>`
+- 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
 - 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级童趣背景

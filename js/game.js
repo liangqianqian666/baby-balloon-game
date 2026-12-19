@@ -449,42 +449,11 @@ class Game {
   // === 中文提示 ===
 
   _showChineseHint() {
-    const cnMap = {
-      red:'红色', blue:'蓝色', yellow:'黄色', green:'绿色', purple:'紫色',
-      orange:'橙色', pink:'粉色', white:'白色', black:'黑色', brown:'棕色',
-      one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7',
-      eight:'8', nine:'9', ten:'10', eleven:'11', twelve:'12',
-      thirteen:'13', fourteen:'14', fifteen:'15', sixteen:'16',
-      seventeen:'17', eighteen:'18', nineteen:'19', twenty:'20',
-      circle:'圆形', square:'正方形', triangle:'三角形', star:'星形',
-      heart:'心形', diamond:'菱形', rectangle:'长方形', oval:'椭圆',
-      apple:'苹果', banana:'香蕉', grape:'葡萄', watermelon:'西瓜',
-      strawberry:'草莓', orange:'橙子', peach:'桃子', cherry:'樱桃',
-      pear:'梨', pineapple:'菠萝', mango:'芒果', lemon:'柠檬',
-      carrot:'胡萝卜', tomato:'番茄', potato:'土豆', corn:'玉米',
-      broccoli:'西兰花', pea:'豌豆', onion:'洋葱', cucumber:'黄瓜',
-      pumpkin:'南瓜', mushroom:'蘑菇',
-      bread:'面包', egg:'鸡蛋', cake:'蛋糕', cookie:'饼干',
-      cheese:'奶酪', pizza:'披萨', milk:'牛奶', juice:'果汁',
-      cereal:'麦片', pancake:'薄饼', rice:'米饭', noodle:'面条',
-      'ice cream':'冰淇淋', chocolate:'巧克力',
-      cat:'猫', dog:'狗', rabbit:'兔子', bear:'熊', elephant:'大象',
-      lion:'狮子', monkey:'猴子', bird:'鸟', fish:'鱼', panda:'熊猫',
-      tiger:'老虎', giraffe:'长颈鹿',
-      head:'头', eyes:'眼睛', nose:'鼻子', mouth:'嘴巴', ears:'耳朵',
-      hands:'手', feet:'脚', arms:'胳膊', legs:'腿', tummy:'肚子',
-      car:'汽车', bus:'公共汽车', train:'火车', airplane:'飞机', boat:'船',
-      bicycle:'自行车', helicopter:'直升机', rocket:'火箭',
-      sun:'太阳', moon:'月亮', cloud:'云', rain:'雨', snow:'雪', wind:'风',
-      rainbow:'彩虹', thunder:'雷',
-      happy:'开心', sad:'伤心', angry:'生气', surprised:'惊讶',
-      scared:'害怕', sleepy:'困了', silly:'傻傻的', love:'爱',
-    };
     const en = this.targetItem.id;
-    const cn = cnMap[en];
+    const cn = WORD_CN[en];
     UI.setHintHTML(`${this.targetItem.label}<br><span class="hint-sub">👆 Find the ${en}! 👆</span>`);
     if (cn) {
-      AudioManager.speakGeneric(`${en}! It means ${cn}! Find the ${en}!`);
+      AudioManager.speakHint(en, cn);
     } else {
       AudioManager.speakGeneric(`Find the ${en}!`);
     }

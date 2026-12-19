@@ -1,25 +1,34 @@
-// audio.js — 语音播报 + 音效
+// audio.js — 语音播报（预录 mp3 优先，TTS 兜底）+ 合成音效
+// iPad Chrome（WKWebView）的 speechSynthesis 静音，所以游戏语音全部走预录音频，
+// 播放复用已解锁的 AudioContext（与 pop 音效同一通道）；TTS 只作缺失兜底。
+
+// 表扬语分级（tools/voice-texts.js 生成预录时也读这份）
+const PRAISE_TIERS = [
+  { maxStreak: 1, texts: ['Good!', 'Yes!', 'Nice!'] },
+  { maxStreak: 3, texts: ['Great job!', 'Well done!', 'Awesome!'] },
+  { maxStreak: 5, texts: ['Amazing!', 'Fantastic!', 'Brilliant!'] },
+  { maxStreak: Infinity, texts: ['Incredible!', 'Superstar!', 'You are on fire!', 'Unstoppable!'] },
+];
+
+// 按句切分：预录以句为单位拼接；生成脚本与运行期共用这一条规则
+function splitSentences(text) {
+  return String(text).split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+}
 
 const AudioManager = {
-  _cache: {},       // 缓存已加载的 Audio 对象
-  _ttsReady: false, // 后备 TTS
+  _ttsReady: false,
   _preferredVoice: null,
+  _manifest: null,
+  _manifestPromise: null,
+  _buffers: {},        // 句子文本 → 解码后的 AudioBuffer
+  _bufferPending: {},  // 句子文本 → 加载中 Promise
+  _sources: new Set(), // 正在播放的预录音源（stopSpeech 统一停）
+  _speakToken: 0,      // 播报代际：新播报/stopSpeech 自增，旧队列作废
 
   init() {
-    // 预加载所有语音文件
-    const files = [
-      'pop-red', 'pop-blue', 'pop-yellow', 'pop-green', 'pop-purple', 'pop-orange', 'pop-pink',
-      'praise-1', 'praise-2', 'praise-3', 'praise-4', 'praise-5',
-      'thats-red', 'thats-blue', 'thats-yellow', 'thats-green', 'thats-purple', 'thats-orange', 'thats-pink',
-      'find-red', 'find-blue', 'find-yellow', 'find-green', 'find-purple', 'find-orange', 'find-pink',
-    ];
-    files.forEach(name => {
-      const audio = new Audio(`assets/voices/${name}.mp3`);
-      audio.preload = 'auto';
-      this._cache[name] = audio;
-    });
+    this._loadManifest();
 
-    // 后备：初始化 Web Speech API
+    // 后备 TTS 语音查询（仅在预录缺失时用）
     const findVoice = () => {
       const voices = speechSynthesis.getVoices();
       const preferred = ['Samantha', 'Karen', 'Google UK English Female', 'Google US English'];
@@ -32,135 +41,195 @@ const AudioManager = {
       }
       this._ttsReady = true;
     };
-    if (speechSynthesis.getVoices().length) findVoice();
-    else speechSynthesis.onvoiceschanged = findVoice;
+    if (typeof speechSynthesis !== 'undefined') {
+      if (speechSynthesis.getVoices().length) findVoice();
+      else speechSynthesis.onvoiceschanged = findVoice;
+    }
 
-    // Safari/移动端：AudioContext 需在用户手势内 resume、TTS 需预热，否则全程静音
+    // Safari/iOS：AudioContext 必须在用户手势内 resume，否则音效与预录语音全程静音
     this._unlockAudio();
   },
 
-  // 首次用户手势时创建并 resume AudioContext + 预热 speechSynthesis
+  _loadManifest() {
+    if (this._manifestPromise) return this._manifestPromise;
+    this._manifestPromise = fetch('assets/voices/manifest.json')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(m => (this._manifest = m || {}))
+      .catch(() => {
+        this._manifestPromise = null; // 网络抖动不永久缓存失败，下次播报重试
+        return null;
+      });
+    return this._manifestPromise;
+  },
+
   _unlockAudio() {
     const unlock = () => {
       const ctx = this._getCtx();
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+      // 播放 1 采样静音：iOS 只认「手势内真正出过声」才算解锁
+      try {
+        const silent = ctx.createBufferSource();
+        silent.buffer = ctx.createBuffer(1, 1, 22050);
+        silent.connect(ctx.destination);
+        silent.start(0);
+      } catch (e) {}
       try {
         const u = new SpeechSynthesisUtterance(' ');
         u.volume = 0;
         speechSynthesis.speak(u);
       } catch (e) {}
     };
-    ['pointerdown', 'touchstart', 'keydown'].forEach(evt =>
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt =>
       document.addEventListener(evt, unlock, { once: true, passive: true })
     );
   },
 
-  // 播放预录音频
-  _play(name, onEnd) {
-    const audio = this._cache[name];
-    if (audio) {
-      const clone = audio.cloneNode(); // 允许重叠播放
-      if (onEnd) clone.onended = onEnd;
-      clone.play().catch(() => {});
-      return true;
+  // 预载某关全部语音，避免首个指令/答错语音等待网络
+  preloadLevel(level) {
+    const texts = new Set();
+    const add = (t) => splitSentences(t).forEach(s => texts.add(s));
+    for (const it of level.items) {
+      add(level.prompt(it));
+      add(level.correctSay(it));
+      for (const other of level.items) {
+        if (other === it) continue;
+        add(`No! ${level.wrongSay(it, other)}`);
+      }
+      add(`Find the ${it.id}!`);
+      const cn = WORD_CN[it.id];
+      if (cn) texts.add(`意思是${cn}`);
     }
-    return false;
+    texts.forEach(t => { this._getBuffer(t); });
   },
 
-  // 后备 TTS
-  _speakTTS(text) {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.65;
-    u.pitch = 1.4;
-    if (this._preferredVoice) u.voice = this._preferredVoice;
-    this._speak(u);
+  // 取句子音频：manifest 命中 → fetch + decode 并缓存；未命中/失败返回 null（调用方退回 TTS）
+  _getBuffer(text) {
+    if (this._buffers[text]) return Promise.resolve(this._buffers[text]);
+    if (this._bufferPending[text]) return this._bufferPending[text];
+    const p = this._loadManifest().then(manifest => {
+      const file = manifest && manifest[text];
+      if (!file) return null;
+      return fetch('assets/voices/' + file)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(ab => new Promise((res, rej) => this._getCtx().decodeAudioData(ab, res, rej)))
+        .then(buf => { this._buffers[text] = buf; return buf; })
+        .catch(() => null);
+    }).then(buf => {
+      if (!buf) delete this._bufferPending[text]; // 允许后续重试
+      return buf;
+    });
+    this._bufferPending[text] = p;
+    return p;
   },
 
-  // 打断当前 TTS（切关/回首页/销毁）；配合 roundId 守卫防止过期回调
+  async _playBuffer(buf, token) {
+    if (token !== this._speakToken) return false;
+    const ctx = this._getCtx();
+    if (ctx.state !== 'running') { // iOS 除 suspended 外还会进入 interrupted（来电/切后台）
+      try { await ctx.resume(); } catch (e) {}
+      if (token !== this._speakToken) return false;
+    }
+    return new Promise(resolve => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      this._sources.add(src);
+      let done = false;
+      let guard = null;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        this._sources.delete(src);
+        resolve(true);
+      };
+      src.onended = finish;
+      // 兜底：音频会话被系统打断时 onended 可能不触发，避免队列卡死
+      guard = setTimeout(() => { try { src.stop(); } catch (e) {} finish(); }, (buf.duration + 2) * 1000);
+      try { src.start(0); } catch (e) { clearTimeout(guard); this._sources.delete(src); resolve(false); }
+    });
+  },
+
+  // 后备 TTS 单句：等播完（或估时兜底，TTS 回调丢失时队列不死锁）
+  _speakTTSAndWait(text) {
+    return new Promise(resolve => {
+      if (typeof speechSynthesis === 'undefined') return resolve(false);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = /[㐀-鿿]/.test(text) ? 'zh-CN' : 'en-US';
+      u.rate = 0.7;
+      u.pitch = 1.4;
+      if (this._preferredVoice) u.voice = this._preferredVoice;
+      let done = false;
+      let guard = null;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (guard) clearTimeout(guard);
+        resolve(true);
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      guard = setTimeout(finish, Math.max(1200, text.length * 90));
+      try { speechSynthesis.speak(u); } catch (e) { finish(); }
+    });
+  },
+
+  // 依次播放：预录音频优先，缺失/解码失败退回 TTS；被新播报或 stopSpeech 打断则静默终止
+  _speakParts(parts, onDone) {
+    const token = ++this._speakToken;
+    this._stopAudio();
+    try { speechSynthesis.cancel(); } catch (e) {}
+    (async () => {
+      for (const part of parts) {
+        if (token !== this._speakToken) return;
+        const buf = await this._getBuffer(part);
+        if (token !== this._speakToken) return;
+        if (buf) await this._playBuffer(buf, token);
+        else await this._speakTTSAndWait(part);
+      }
+      if (token === this._speakToken && onDone) onDone();
+    })();
+  },
+
+  speak(text, onDone) {
+    this._speakParts(splitSentences(text), onDone);
+  },
+
+  // 打断当前播报（切关/回首页/销毁）；配合 roundId 守卫防止过期回调
   stopSpeech() {
+    ++this._speakToken;
+    this._stopAudio();
     try { speechSynthesis.cancel(); } catch (e) {}
   },
 
-  // 统一 speak 入口：cancel 后微延迟再 speak，规避 Safari「cancel 吞 speak」静音 bug
-  _speak(u) {
-    speechSynthesis.cancel();
-    setTimeout(() => speechSynthesis.speak(u), 15);
+  _stopAudio() {
+    for (const src of [...this._sources]) {
+      try { src.stop(); } catch (e) {}
+    }
   },
 
   // --- 游戏语音接口 ---
 
-  // 通用语音朗读（用于关卡指令和错误提示）
+  // 通用语音朗读（关卡指令、错误提示、通关庆祝等，按句自动拼接）
   speakGeneric(text, onDone) {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.7;
-    u.pitch = 1.4;
-    if (this._preferredVoice) u.voice = this._preferredVoice;
-    if (onDone) u.onend = onDone;
-    this._speak(u);
+    this.speak(text, onDone);
   },
 
-  // "Pop the [color] balloon!" (保留兼容)
-  speakPopCommand(color) {
-    if (!this._play(`pop-${color}`)) {
-      this._speakTTS(`Pop the ${color} balloon!`);
-    }
-  },
-
-  // 答对：只说颜色名（立即）
+  // 答对：说颜色/单词
   speakColor(color, onDone) {
-    // 用 TTS 快速说一个单词，比加载 mp3 更即时
-    const u = new SpeechSynthesisUtterance(color);
-    u.lang = 'en-US';
-    u.rate = 0.7;
-    u.pitch = 1.4;
-    if (this._preferredVoice) u.voice = this._preferredVoice;
-    if (onDone) u.onend = onDone;
-    this._speak(u);
+    this.speak(color, onDone);
+  },
+
+  // 提示：单词 → 中文释义 → 再给一次指令
+  speakHint(en, cn) {
+    this._speakParts([en, `意思是${cn}`, `Find the ${en}!`]);
   },
 
   // 表扬（根据连击等级递进）
   speakPraise(streak, onDone) {
-    // 根据 streak 选不同等级的表扬语
-    let text;
-    if (streak <= 1) {
-      const words = ['Good!', 'Yes!', 'Nice!'];
-      text = words[Math.floor(Math.random() * words.length)];
-    } else if (streak <= 3) {
-      const words = ['Great job!', 'Well done!', 'Awesome!'];
-      text = words[Math.floor(Math.random() * words.length)];
-    } else if (streak <= 5) {
-      const words = ['Amazing!', 'Fantastic!', 'Brilliant!'];
-      text = words[Math.floor(Math.random() * words.length)];
-    } else {
-      const words = ['Incredible!', 'Superstar!', 'You are on fire!', 'Unstoppable!'];
-      text = words[Math.floor(Math.random() * words.length)];
-    }
-
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = streak > 5 ? 0.9 : 0.75; // 高连击语速更快更兴奋
-    u.pitch = Math.min(1.8, 1.3 + streak * 0.05); // 连击越多音调越高
-    if (this._preferredVoice) u.voice = this._preferredVoice;
-    if (onDone) u.onend = onDone;
-    speechSynthesis.speak(u);
-  },
-
-  // 答对（保留兼容）
-  speakCorrect(color, onDone) {
-    this.speakColor(color, () => {
-      this.speakPraise(onDone);
-    });
-  },
-
-  // 答错："That's [wrong color]. Can you find the [target] one?"
-  speakWrong(wrongColor, targetColor) {
-    this._play(`thats-${wrongColor}`, () => {
-      setTimeout(() => {
-        this._play(`find-${targetColor}`);
-      }, 300);
-    });
+    const tier = PRAISE_TIERS.find(t => streak <= t.maxStreak) || PRAISE_TIERS[PRAISE_TIERS.length - 1];
+    const text = tier.texts[Math.floor(Math.random() * tier.texts.length)];
+    this.speak(text, onDone);
   },
 
   // --- 合成音效 ---
@@ -169,7 +238,7 @@ const AudioManager = {
   _getCtx() {
     if (!this._ctx) this._ctx = new (window.AudioContext || window.webkitAudioContext)();
     // Safari：非手势时创建的 context 可能 suspended，随时尝试恢复
-    if (this._ctx.state === 'suspended') this._ctx.resume().catch(() => {});
+    if (this._ctx.state !== 'running') this._ctx.resume().catch(() => {});
     return this._ctx;
   },
 
