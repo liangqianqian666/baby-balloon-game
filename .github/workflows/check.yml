@@ -1,0 +1,26 @@
+name: Check
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 语法检查
+        run: |
+          for f in js/*.js tests/*.js tools/*.js; do node --check "$f"; done
+      - name: 单元测试
+        run: node --test tests/*.test.js
+      - name: 缓存版本检查
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node tools/check-versions.js

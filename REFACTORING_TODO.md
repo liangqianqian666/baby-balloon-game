@@ -22,8 +22,14 @@
 - [x] node --check 全过 + 无头冒烟测试 43 项 ×15 连跑全过（index.html ?v=22）
 
 ## 📦 延期归档（未执行，不勾选；需要时新开任务）
-- [ ] cnMap ~100 词硬编码 → 迁至 levels.js item `cn` 字段（纯数据迁移，低风险低收益）
+- [x] cnMap ~100 词硬编码 → 迁至 levels.js `WORD_CN`（2026-12 语音预录时顺带完成）
 - [ ] 提示计时帧数 → 时间戳（现依赖 rAF 60fps，实际影响小）
 - [ ] main.js 拆分：角色/设置 UI/键盘导航（胶水层，不影响游戏逻辑）
 - [ ] P1 清理：MoveNet/detectPose 死代码、audio 死接口（speakCorrect 含 bug）、LearningTracker 双 API
 - [ ] 全局变量 + `<script>` 顺序耦合（模块化需引入构建工具，与纯静态定位冲突，暂不做）
+
+## 🧊 远期需求（2026-12 评估，先不做）
+- [ ] 家长本地自建词卡：上传图片/单词/自录音 → IndexedDB（localStorage 只放小数据）；**第一版必须同时做词包 JSON/zip 导出导入**（本地存储换设备/清缓存即丢；iOS Safari 7 天无交互清 storage）；无上传无审核无隐私采集
+- [ ] 官方专题扩充（高频需求词，ROI 高于任何平台化）
+- [x] 语音统一预录 mp3（2026-12 完成）：685 句全预录 + manifest，Web Audio 解码播放，TTS 仅兜底；`tools/gen-voices.js` 重生成 + `tests/voice.test.js` 覆盖校验
+- [ ] ❌ 云端 UGC + 分享 + 分成：ROI 极低（审核/合规/支付/冷启动），门槛 = 活跃家庭 ≥1000 且付费验证；届时 Workers+D1/R2，先分享后分成

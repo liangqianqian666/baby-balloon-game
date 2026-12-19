@@ -38,16 +38,19 @@ js/
   hand-cursor.js    — 手部光标
   camera.js         — 摄像头 + MediaPipe Hands 手部追踪
   game.js           — 游戏核心逻辑
-  audio.js          — 音效（Web Audio API 合成）
+  audio.js          — 语音播报（预录 mp3 优先，TTS 兜底）+ 合成音效
   analytics.js      — 本地埋点
   main.js           — 入口胶水层
 assets/images/      — SVG 图片资源（按专题分文件夹）
+assets/voices/      — 预录语音 mp3（manifest.json + phrases/）
+tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js
 ```
 
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习 + 20% 已掌握
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
 - 图片来源：动物/形状用手绘 SVG，身体部位用 Twemoji
+- 语音：游戏语句全部预录 mp3（macOS say 生成，`node tools/gen-voices.js` 重生成），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
 
 ## 未来扩展（等用户多了再做）
 - 埋点上报到 Cloudflare Workers + D1
@@ -55,7 +58,9 @@ assets/images/      — SVG 图片资源（按专题分文件夹）
 
 ## 开发规范
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
-- **版本缓存**：每次改动 JS 文件后，index.html 的 `?v=N` 版本号 +1
+- **版本缓存**：每次改动 JS 文件后，index.html 的 `?v=N` 版本号 +1（CI `check.yml` 自动校验）
+- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check`（CI `check.yml` 同步运行）
+- **真机问题**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）

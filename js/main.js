@@ -174,6 +174,7 @@ async function startGame(levelKey) {
 
   // 预加载图片
   await preloadLevelImages(levelKey);
+  AudioManager.preloadLevel(LEVELS[levelKey]); // 预录语音后台预热，不阻塞开局
 
   const canvas = document.getElementById('game-canvas');
   canvas.width = window.innerWidth;
