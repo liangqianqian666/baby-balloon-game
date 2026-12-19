@@ -35,7 +35,7 @@ baby-balloon-game/
 | balloon.js | 305 | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 169 | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 91 | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
-| audio.js | 339 | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
+| audio.js | 353 | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
 | analytics.js | 113 | 本地埋点（幂等 init + flush） | `Analytics` |
 | main.js | 461 | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 

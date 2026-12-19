@@ -11,8 +11,22 @@ const PRAISE_TIERS = [
 ];
 
 // 按句切分：预录以句为单位拼接；生成脚本与运行期共用这一条规则
+// 不用后行断言正则（iOS < 16.4 不支持，整份 audio.js 会解析失败导致黑屏）
 function splitSentences(text) {
-  return String(text).split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+  const s = String(text);
+  const out = [];
+  let start = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if ((ch === '.' || ch === '!' || ch === '?') && (i + 1 >= s.length || /\s/.test(s[i + 1]))) {
+      const part = s.slice(start, i + 1).trim();
+      if (part) out.push(part);
+      start = i + 1;
+    }
+  }
+  const rest = s.slice(start).trim();
+  if (rest) out.push(rest);
+  return out;
 }
 
 const AudioManager = {
