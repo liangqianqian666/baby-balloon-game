@@ -13,7 +13,7 @@ baby-balloon-game/
 │   ├── game.js    # GameState 状态机 + Game（逻辑/碰撞/计分/特效状态）
 │   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
 │   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
-├── tools/         # gen-voices.js 语音批量生成 · voice-texts.js 语句收集（生成/测试共用）
+├── tools/         # gen-voices.js 语音生成 · voice-texts.js 语句收集 · check-syntax-compat.js iOS 兼容检查 · check-versions.js
 └── assets/        # images/ 按专题 SVG+照片 · voices/ 预录 mp3（manifest.json + phrases/）
 ```
 

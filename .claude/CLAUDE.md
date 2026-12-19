@@ -6,8 +6,10 @@
 ## 部署
 - **线上地址**: https://liangqianqian666.github.io/baby-balloon-game/
 - **家长面板**: https://liangqianqian666.github.io/baby-balloon-game/parent.html
-- **部署方式**: GitHub Pages（仓库为 public）
+- **staging 地址**: https://liangqianqian666.github.io/baby-balloon-game-dev/（真机验证先发这里，`git push staging dev:main`）
+- **部署方式**: GitHub Pages（仓库为 public；部署约 1 分钟生效）
 - **自动部署**: push 到 main 分支后自动通过 `.github/workflows/pages.yml` 部署
+- **真机缓存坑**: GitHub Pages `cache-control: max-age=600`，验证新版用 `?nocache=N` 打开或等 10 分钟
 
 ## 分支与发布流程
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
@@ -59,8 +61,9 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 ## 开发规范
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **版本缓存**：每次改动 JS 文件后，index.html 的 `?v=N` 版本号 +1（CI `check.yml` 自动校验）
-- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check`（CI `check.yml` 同步运行）
-- **真机问题**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
+- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）
+- **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
+- **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）
