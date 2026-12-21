@@ -384,7 +384,7 @@ body {
   box-shadow: 0 1px 0 var(--navy-shadow);
 }
 
-/* 目标颜色提示：奶油纸面药丸 */
+/* 目标颜色提示：CC 气泡单词卡（奶黄底 + 深蓝描边 + 左侧 CC 徽章） */
 #color-hint {
   position: fixed;
   bottom: 30px;
@@ -396,12 +396,23 @@ body {
   font-weight: 900;
   letter-spacing: 4px;
   line-height: 1.15;
-  background: var(--paper);
+  background: var(--yellow-soft);
   border: 2.5px solid var(--navy);
-  border-radius: 22px;
-  padding: 6px 24px 8px;
+  border-radius: 24px;
+  padding: 8px 26px 10px 78px;
   box-shadow: 0 4px 0 var(--navy-shadow);
   text-shadow: 0 2px 0 rgba(19, 58, 115, .28);
+}
+
+#color-hint::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  transform: translateY(-50%);
+  background: url("assets/brand/ccmama-emblem.png") center / contain no-repeat;
 }
 
 /* 中文提示副行（Find the X!） */
@@ -413,7 +424,8 @@ body {
 
 /* 移动端：提示字号缩小、副行一行显示 */
 @media (pointer: coarse) {
-  #color-hint { font-size: 40px; letter-spacing: 2px; }
+  #color-hint { font-size: 40px; letter-spacing: 2px; padding: 6px 18px 8px 62px; }
+  #color-hint::before { width: 46px; height: 46px; left: 7px; }
   .hint-sub { font-size: 22px; letter-spacing: 0; white-space: nowrap; }
 }
 

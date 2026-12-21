@@ -117,33 +117,51 @@ class Renderer {
     }
   }
 
-  // CCmama 品牌场景：奶油渐变天幕 + 黄色月牙 + 深蓝描边纸云 / 浅蓝奶黄山丘
+  // CCmama 夜空场景：深蓝渐变天幕（与首页同一套夜空色板）+ 星点 + 黄色月牙 + 描边纸云 / 深蓝山丘
   _drawCartoonScene(ctx, w, h) {
     const g = this.game;
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#fff0d3');
-    bg.addColorStop(0.5, '#fff4de');
-    bg.addColorStop(1, '#fff8e8');
+    bg.addColorStop(0, '#1e4d8f');
+    bg.addColorStop(0.45, '#133a73');
+    bg.addColorStop(1, '#0f2f5e');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // 右上角月牙
+    // 星点（固定伪随机位置 + 缓慢闪烁）
+    ctx.save();
+    ctx.fillStyle = '#fff3c9';
+    for (let i = 0; i < 54; i++) {
+      const sx = (i * 197.3 + 31) % w;
+      const sy = (i * 131.7 + 17) % (h * 0.72);
+      const tw = 0.35 + 0.35 * Math.sin(g.time * 0.03 + i * 1.7);
+      ctx.globalAlpha = Math.max(0.15, tw);
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 5 === 0 ? 2.2 : 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 月牙（右上，咬痕用同一渐变填充以无缝贴合夜空）
     ctx.save();
     ctx.fillStyle = '#fbe08a';
     ctx.beginPath();
-    ctx.arc(w - 86, 88, 44, 0, Math.PI * 2);
+    ctx.arc(w - 140, h * 0.2, 54, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#fff4de';
+    const cut = ctx.createLinearGradient(0, 0, 0, h);
+    cut.addColorStop(0, '#1e4d8f');
+    cut.addColorStop(0.45, '#133a73');
+    cut.addColorStop(1, '#0f2f5e');
+    ctx.fillStyle = cut;
     ctx.beginPath();
-    ctx.arc(w - 68, 72, 40, 0, Math.PI * 2);
+    ctx.arc(w - 140 - 24, h * 0.2 - 14, 46, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // 纸云（深蓝描边）
-    this._drawCloud(ctx, ((g.time * 0.12) % (w + 260)) - 130, h * 0.14, 64);
-    this._drawCloud(ctx, ((g.time * 0.08 + w * 0.5) % (w + 260)) - 130, h * 0.24, 46);
+    // 纸云（浅蓝描边）
+    this._drawCloud(ctx, ((g.time * 0.12) % (w + 260)) - 130, h * 0.14, 64, '#a7c8f2');
+    this._drawCloud(ctx, ((g.time * 0.08 + w * 0.5) % (w + 260)) - 130, h * 0.24, 46, '#a7c8f2');
 
-    // 远丘（浅蓝）
+    // 远丘
     ctx.beginPath();
     ctx.moveTo(0, h * 0.86);
     for (let x = 0; x <= w; x += w / 8) {
@@ -152,13 +170,13 @@ class Renderer {
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
-    ctx.fillStyle = '#e3f0ff';
+    ctx.fillStyle = '#1b4685';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(19,58,115,.35)';
+    ctx.strokeStyle = 'rgba(167,200,242,.7)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // 近丘（奶黄）
+    // 近丘
     ctx.beginPath();
     ctx.moveTo(0, h * 0.94);
     for (let x = 0; x <= w; x += w / 6) {
@@ -167,14 +185,14 @@ class Renderer {
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
-    ctx.fillStyle = '#fbe08a';
+    ctx.fillStyle = '#133a73';
     ctx.fill();
-    ctx.strokeStyle = '#133a73';
+    ctx.strokeStyle = '#fbe08a';
     ctx.lineWidth = 2.5;
     ctx.stroke();
   }
 
-  _drawCloud(ctx, x, y, size) {
+  _drawCloud(ctx, x, y, size, outline) {
     const blobs = [
       [x, y, size * 0.5],
       [x + size * 0.4, y - size * 0.2, size * 0.4],
@@ -182,7 +200,7 @@ class Renderer {
       [x + size * 0.35, y + size * 0.15, size * 0.35],
     ];
     ctx.save();
-    ctx.fillStyle = '#133a73';
+    ctx.fillStyle = outline || '#133a73';
     blobs.forEach(([bx, by, br]) => { ctx.beginPath(); ctx.arc(bx, by, br + 2.5, 0, Math.PI * 2); ctx.fill(); });
     ctx.fillStyle = '#fffdf8';
     blobs.forEach(([bx, by, br]) => { ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); });

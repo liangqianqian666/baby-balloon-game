@@ -53,5 +53,5 @@ baby-balloon-game/
 - 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
-- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 品牌场景（奶油天幕/月牙/描边纸云山丘）
+- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 夜空场景（深蓝渐变天幕/星点/月牙/描边纸云山丘）
 - 视觉：首页与游戏内统一 CCmama 品牌（`ccmamaenglish/docs/BRAND.md` 色板 + `assets/brand/` 徽章/字标；style.css `:root` 变量与画布色值同步）
