@@ -1,9 +1,19 @@
-// 缓存版本检查：改了 js/*.js 或 style.css 时，index.html 对应 ?v=N 必须递增
+// 缓存版本检查：index.html 里每个被修改的 js/*.js 与 style.css 的 ?v=N 必须各自递增
 const fs = require('node:fs');
 const { execSync } = require('node:child_process');
 
-const base = process.env.BASE;
-if (!base || /^0+$/.test(base)) {
+// CI 注入 BASE（PR base.sha / push before）；本地退回与 origin/main 的 merge-base
+function resolveBase() {
+  if (process.env.BASE && !/^0+$/.test(process.env.BASE)) return process.env.BASE;
+  try {
+    return execSync('git merge-base origin/main HEAD', { encoding: 'utf8' }).trim() || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+const base = resolveBase();
+if (!base) {
   console.log('无基准 commit，跳过版本检查');
   process.exit(0);
 }
@@ -22,7 +32,7 @@ try {
 }
 
 const version = (html, asset) => {
-  const m = html.match(new RegExp(asset.replace('.', '\\.') + '\\?v=(\\d+)'));
+  const m = html.match(new RegExp(asset.replace(/\./g, '\\.') + '\\?v=(\\d+)'));
   return m ? parseInt(m[1], 10) : null;
 };
 
@@ -30,19 +40,19 @@ const baseHtml = git(`show ${base}:index.html`);
 const headHtml = fs.readFileSync('index.html', 'utf8');
 const failures = [];
 
-if (changed.some((f) => f.startsWith('js/') && f.endsWith('.js'))) {
-  const before = version(baseHtml, 'js/config.js');
-  const after = version(headHtml, 'js/config.js');
-  if (!(after > before)) failures.push(`改了 js/*.js，但 index.html 的 ?v 未递增（${before} → ${after}）`);
-}
-if (changed.includes('style.css')) {
-  const before = version(baseHtml, 'style.css');
-  const after = version(headHtml, 'style.css');
-  if (!(after > before)) failures.push(`改了 style.css，但 index.html 的 style.css?v 未递增（${before} → ${after}）`);
+const assets = changed.filter((f) => /^js\/[^/]+\.js$/.test(f) || f === 'style.css');
+for (const asset of assets) {
+  const before = version(baseHtml, asset);
+  const after = version(headHtml, asset);
+  if (before === null || after === null) {
+    failures.push(`index.html 缺少 ${asset} 的 ?v= 版本参数`);
+  } else if (!(after > before)) {
+    failures.push(`改了 ${asset}，但 index.html 的 ${asset}?v 未递增（${before} → ${after}）`);
+  }
 }
 
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log('版本检查通过');
+console.log(`版本检查通过（检查 ${assets.length} 个资源）`);

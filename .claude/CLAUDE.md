@@ -10,6 +10,7 @@
 - **部署方式**: GitHub Pages（仓库为 public；部署约 1 分钟生效）
 - **自动部署**: push 到 main 分支后自动通过 `.github/workflows/pages.yml` 部署
 - **真机缓存坑**: GitHub Pages `cache-control: max-age=600`，验证新版用 `?nocache=N` 打开或等 10 分钟
+- **GitHub 443 偶发超时**: `git push` 失败先重试；tag 可 `gh api repos/liangqianqian666/baby-balloon-game/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
 
 ## 分支与发布流程
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
@@ -45,8 +46,14 @@ js/
   main.js           — 入口胶水层
 assets/images/      — SVG 图片资源（按专题分文件夹）
 assets/voices/      — 预录语音 mp3（manifest.json + phrases/）
+assets/brand/       — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
 tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js
 ```
+
+## 视觉与品牌
+- 配色 / 字体 / 描边 / logo 规范 → `~/sisiprojects/ccmamaenglish/docs/BRAND.md`（跨仓唯一来源）
+- 色板 CSS 变量集中在 `style.css :root`；画布内色值与之同步
+- `assets/brand/ccmama-emblem.png` / `ccmama-wordmark.png` 源头在 ccmamaenglish，更新时从那边重新裁取
 
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习 + 20% 已掌握
@@ -60,7 +67,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 
 ## 开发规范
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
-- **版本缓存**：每次改动 JS 文件后，index.html 的 `?v=N` 版本号 +1（CI `check.yml` 自动校验）
+- **版本缓存**：每次改动 JS 文件 / style.css 后，index.html 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地跑 `BASE=origin/main node tools/check-versions.js`）
 - **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
