@@ -14,7 +14,7 @@ baby-balloon-game/
 │   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
 │   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
 ├── tools/         # gen-voices.js 语音生成 · voice-texts.js 语句收集 · check-syntax-compat.js iOS 兼容检查 · check-versions.js
-└── assets/        # images/ 按专题 SVG+照片 · voices/ 预录 mp3（manifest.json + phrases/）
+└── assets/        # images/ 按专题 SVG+照片 · voices/ 预录 mp3（manifest.json + phrases/） · brand/ CCmama 徽章+字标
 ```
 
 ## 架构模式
@@ -31,7 +31,7 @@ baby-balloon-game/
 | levels.js | 14 专题词汇 + prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
 | spaced-rep.js | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
 | game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
-| render.js | 纯渲染（背景降级/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
+| render.js | 纯渲染（品牌场景/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
@@ -53,4 +53,5 @@ baby-balloon-game/
 - 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
-- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级童趣背景
+- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 品牌场景（奶油天幕/月牙/描边纸云山丘）
+- 视觉：首页与游戏内统一 CCmama 品牌（`ccmamaenglish/docs/BRAND.md` 色板 + `assets/brand/` 徽章/字标；style.css `:root` 变量与画布色值同步）

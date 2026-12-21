@@ -52,10 +52,10 @@ class HandCursor {
         // 拖尾粒子（连击等级1+）
         if (this.streakLevel >= 1 && hand.visible) {
           const colors = this.streakLevel >= 3
-            ? ['#FF4444', '#FF8833', '#FFD700', '#FF6B6B'] // 火焰色
+            ? ['#e2873a', '#f5a65b', '#fbe08a', '#133a73'] // 暖橙
             : this.streakLevel >= 2
-              ? ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#FF6BB5', '#C9B1FF'] // 彩虹
-              : ['#FFD700', '#FFF8DC', '#FFED88']; // 金色
+              ? ['#f5a65b', '#fbe08a', '#a7c8f2', '#e2873a', '#133a73', '#fff3c9'] // 品牌色
+              : ['#fbe08a', '#fff3c9', '#f5a65b']; // 奶黄
           this.trail.push({
             x: hand.x + (Math.random() - 0.5) * 10,
             y: hand.y + (Math.random() - 0.5) * 10,

@@ -24,12 +24,12 @@ const UI = {
   // 答对后、新目标选出前的占位
   showStar() {
     this.els.hint.textContent = '⭐';
-    this.els.hint.style.color = '#FFD700';
+    this.els.hint.style.color = '#e2873a';
   },
 
   showComplete() {
     this.els.hint.textContent = '🎉 Great!';
-    this.els.hint.style.color = '#FFD700';
+    this.els.hint.style.color = '#e2873a';
   },
 
   setHintHTML(html) { this.els.hint.innerHTML = html; },
@@ -65,9 +65,9 @@ class Renderer {
         ctx.save();
         const pulse = Math.sin(g.time * 0.1) * 0.3 + 0.5;
         ctx.globalAlpha = pulse;
-        ctx.strokeStyle = '#FFD700';
+        ctx.strokeStyle = '#f5a65b';
         ctx.lineWidth = g.hintLevel >= 2 ? 8 : 4;
-        ctx.shadowColor = '#FFD700';
+        ctx.shadowColor = '#e2873a';
         ctx.shadowBlur = g.hintLevel >= 2 ? 25 : 12;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius * 1.3, 0, Math.PI * 2);
@@ -117,44 +117,76 @@ class Renderer {
     }
   }
 
+  // CCmama 品牌场景：奶油渐变天幕 + 黄色月牙 + 深蓝描边纸云 / 浅蓝奶黄山丘
   _drawCartoonScene(ctx, w, h) {
     const g = this.game;
-    // 天空
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
-    skyGrad.addColorStop(0, '#87CEEB');
-    skyGrad.addColorStop(1, '#E0F7FF');
-    ctx.fillStyle = skyGrad;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#fff0d3');
+    bg.addColorStop(0.5, '#fff4de');
+    bg.addColorStop(1, '#fff8e8');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // 草地
-    const grassGrad = ctx.createLinearGradient(0, h * 0.75, 0, h);
-    grassGrad.addColorStop(0, '#90D26D');
-    grassGrad.addColorStop(1, '#6BBF4E');
-    ctx.fillStyle = grassGrad;
+    // 右上角月牙
+    ctx.save();
+    ctx.fillStyle = '#fbe08a';
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.78);
+    ctx.arc(w - 86, 88, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff4de';
+    ctx.beginPath();
+    ctx.arc(w - 68, 72, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 纸云（深蓝描边）
+    this._drawCloud(ctx, ((g.time * 0.12) % (w + 260)) - 130, h * 0.14, 64);
+    this._drawCloud(ctx, ((g.time * 0.08 + w * 0.5) % (w + 260)) - 130, h * 0.24, 46);
+
+    // 远丘（浅蓝）
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.86);
     for (let x = 0; x <= w; x += w / 8) {
-      ctx.quadraticCurveTo(x + w / 16, h * 0.75 + Math.sin(x * 0.005 + g.time * 0.01) * 8, x + w / 8, h * 0.78);
+      ctx.quadraticCurveTo(x + w / 16, h * 0.82 + Math.sin(x * 0.004 + g.time * 0.01) * 6, x + w / 8, h * 0.86);
     }
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
+    ctx.fillStyle = '#e3f0ff';
     ctx.fill();
+    ctx.strokeStyle = 'rgba(19,58,115,.35)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
 
-    // 云
-    this._drawCloud(ctx, ((g.time * 0.15) % (w + 200)) - 100, h * 0.12, 60);
-    this._drawCloud(ctx, ((g.time * 0.1 + w * 0.5) % (w + 200)) - 100, h * 0.22, 45);
-    this._drawCloud(ctx, ((g.time * 0.08 + w * 0.25) % (w + 200)) - 100, h * 0.08, 35);
+    // 近丘（奶黄）
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.94);
+    for (let x = 0; x <= w; x += w / 6) {
+      ctx.quadraticCurveTo(x + w / 12, h * 0.91 + Math.sin(x * 0.005 + 1 + g.time * 0.01) * 5, x + w / 6, h * 0.94);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = '#fbe08a';
+    ctx.fill();
+    ctx.strokeStyle = '#133a73';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
   }
 
   _drawCloud(ctx, x, y, size) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.beginPath();
-    ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
-    ctx.arc(x + size * 0.4, y - size * 0.2, size * 0.4, 0, Math.PI * 2);
-    ctx.arc(x + size * 0.8, y, size * 0.45, 0, Math.PI * 2);
-    ctx.arc(x + size * 0.35, y + size * 0.15, size * 0.35, 0, Math.PI * 2);
-    ctx.fill();
+    const blobs = [
+      [x, y, size * 0.5],
+      [x + size * 0.4, y - size * 0.2, size * 0.4],
+      [x + size * 0.8, y, size * 0.45],
+      [x + size * 0.35, y + size * 0.15, size * 0.35],
+    ];
+    ctx.save();
+    ctx.fillStyle = '#133a73';
+    blobs.forEach(([bx, by, br]) => { ctx.beginPath(); ctx.arc(bx, by, br + 2.5, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = '#fffdf8';
+    blobs.forEach(([bx, by, br]) => { ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
   }
 
   // === 星星瓶子 ===
@@ -174,9 +206,9 @@ class Renderer {
 
     // 瓶口
     ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = 'rgba(255,253,248,0.92)';
+    ctx.strokeStyle = '#133a73';
+    ctx.lineWidth = 2.5;
 
     // 瓶身（圆角矩形）
     const bx = jarX, by = jarTopY, bw = jarW, bh = jarH;
@@ -217,7 +249,7 @@ class Renderer {
 
       if (isLit) {
         // 金色星星 — 带发光
-        ctx.shadowColor = '#FFD700';
+        ctx.shadowColor = '#f5a65b';
         ctx.shadowBlur = 8;
         ctx.fillText('⭐', sx, sy + wobble);
         ctx.shadowBlur = 0;
@@ -232,7 +264,7 @@ class Renderer {
     // 瓶中气泡
     g.jarBubbles.forEach(b => {
       ctx.globalAlpha = b.life * 0.5;
-      ctx.fillStyle = '#FFD700';
+      ctx.fillStyle = '#f5a65b';
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
       ctx.fill();
@@ -242,8 +274,8 @@ class Renderer {
     // 进度数字
     ctx.font = 'bold 18px Arial Rounded MT Bold, Nunito, Arial';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFD700';
-    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.fillStyle = '#e2873a';
+    ctx.shadowColor = 'rgba(19,58,115,0.35)';
     ctx.shadowBlur = 4;
     ctx.fillText(`${filled}/${total}`, jarX + jarW / 2, jarBottomY + 20);
     ctx.shadowBlur = 0;
@@ -252,7 +284,7 @@ class Renderer {
     if (filled >= total) {
       const glow = Math.sin(g.time * 0.1) * 0.2 + 0.3;
       ctx.globalAlpha = glow;
-      ctx.strokeStyle = '#FFD700';
+      ctx.strokeStyle = '#f5a65b';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(bx + cornerR, by);
@@ -335,8 +367,8 @@ class Renderer {
       ctx.font = 'bold 52px "Arial Rounded MT Bold", Nunito, Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FFD700';
-      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.fillStyle = '#fff3c9';
+      ctx.shadowColor = '#133a73';
       ctx.shadowBlur = 8;
       ctx.fillText(g.comboText, 0, 0);
       ctx.restore();
@@ -349,8 +381,8 @@ class Renderer {
       ctx.font = 'bold 40px "PingFang SC", "Arial Rounded MT Bold", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FFD700';
-      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.fillStyle = '#fff3c9';
+      ctx.shadowColor = '#133a73';
       ctx.shadowBlur = 8;
       ctx.fillText('请多按一会儿～', w / 2, h * 0.18);
       ctx.restore();
