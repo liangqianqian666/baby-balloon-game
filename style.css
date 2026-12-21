@@ -268,14 +268,14 @@ body {
   padding: 6px;
   border: 2.5px solid var(--navy);
   border-radius: 20px;
-  background: var(--paper);
+  background: var(--sky-soft); /* 浅蓝底：和深蓝夜空同色系，比纸白柔和 */
   box-shadow: 0 4px 0 var(--navy-shadow);
   cursor: pointer;
-  transition: transform 0.08s, background 0.12s;
+  transition: transform 0.08s, filter 0.12s;
 }
 
 .level-btn:hover {
-  background: var(--yellow-soft);
+  filter: brightness(0.97);
 }
 
 .level-btn:active {
