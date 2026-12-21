@@ -35,7 +35,7 @@ class Game {
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
     this.screenFlash = 0;     // 屏幕闪光 (0~1)
-    this.screenFlashColor = '#FFD700';
+    this.screenFlashColor = '#fbe08a';
     this.comboText = '';      // 连击文字
     this.comboTextTimer = 0;
     this.holdHint = 0;        // "请多按一会儿"提示计时（触屏短按）
@@ -493,7 +493,7 @@ class Game {
     // 每连对 bigFxEvery 个：大撒花 + 金色闪光 + 特效音
     if (this.streak >= combo.bigFxEvery && this.streak % combo.bigFxEvery === 0) {
       this.screenFlash = 0.4;
-      this.screenFlashColor = '#FFD700';
+      this.screenFlashColor = '#fbe08a';
       AudioManager.playStreakBonus();
       for (let i = 0; i < 3; i++) {
         this._setTimeout(() => {
@@ -510,7 +510,7 @@ class Game {
       this._spawnRipples(x, y);
       this._spawnStarRain();
       this.screenFlash = 0.6;
-      this.screenFlashColor = '#FF6BB5';
+      this.screenFlashColor = '#a7c8f2';
     }
 
     // 连击提示：纯语音+emoji，不显示中文文字

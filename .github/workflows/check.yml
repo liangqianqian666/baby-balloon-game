@@ -18,6 +18,8 @@ jobs:
       - name: 语法检查
         run: |
           for f in js/*.js tests/*.js tools/*.js; do node --check "$f"; done
+      - name: iOS 语法兼容检查
+        run: node tools/check-syntax-compat.js
       - name: 单元测试
         run: node --test tests/*.test.js
       - name: 缓存版本检查

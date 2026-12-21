@@ -79,7 +79,7 @@ const CONFIG = {
     confettiGravity: 0.15,
     rippleSpeed: 6,        // 波纹半径每帧增量
     starRainGravity: 0.08,
-    colors: ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#FF6BB5', '#C9B1FF'],
+    colors: ['#f5a65b', '#fbe08a', '#a7c8f2', '#e2873a', '#133a73', '#fff3c9'], // CCmama 品牌色
   },
 
   // === 星星瓶几何 ===

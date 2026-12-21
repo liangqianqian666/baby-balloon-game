@@ -162,13 +162,13 @@ class Balloon {
       const progress = Math.min(1, this.dwellTime / this.dwellThreshold);
       const ringR = r * 1.2 + 6;
       // 底环轨迹
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.75)';
       ctx.lineWidth = 9;
       ctx.beginPath();
       ctx.arc(drawX, this.y, ringR, 0, Math.PI * 2);
       ctx.stroke();
       // 进度弧（顶部起顺时针填充，转满即命中）
-      ctx.strokeStyle = 'rgba(255, 170, 0, 0.95)';
+      ctx.strokeStyle = '#f5a65b';
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(drawX, this.y, ringR, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
@@ -178,12 +178,12 @@ class Balloon {
 
     if (this._useEmoji) {
       // === Emoji 实物模式 ===
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = 'rgba(255,253,248,0.92)';
       ctx.beginPath();
       ctx.arc(drawX, this.y, r * 1.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.08)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(19,58,115,0.85)';
+      ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.font = `${r * 1.6}px Arial, sans-serif`;
       ctx.textAlign = 'center';
@@ -220,7 +220,7 @@ class Balloon {
       ctx.fill();
 
       // 挂线
-      ctx.strokeStyle = '#999';
+      ctx.strokeStyle = 'rgba(19,58,115,0.75)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(drawX, this.y + r * 1.3);
@@ -229,12 +229,12 @@ class Balloon {
       ctx.stroke();
     } else if (this._img && this._img.complete && this._img.naturalWidth > 0) {
       // === 图片模式：画白色圆底 + 图片 ===
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = 'rgba(255,253,248,0.92)';
       ctx.beginPath();
       ctx.arc(drawX, this.y, r * 1.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.08)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(19,58,115,0.85)';
+      ctx.lineWidth = 2.5;
       ctx.stroke();
       const imgSize = r * 2;
       ctx.drawImage(this._img, drawX - imgSize / 2, this.y - imgSize / 2, imgSize, imgSize);
@@ -249,10 +249,13 @@ class Balloon {
       this._fallbackToEmoji();
       // 画 emoji 或 label
       if (this._useEmoji) {
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillStyle = 'rgba(255,253,248,0.92)';
         ctx.beginPath();
         ctx.arc(drawX, this.y, r * 1.1, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(19,58,115,0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
         ctx.font = `${r * 1.6}px Arial, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';

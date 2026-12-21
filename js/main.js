@@ -381,12 +381,12 @@ function initKeyboardNav() {
     const btns = getLevelBtns();
     btns.forEach(b => b.style.outline = '');
     if (btns[idx]) {
-      btns[idx].style.outline = '4px solid #FF6B6B';
+      btns[idx].style.outline = '4px solid #133a73';
       btns[idx].scrollIntoView({ block: 'nearest' });
     }
   }
   function highlightStars() {
-    document.getElementById('stars-toggle').style.outline = '4px solid #FF6B6B';
+    document.getElementById('stars-toggle').style.outline = '4px solid #133a73';
   }
   function clearAll() {
     getLevelBtns().forEach(b => b.style.outline = '');
