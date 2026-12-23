@@ -14,6 +14,15 @@ const LearningTracker = {
   getLevelMastery: (l) => SpacedRep._getLevelMastery(l),
 };
 
+// 界面图标统一走 assets/icons/ 的品牌 SVG；数据里存相对路径
+function iconImg(icon, cls) {
+  const c = cls ? ` class="${cls}"` : '';
+  if (typeof icon === 'string' && icon.startsWith('assets/')) {
+    return `<img${c} src="${icon}" alt="" aria-hidden="true">`;
+  }
+  return `<span${c} aria-hidden="true">${icon}</span>`;
+}
+
 // 页面加载 → 显示关卡选择
 // 拦截 iOS/Safari 双指捏合缩放：缩放会导致画布整体放大且被裁切。
 // 仅在当前未缩放时拦截；已处于放大状态则放行，允许用户双指捏回 1x。
@@ -47,9 +56,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 输入模式：手机/平板手指戳，桌面摄像头挥手（?input= 可覆盖）
   inputMode = detectInputMode();
-  document.getElementById('device-note').textContent = inputMode === 'touch'
-    ? '👆 手机/平板：直接用手指戳气球'
-    : '🖱️ 电脑：挥手或用鼠标戳气球';
+  document.getElementById('device-note').innerHTML = inputMode === 'touch'
+    ? `${iconImg('assets/icons/ui/touch.svg', 'note-icon')} 手机/平板：直接用手指戳气球`
+    : `${iconImg('assets/icons/ui/mouse.svg', 'note-icon')} 电脑：挥手或用鼠标戳气球`;
 
   // 从 localStorage 恢复通关星星数
   const savedStars = localStorage.getItem('starsToWin');
@@ -110,7 +119,7 @@ function showLevelSelect() {
       progressDot = `<span class="level-due" title="${progress.reviewDue}个词需要复习">复习${progress.reviewDue}</span>`;
     }
 
-    btn.innerHTML = `<span class="level-icon">${icon}</span><span class="level-name">${name}</span>${progressDot}`;
+    btn.innerHTML = `<span class="level-icon">${iconImg(icon)}</span><span class="level-name">${name}</span>${progressDot}`;
     btn.onclick = () => startGame(key);
     return btn;
   }
@@ -119,6 +128,13 @@ function showLevelSelect() {
   // 说明卡写清「复习几个 / 新词几个来自哪组」+ 新词预览，让人看得懂在推荐什么
   const today = SpacedRep.buildTodayLevel();
   if (today) {
+    const section = document.createElement('section');
+    section.className = 'level-group';
+    const head = document.createElement('div');
+    head.className = 'level-group-head';
+    head.innerHTML = `<span class="level-group-title">${iconImg('assets/icons/ui/star.svg', 'group-icon')} 今日推荐</span>` +
+      `<span class="level-group-sub">Today's pick · 复习 + 新词</span>`;
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'level-btn today-btn';
@@ -137,7 +153,7 @@ function showLevelSelect() {
     if (today.newCount) {
       const names = newGroups.map(k => {
         const c = catOf(k);
-        return c ? `${c.icon} ${c.topic}` : '';
+        return c ? `${iconImg(c.icon, 'today-icon')} ${c.topic}` : '';
       }).filter(Boolean).join('、');
       parts.push(`${today.reviewCount ? '再' : ''}学 <b>${today.newCount}</b> 个新词（来自 ${names}）`);
     }
@@ -145,11 +161,12 @@ function showLevelSelect() {
       .map(it => `<span class="today-word">${VocabPreview._pic(it)}${it.en}</span>`)
       .join('');
 
-    btn.innerHTML = `<span class="today-head">🌟 今日推荐</span>` +
-      `<span class="today-desc">${parts.join('，')}</span>` +
+    btn.innerHTML = `<span class="today-desc">${parts.join('，')}</span>` +
       `<span class="today-words">${preview}</span>`;
     btn.onclick = () => startGame(SpacedRep.buildTodayLevel() || today);
-    container.appendChild(btn);
+    section.appendChild(head);
+    section.appendChild(btn);
+    container.appendChild(section);
   }
 
   // 整页按大类分区：大类标题一行 + 该大类的子类卡片一排（全部铺开）
@@ -163,7 +180,7 @@ function showLevelSelect() {
     section.className = 'level-group';
     const head = document.createElement('div');
     head.className = 'level-group-head';
-    head.innerHTML = `<span class="level-group-title">${group.icon} ${group.topic}</span>` +
+    head.innerHTML = `<span class="level-group-title">${iconImg(group.icon, 'group-icon')} ${group.topic}</span>` +
       `<span class="level-group-sub">${group.nameEn} · ${cats.length} 组</span>`;
     const grid = document.createElement('div');
     grid.className = 'level-group-grid';
@@ -550,10 +567,10 @@ const VocabPreview = {
       <div class="vocab-panel">
         <header class="vocab-head">
           <div class="vocab-heading">
-            <div class="vocab-title">📖 词汇预览</div>
+            <div class="vocab-title">${iconImg('assets/icons/ui/book.svg', 'vocab-title-icon')} 词汇预览</div>
             <div class="vocab-sub" id="vocab-summary"></div>
           </div>
-          <button class="vocab-close" id="vocab-close" type="button" title="关闭" aria-label="关闭">✕</button>
+          <button class="vocab-close" id="vocab-close" type="button" title="关闭" aria-label="关闭"><img src="assets/icons/ui/close.svg" alt=""></button>
         </header>
         <div class="vocab-groups" id="vocab-groups"></div>
         <div class="vocab-body">
@@ -573,7 +590,7 @@ const VocabPreview = {
       if (!cats.length) return;
       const head = document.createElement('div');
       head.className = 'vg-head';
-      head.textContent = `${g.icon} ${g.topic}`;
+      head.innerHTML = `${iconImg(g.icon, 'vg-head-icon')} ${g.topic}`;
       groups.appendChild(head);
       cats.forEach((cat) => {
         const lv = LEVELS[cat.basic];
@@ -584,7 +601,7 @@ const VocabPreview = {
         b.type = 'button';
         b.className = 'vocab-group-btn';
         b.dataset.key = cat.basic;
-        b.innerHTML = `<span class="vg-icon">${cat.icon}</span><span>${cat.topic}</span><span class="vg-count">${items.length}</span>`;
+        b.innerHTML = `<span class="vg-icon">${iconImg(cat.icon)}</span><span>${cat.topic}</span><span class="vg-count">${items.length}</span>`;
         b.addEventListener('click', () => this._showGroup(cat));
         groups.appendChild(b);
       });
@@ -619,7 +636,7 @@ const VocabPreview = {
     const lv = LEVELS[cat.basic];
     const items = resolveLevelItems(lv);
     document.getElementById('vocab-group-title').innerHTML =
-      `<span class="vocab-group-icon">${cat.icon}</span> ${cat.topic} <small>${items.length} 个词 · 点卡片发音</small>`;
+      `<span class="vocab-group-icon">${iconImg(cat.icon)}</span> ${cat.topic} <small>${items.length} 个词 · 点卡片发音</small>`;
 
     const grid = document.getElementById('vocab-grid');
     grid.innerHTML = '';

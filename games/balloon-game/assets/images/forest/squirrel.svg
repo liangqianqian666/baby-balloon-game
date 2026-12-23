@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="squirrel">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M118 144 C144 156 174 148 176 116 C178 86 156 60 132 68 C144 80 148 98 142 112 C136 128 126 134 118 134 Z" fill="#e2873a"/>
+    <ellipse cx="78" cy="168" rx="14" ry="9" fill="#e2873a"/>
+    <ellipse cx="106" cy="168" rx="14" ry="9" fill="#e2873a"/>
+    <path d="M92 100 C112 98 126 116 126 140 C126 160 112 174 92 174 C72 174 58 160 58 140 C58 120 70 102 92 100 Z" fill="#f5a65b"/>
+    <ellipse cx="88" cy="144" rx="22" ry="26" fill="#fff3c9"/>
+    <circle cx="68" cy="50" r="11" fill="#f5a65b"/>
+    <circle cx="68" cy="50" r="5" fill="#ffb0d0" stroke="none"/>
+    <circle cx="100" cy="50" r="11" fill="#f5a65b"/>
+    <circle cx="100" cy="50" r="5" fill="#ffb0d0" stroke="none"/>
+    <circle cx="84" cy="74" r="28" fill="#f5a65b"/>
+    <circle cx="75" cy="72" r="4.5" fill="#133a73" stroke="none"/>
+    <circle cx="95" cy="72" r="4.5" fill="#133a73" stroke="none"/>
+    <ellipse cx="85" cy="86" rx="14" ry="10" fill="#fff3c9"/>
+    <path d="M80 82 Q85 79 90 82 Q88 89 85 90 Q82 89 80 82 Z" fill="#133a73" stroke="none"/>
+    <path d="M76 140 Q76 160 88 160 Q100 160 100 140 Z" fill="#e7b877"/>
+    <path d="M72 140 Q72 124 88 124 Q104 124 104 140 Z" fill="#8b5a2b"/>
+    <path d="M88 124 L88 114" fill="none" stroke-width="5"/>
+  </g>
+</svg>

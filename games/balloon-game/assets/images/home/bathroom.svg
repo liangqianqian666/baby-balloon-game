@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bathroom">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M58 90 V64 Q58 50 72 50 H78 Q86 50 86 58 V68" fill="none" stroke-width="14"/>
+    <path d="M58 90 V64 Q58 50 72 50 H78 Q86 50 86 58 V68" fill="none" stroke="#5b9bef" stroke-width="7"/>
+    <path d="M26 102 H174 Q174 160 132 160 H68 Q26 160 26 102 Z" fill="#a7c8f2"/>
+    <rect x="20" y="86" width="160" height="22" rx="11" fill="#5b9bef"/>
+    <rect x="48" y="158" width="22" height="16" rx="6" fill="#5b9bef"/>
+    <rect x="130" y="158" width="22" height="16" rx="6" fill="#5b9bef"/>
+    <circle cx="134" cy="64" r="14" fill="#fffdf8" stroke-width="5"/>
+    <circle cx="156" cy="48" r="9" fill="#fffdf8" stroke-width="5"/>
+    <circle cx="114" cy="48" r="8" fill="#fffdf8" stroke-width="4"/>
+  </g>
+</svg>

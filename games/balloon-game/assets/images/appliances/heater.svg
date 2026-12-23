@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="heater">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M72 68 Q66 56 72 44" fill="none" stroke="#e05a4f" stroke-width="6"/>
+    <path d="M100 70 Q94 56 100 42" fill="none" stroke="#e05a4f" stroke-width="6"/>
+    <path d="M128 68 Q122 56 128 44" fill="none" stroke="#e05a4f" stroke-width="6"/>
+    <rect x="62" y="154" width="20" height="16" rx="6" fill="#8b5a2b"/>
+    <rect x="118" y="154" width="20" height="16" rx="6" fill="#8b5a2b"/>
+    <rect x="38" y="82" width="124" height="80" rx="20" fill="#f5a65b"/>
+    <rect x="56" y="98" width="88" height="48" rx="10" fill="#fbe08a"/>
+    <rect x="72" y="106" width="10" height="32" rx="5" fill="#e2873a" stroke="none"/>
+    <rect x="95" y="106" width="10" height="32" rx="5" fill="#e2873a" stroke="none"/>
+    <rect x="118" y="106" width="10" height="32" rx="5" fill="#e2873a" stroke="none"/>
+  </g>
+</svg>

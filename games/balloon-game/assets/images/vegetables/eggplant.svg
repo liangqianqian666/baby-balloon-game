@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="eggplant">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 62 Q100 46 106 34 Q114 44 110 62 Z" fill="#3f9a5a"/>
+    <path d="M100 62 C126 62 146 86 146 118 C146 150 126 172 100 172 C74 172 54 150 54 118 C54 86 74 62 100 62 Z" fill="#7d5bb0"/>
+    <path d="M72 84 Q86 68 100 66 Q114 68 128 84 Q114 82 100 76 Q86 82 72 84 Z" fill="#3f9a5a"/>
+    <path d="M70 114 Q66 134 78 150" fill="none" stroke="#b99ad9" stroke-width="6"/>
+  </g>
+</svg>

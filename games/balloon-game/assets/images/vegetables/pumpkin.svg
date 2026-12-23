@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="pumpkin">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="70" cy="114" rx="32" ry="54" fill="#e2873a"/>
+    <ellipse cx="130" cy="114" rx="32" ry="54" fill="#e2873a"/>
+    <ellipse cx="100" cy="114" rx="34" ry="56" fill="#f5a65b"/>
+    <path d="M94 60 Q92 42 100 30 Q112 32 110 46 L110 60 Z" fill="#3f9a5a"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="sweater">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74 62 L100 54 L126 62 L156 70 L174 114 L150 126 L140 104 L140 156 L60 156 L60 104 L50 126 L26 114 L44 70 Z" fill="#7bc47f"/>
+    <path d="M78 60 Q100 80 122 60 L112 54 Q100 70 88 54 Z" fill="#3f9a5a"/>
+    <path d="M64 106 L136 106" fill="none" stroke="#fffdf8" stroke-width="6"/>
+    <path d="M64 128 L136 128" fill="none" stroke="#fffdf8" stroke-width="6"/>
+    <path d="M148 92 L160 110" fill="none" stroke="#fffdf8" stroke-width="5"/>
+  </g>
+</svg>

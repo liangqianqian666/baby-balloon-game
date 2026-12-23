@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="tiger">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="60" cy="54" r="18" fill="#f5a65b"/>
+    <circle cx="60" cy="54" r="8" fill="#ffb0d0" stroke="none"/>
+    <circle cx="140" cy="54" r="18" fill="#f5a65b"/>
+    <circle cx="140" cy="54" r="8" fill="#ffb0d0" stroke="none"/>
+    <circle cx="100" cy="104" r="58" fill="#f5a65b"/>
+    <path d="M100 46 L91 78 Q100 84 109 78 Z" fill="#133a73" stroke="none"/>
+    <path d="M60 66 Q74 68 82 80 Q70 82 58 74 Z" fill="#133a73" stroke="none"/>
+    <path d="M140 66 Q126 68 118 80 Q130 82 142 74 Z" fill="#133a73" stroke="none"/>
+    <path d="M43 108 Q58 106 68 114 Q57 124 45 122 Z" fill="#133a73" stroke="none"/>
+    <path d="M157 108 Q142 106 132 114 Q143 124 155 122 Z" fill="#133a73" stroke="none"/>
+    <circle cx="78" cy="100" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="122" cy="100" r="5" fill="#133a73" stroke="none"/>
+    <path d="M100 112 C114 112 128 122 130 136 C120 154 112 160 100 160 C88 160 80 154 70 136 C72 122 86 112 100 112 Z" fill="#fffdf8"/>
+    <path d="M90 125 Q100 119 110 125 Q108 137 100 139 Q92 137 90 125 Z" fill="#133a73" stroke="none"/>
+    <path d="M100 139 Q92 148 84 145 M100 139 Q108 148 116 145" fill="none" stroke-width="5"/>
+  </g>
+</svg>

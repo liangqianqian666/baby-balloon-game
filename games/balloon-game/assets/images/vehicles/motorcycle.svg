@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="motorcycle">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="52" cy="140" r="28" fill="#133a73"/>
+    <circle cx="52" cy="140" r="10" fill="#fffdf8"/>
+    <circle cx="150" cy="140" r="28" fill="#133a73"/>
+    <circle cx="150" cy="140" r="10" fill="#fffdf8"/>
+    <path d="M52 140 L100 112 L150 140" fill="none" stroke-width="8"/>
+    <path d="M150 140 L142 84" fill="none" stroke-width="8"/>
+    <path d="M126 76 L158 70" fill="none" stroke-width="8"/>
+    <rect x="44" y="86" width="50" height="24" rx="11" fill="#8b5a2b"/>
+    <path d="M92 112 C92 88 106 74 124 74 C138 74 148 86 150 100 L152 114 L112 118 Z" fill="#e05a4f"/>
+    <circle cx="156" cy="102" r="8" fill="#fbe08a"/>
+  </g>
+</svg>

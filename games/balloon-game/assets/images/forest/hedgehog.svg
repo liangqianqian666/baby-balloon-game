@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="hedgehog">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 126 L44 82 L58 100 L68 58 L86 82 L100 44 L114 82 L132 58 L142 100 L156 82 L168 126 C168 152 138 170 100 170 C62 170 32 152 32 126 Z" fill="#8b5a2b"/>
+    <ellipse cx="80" cy="164" rx="14" ry="9" fill="#ffd9b8"/>
+    <ellipse cx="120" cy="164" rx="14" ry="9" fill="#ffd9b8"/>
+    <circle cx="64" cy="104" r="10" fill="#ffd9b8"/>
+    <circle cx="64" cy="104" r="4" fill="#ffb0d0" stroke="none"/>
+    <circle cx="136" cy="104" r="10" fill="#ffd9b8"/>
+    <circle cx="136" cy="104" r="4" fill="#ffb0d0" stroke="none"/>
+    <ellipse cx="100" cy="124" rx="44" ry="38" fill="#ffd9b8"/>
+    <circle cx="82" cy="118" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="118" cy="118" r="5" fill="#133a73" stroke="none"/>
+    <ellipse cx="68" cy="132" rx="8" ry="5" fill="#ffb0d0" stroke="none"/>
+    <ellipse cx="132" cy="132" rx="8" ry="5" fill="#ffb0d0" stroke="none"/>
+    <path d="M92 132 Q100 127 108 132 Q106 144 100 146 Q94 144 92 132 Z" fill="#133a73" stroke="none"/>
+    <path d="M100 146 Q100 154 90 152 M100 146 Q100 154 110 152" fill="none" stroke-width="5"/>
+  </g>
+</svg>

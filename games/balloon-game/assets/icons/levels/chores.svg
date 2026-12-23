@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Chores">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-28 32 32)">
+    <rect x="29.5" y="11" width="5" height="25" rx="2.5" fill="#b9793f"/>
+    <rect x="25" y="34" width="14" height="5" rx="2" fill="#f5a65b"/>
+    <path d="M25 39 H39 L43 51 Q32 54 21 51 Z" fill="#fbe08a"/>
+    <path d="M28 42 L26 50 M32 42 V51 M36 42 L38 50" fill="none" stroke-width="1.6"/>
+    </g>
+  </g>
+</svg>

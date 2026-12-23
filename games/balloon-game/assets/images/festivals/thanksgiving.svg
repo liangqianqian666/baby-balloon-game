@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="thanksgiving">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="160" rx="74" ry="16" fill="#fffdf8"/>
+    <path d="M30 152 C34 142 46 140 52 146 C46 154 36 156 30 152 Z" fill="#7bc47f"/>
+    <path d="M170 152 C166 142 154 140 148 146 C154 154 164 156 170 152 Z" fill="#7bc47f"/>
+    <path d="M72 106 C52 100 40 78 48 62 C56 48 76 52 80 68 C83 80 84 92 92 102 Z" fill="#b9793f"/>
+    <path d="M128 106 C148 100 160 78 152 62 C144 48 124 52 120 68 C117 80 116 92 108 102 Z" fill="#b9793f"/>
+    <ellipse cx="100" cy="120" rx="48" ry="40" fill="#e2873a"/>
+    <path d="M80 112 C84 100 96 94 110 94" fill="none" stroke="#fbe08a" stroke-width="6"/>
+  </g>
+</svg>

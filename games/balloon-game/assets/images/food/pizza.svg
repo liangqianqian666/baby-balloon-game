@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="pizza">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 168 L50 68 L150 68 Z" fill="#fbe08a"/>
+    <rect x="38" y="46" width="124" height="24" rx="12" fill="#e2873a"/>
+    <circle cx="86" cy="90" r="10" fill="#e05a4f" stroke-width="4"/>
+    <circle cx="116" cy="94" r="10" fill="#e05a4f" stroke-width="4"/>
+    <circle cx="100" cy="124" r="9" fill="#e05a4f" stroke-width="4"/>
+  </g>
+</svg>

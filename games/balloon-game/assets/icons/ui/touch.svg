@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Touch">
+  <g stroke="#133a73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27 55 V27 a5 5 0 0 1 10 0 V36 h3 a4.5 4.5 0 0 1 4.5 4.5 v4.5 c0 6 -3.5 10 -9 10 Z" fill="#ffd9b8"/>
+  </g>
+</svg>

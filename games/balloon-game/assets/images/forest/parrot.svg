@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="parrot">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M126 126 L164 156 Q174 168 164 176 L128 150 Z" fill="#5b9bef"/>
+    <rect x="44" y="170" width="112" height="12" rx="6" fill="#b9793f"/>
+    <path d="M102 160 L102 174 M102 174 L94 178 M102 174 L110 178" fill="none"/>
+    <path d="M122 158 L122 174 M122 174 L114 178 M122 174 L130 178" fill="none"/>
+    <path d="M118 78 C142 84 152 110 146 136 C140 158 116 168 96 160 C78 152 72 132 80 112 C88 90 100 80 118 78 Z" fill="#e05a4f"/>
+    <path d="M106 102 C128 98 142 114 138 136 C126 152 106 156 94 146 C88 130 94 112 106 102 Z" fill="#3f9a5a"/>
+    <circle cx="78" cy="66" r="24" fill="#e05a4f"/>
+    <path d="M58 58 C40 56 28 68 32 82 C44 84 54 80 62 74 Z" fill="#f5a65b"/>
+    <circle cx="74" cy="60" r="8" fill="#fffdf8" stroke-width="4"/>
+    <circle cx="72" cy="60" r="4" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

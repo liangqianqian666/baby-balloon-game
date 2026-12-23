@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pop the Balloon! 🎈</title>
-  <link rel="stylesheet" href="style.css?v=38">
+  <title>Pop the Balloon!</title>
+  <link rel="stylesheet" href="style.css?v=43">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -51,7 +51,7 @@
       </header>
       <div class="brand-bar">
         <div class="brand-pill">
-          <span class="brand-pill-label">👤 玩家</span>
+          <span class="brand-pill-label"><img class="pill-icon" src="assets/icons/ui/player.svg" alt=""> 玩家</span>
           <span id="profile-list"></span>
         </div>
         <div class="brand-pill" id="stars-toggle">
@@ -60,7 +60,7 @@
           <span id="stars-value">10</span>
           <button class="stars-adj-btn" id="stars-plus">＋</button>
         </div>
-        <button class="brand-pill vocab-open-btn" id="vocab-open-btn" type="button">📖 词汇预览</button>
+        <button class="brand-pill vocab-open-btn" id="vocab-open-btn" type="button"><img class="pill-icon" src="assets/icons/ui/book.svg" alt=""> 词汇预览</button>
       </div>
       <h2 class="brand-h2">Pick a Game!</h2>
       <div id="level-buttons"></div>
@@ -71,12 +71,12 @@
   <canvas id="game-canvas"></canvas>
 
   <!-- 星星计数器 -->
-  <div id="score-display">⭐ <span id="score">0</span></div>
+  <div id="score-display"><img class="score-star" src="assets/icons/ui/star.svg" alt=""> <span id="score">0</span></div>
 
   <!-- 游戏中操作按钮 -->
   <div id="game-buttons">
-    <button id="btn-skip" class="game-icon-btn" title="换一局">🔀</button>
-    <button id="btn-back" class="game-icon-btn" title="返回主页">🏠</button>
+    <button id="btn-skip" class="game-icon-btn" type="button" title="换一局" aria-label="换一局"><img src="assets/icons/ui/shuffle.svg" alt=""></button>
+    <button id="btn-back" class="game-icon-btn" type="button" title="返回主页" aria-label="返回主页"><img src="assets/icons/ui/home.svg" alt=""></button>
   </div>
 
   <!-- 当前目标颜色提示 -->
@@ -93,13 +93,13 @@
   <script src="js/config.js?v=47"></script>
   <script src="js/audio.js?v=46"></script>
   <script src="js/analytics.js?v=45"></script>
-  <script src="js/levels.js?v=52"></script>
-  <script src="js/spaced-rep.js?v=48"></script>
+  <script src="js/levels.js?v=54"></script>
+  <script src="js/spaced-rep.js?v=49"></script>
   <script src="js/balloon.js?v=48"></script>
-  <script src="js/hand-cursor.js?v=46"></script>
+  <script src="js/hand-cursor.js?v=47"></script>
   <script src="js/camera.js?v=45"></script>
-  <script src="js/game.js?v=48"></script>
-  <script src="js/render.js?v=47"></script>
-  <script src="js/main.js?v=50"></script>
+  <script src="js/game.js?v=49"></script>
+  <script src="js/render.js?v=48"></script>
+  <script src="js/main.js?v=53"></script>
 </body>
 </html>

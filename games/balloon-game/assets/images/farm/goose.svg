@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="goose">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M102 164 L102 178 M102 178 L88 184 M102 178 L116 184" fill="none" stroke-width="5"/>
+    <path d="M130 162 L130 178 M130 178 L118 184 M130 178 L144 184" fill="none" stroke-width="5"/>
+    <path d="M158 124 Q182 114 180 132 Q170 140 156 138 Z" fill="#ffffff"/>
+    <path d="M94 124 C86 96 86 70 94 50 L120 54 C116 78 120 104 130 122 Z" fill="#ffffff"/>
+    <ellipse cx="108" cy="132" rx="50" ry="34" fill="#ffffff"/>
+    <ellipse cx="98" cy="48" rx="23" ry="20" fill="#ffffff"/>
+    <path d="M77 44 L42 52 L77 62 Z" fill="#f5a65b"/>
+    <circle cx="92" cy="42" r="5" fill="#133a73" stroke="none"/>
+    <path d="M142 126 C148 142 132 156 112 150 C98 146 96 132 106 124 C116 116 132 116 142 126 Z" fill="#fff3c9"/>
+  </g>
+</svg>

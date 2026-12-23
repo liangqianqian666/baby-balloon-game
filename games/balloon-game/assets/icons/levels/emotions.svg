@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Feelings">
+  <circle cx="32" cy="32" r="29" fill="#fff3c9" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="19" fill="#fbe08a"/>
+    <circle cx="25" cy="28" r="2.2" fill="#133a73" stroke="none"/>
+    <circle cx="39" cy="28" r="2.2" fill="#133a73" stroke="none"/>
+    <path d="M22 37 Q32 47 42 37" fill="none" stroke-width="2.6"/>
+    <circle cx="19" cy="35" r="2.6" fill="#ffb0d0" stroke="none"/>
+    <circle cx="45" cy="35" r="2.6" fill="#ffb0d0" stroke="none"/>
+  </g>
+</svg>

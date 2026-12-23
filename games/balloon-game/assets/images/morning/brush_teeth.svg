@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="brush teeth">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-24 100 100)">
+      <rect x="34" y="98" width="124" height="24" rx="12" fill="#5b9bef"/>
+      <rect x="126" y="76" width="46" height="46" rx="14" fill="#fffdf8"/>
+      <rect x="136" y="60" width="30" height="22" rx="8" fill="#a7c8f2"/>
+      <path d="M132 58 C130 44 146 38 154 48 C164 40 176 50 168 62 C160 72 140 70 132 58 Z" fill="#7bc47f"/>
+    </g>
+  </g>
+</svg>

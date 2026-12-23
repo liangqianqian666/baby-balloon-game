@@ -7,14 +7,15 @@
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
 - 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航）、`LEVEL_GROUPS`（首页两级分组：大类 → 专题，顺序与 `LEVEL_CATEGORIES` 一致），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
-- 新词先用 emoji 占位时，把混排的 svg/photo 组加进 `tests/levels.test.js` 的 `STYLE_PENDING`；换完图移除。
+- 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；`tests/levels.test.js` 守护无 emoji 且组内画风单一。
 
 ## 组内统一画风（每组只选一种）
 | 风格 | 适用 | 规格 |
 |---|---|---|
-| emoji | 抽象/有丰富 emoji 的主题（食物/运动/动物/户外…） | `display: '🍎'` |
-| 扁平 SVG | 无合适 emoji 的实物（家具/电器/日历/沙滩…） | 200×200、无描边、统一色板，放 `assets/images/<levelKey>/<id>.svg` |
-| 实拍照片 | 人物/身体/表情/实物升级 | 320×320 WebP（q80），纯白底，放 `assets/images/<levelKey>/<id>.webp` |
+| 实拍照片（优先） | 人物/身体/表情/职业等有实拍图时 | 320×320 WebP（q80），纯白底，放 `assets/images/<levelKey>/<id>.webp` |
+| 品牌扁平 SVG | 没有实拍的所有词（动物/食物/天气/用品/运动…） | 200×200、透明底、深蓝 `#133a73` 6px 描边 + 品牌色平涂（与首页关卡封面同一套），放 `assets/images/<levelKey>/<id>.svg` |
+
+- 例外：Colors 组用纯色气球（`display` 留空 + `color`）；Numbers 组用数字文本（`display: '1'`），不做图。有实拍时不混用，整组切换并按实拍优先覆盖旧 SVG。
 
 - 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.webp`）；用户只给文件夹路径，我负责识别映射与命名。
 - 尺寸：气球显示最大 130 CSS px（2x 屏 260 设备 px），320 已够；生成即要小图（prompt 写 320×320），省生图/读图 token。

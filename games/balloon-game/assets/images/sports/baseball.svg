@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="baseball">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="100" r="68" fill="#fffdf8"/>
+    <path d="M60 50 C84 76 84 124 60 150" fill="none" stroke="#e05a4f" stroke-width="5"/>
+    <path d="M62 64 L81 72 M78 100 L93 100 M62 136 L81 128" fill="none" stroke="#e05a4f" stroke-width="5"/>
+    <path d="M140 50 C116 76 116 124 140 150" fill="none" stroke="#e05a4f" stroke-width="5"/>
+    <path d="M138 64 L119 72 M122 100 L107 100 M138 136 L119 128" fill="none" stroke="#e05a4f" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Months">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="21" y="12" width="4" height="9" rx="2" fill="#a7c8f2"/>
+    <rect x="39" y="12" width="4" height="9" rx="2" fill="#a7c8f2"/>
+    <rect x="14" y="17" width="36" height="33" rx="5" fill="#fffdf8"/>
+    <path d="M14 22 C14 19 16 17 19 17 H45 C48 17 50 19 50 22 V27 H14 Z" fill="#5b9bef"/>
+    <g stroke="none">
+    <circle cx="21.5" cy="33" r="2.3" fill="#f5a65b"/>
+    <circle cx="28.5" cy="33" r="2.3" fill="#7bc47f"/>
+    <circle cx="35.5" cy="33" r="2.3" fill="#e05a4f"/>
+    <circle cx="42.5" cy="33" r="2.3" fill="#a7c8f2"/>
+    <circle cx="21.5" cy="39.5" r="2.3" fill="#7bc47f"/>
+    <circle cx="28.5" cy="39.5" r="2.3" fill="#fbe08a"/>
+    <circle cx="35.5" cy="39.5" r="2.3" fill="#f5a65b"/>
+    <circle cx="42.5" cy="39.5" r="2.3" fill="#e2873a"/>
+    <circle cx="21.5" cy="46" r="2.3" fill="#e05a4f"/>
+    <circle cx="28.5" cy="46" r="2.3" fill="#a7c8f2"/>
+    <circle cx="35.5" cy="46" r="2.3" fill="#7bc47f"/>
+    <circle cx="42.5" cy="46" r="2.3" fill="#f5a65b"/>
+    </g>
+  </g>
+</svg>

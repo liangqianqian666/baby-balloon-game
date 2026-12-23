@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="raccoon">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 70 L50 30 L86 48 Z" fill="#a9b6c8"/>
+    <path d="M58 60 L59 42 L76 52 Z" fill="#ffb0d0" stroke="none"/>
+    <path d="M152 70 L150 30 L114 48 Z" fill="#a9b6c8"/>
+    <path d="M142 60 L141 42 L124 52 Z" fill="#ffb0d0" stroke="none"/>
+    <circle cx="100" cy="104" r="58" fill="#a9b6c8"/>
+    <path d="M48 96 C56 78 78 74 100 86 C122 74 144 78 152 96 C154 114 140 126 122 122 C112 120 108 112 100 112 C92 112 88 120 78 122 C60 126 46 114 48 96 Z" fill="#133a73" stroke="none"/>
+    <circle cx="76" cy="98" r="11" fill="#ffffff"/>
+    <circle cx="124" cy="98" r="11" fill="#ffffff"/>
+    <circle cx="76" cy="98" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="124" cy="98" r="5" fill="#133a73" stroke="none"/>
+    <path d="M100 118 C116 118 128 128 128 146 C118 156 110 160 100 160 C90 160 82 156 72 146 C72 128 84 118 100 118 Z" fill="#fffdf8"/>
+    <path d="M90 127 Q100 121 110 127 Q108 139 100 141 Q92 139 90 127 Z" fill="#133a73" stroke="none"/>
+    <path d="M100 141 Q92 149 84 146 M100 141 Q108 149 116 146" fill="none" stroke-width="5"/>
+  </g>
+</svg>
