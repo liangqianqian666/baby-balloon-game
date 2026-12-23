@@ -1,0 +1,34 @@
+# VOCAB.md — 新增/修改词汇规范
+
+> 「组内统一画风」的落地流程；改词库前先读这里。
+
+## 分组
+- 先补全常用词，再出图；新词禁止与既有专题重复 id 或同义图（`orange` 历史白名单除外）。
+- 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
+- 新专题必须同步：`LEVELS`、`LEVEL_CATEGORIES`、`WORD_CN` 三处，缺一 `tests/levels.test.js` 会挂。
+
+## 组内统一画风（每组只选一种）
+| 风格 | 适用 | 规格 |
+|---|---|---|
+| emoji | 抽象/有丰富 emoji 的主题（食物/运动/动物/户外…） | `display: '🍎'` |
+| 扁平 SVG | 无合适 emoji 的实物（家具/电器/日历/沙滩…） | 200×200、无描边、统一色板，放 `assets/images/<levelKey>/<id>.svg` |
+| 实拍照片 | 人物/身体/表情/实物升级 | 512×512 jpg，纯白底，放 `assets/images/<levelKey>/<id>.jpg` |
+
+- 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.jpg`）；用户只给文件夹路径，我负责识别映射与命名。
+- 标注：目标部位藏在整图里时，用红框 `0xFF3B30` 或可爱蓝箭头（`#5B9BEF`+`#133A73` 描边）在原图上标注；先出预览再确认。生成不出的词可删。
+
+## AI 生图 prompt
+- 每条**完整可复制**（不只给模板），必须包含：
+  - 固定角色描述（同一人物/发型/服装跨组一致，如「3-year-old East Asian girl, black chin-length bob, yellow t-shirt」）
+  - 排除约束（`ONLY X in frame, Y NOT in frame`）
+  - 规格尾缀：`pure white background, soft even studio lighting, 512x512 pixels, square 1:1, no text, no logo, no watermark`
+- 出完让用户把图片目录路径发来即可。
+
+## 接入 checklist
+1. 看图识别映射 → `ffmpeg` 裁/缩成 512×512 jpg（`-q:v 3`），接入 `levels.js` 的 `display`
+2. 删旧 SVG / 不再引用的资源
+3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
+4. `node tools/gen-voices.js` 重生成语音（新词 ~4 句/词，注意耗时）
+5. `index.html` 对应 `?v=N` +1；更新 `ARCHITECT.md` / `.claude/CLAUDE.md`（只改结构不写死数字）
+6. 跑 `node --test tests/*.test.js`、`BASE=origin/dev node tools/check-versions.js`、`node tools/check-syntax-compat.js`
+7. 提交（单功能一次 commit，文档同 commit）→ 合入 dev；删临时预览页

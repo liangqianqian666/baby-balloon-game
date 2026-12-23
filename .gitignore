@@ -8,3 +8,6 @@
 
 # Python 缓存
 __pycache__/
+
+# 本地预览页（tools/preview.js 生成）
+_preview.html

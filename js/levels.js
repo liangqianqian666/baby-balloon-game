@@ -1169,4 +1169,13 @@ const WORD_CN = {
   palm:'手心', 'back of hand':'手背', wrist:'手腕', elbow:'手肘', ankle:'脚踝',
   cheek:'脸颊', chin:'下巴', forehead:'额头', lip:'嘴唇',
   thumb:'大拇指', body:'身体',
+  pentagon:'五边形', hexagon:'六边形', 'fire truck':'消防车',
+  firefighter:'消防员', doctor:'医生', teacher:'老师', police:'警察',
+  chef:'厨师', farmer:'农民', astronaut:'宇航员', pilot:'飞行员',
+  elevator:'电梯', stairs:'楼梯', door:'门', window:'窗户', bed:'床',
+  bathtub:'浴缸', toilet:'马桶', toothbrush:'牙刷',
+  hat:'帽子', shoes:'鞋子', shirt:'衬衫', pants:'裤子', socks:'袜子',
+  jacket:'夹克', dress:'连衣裙', glasses:'眼镜',
+  excited:'兴奋', table:'桌子', chair:'椅子', lamp:'台灯', clock:'时钟',
+  tv:'电视', phone:'手机', book:'书', cup:'杯子',
 };
