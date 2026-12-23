@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="皇冠">
+  <g stroke="#133a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 44 L8 16 L22 30 L32 10 L42 30 L56 16 L54 44 Z" fill="#fbe08a"/>
+    <rect x="10" y="43" width="44" height="9" rx="4" fill="#f5a65b"/>
+    <circle cx="32" cy="37" r="3.2" fill="#e05a4f"/>
+    <circle cx="20" cy="38" r="2.4" fill="#5b9bef"/>
+    <circle cx="44" cy="38" r="2.4" fill="#5b9bef"/>
+  </g>
+</svg>
