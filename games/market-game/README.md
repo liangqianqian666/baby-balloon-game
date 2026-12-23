@@ -27,6 +27,7 @@ python3 -m http.server 8080
 - 单测：`node --test games/market-game/tests/*.test.js`（全部游戏：`node --test games/*/tests/*.test.js`）
 - iOS 语法兼容：`(cd games/market-game && node tools/check-syntax-compat.js)`
 - 缓存版本：`(cd games/market-game && BASE=origin/dev node tools/check-versions.js)`
+- 浏览器冒烟（系统 Chrome headless，390×844 全流程含家长页）：`node games/market-game/tools/smoke.js`（可用 `CHROME_BIN` / `SMOKE_PORT` / `SMOKE_DEBUG_PORT` 覆盖）
 
 ## 语音重生成
 
