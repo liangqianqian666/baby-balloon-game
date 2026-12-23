@@ -1,13 +1,13 @@
 # VOCAB.md — 新增/修改词汇规范
 
-> 「组内统一画风」的落地流程；改词库前先读这里。以下路径均相对 `games/balloon-game/`（词库 `js/levels.js` 为跨游戏唯一事实源）。
+> 「组内统一画风」的落地流程；改词库前先读这里。以下路径均相对 `games/pop-balloon/`（词库 `js/levels.js` 为跨游戏唯一事实源）。
 
 ## 分组
 - 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
 - 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航）、`LEVEL_GROUPS`（首页两级分组：大类 → 专题，顺序与 `LEVEL_CATEGORIES` 一致），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
-- 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；画风细则与自动校验 → `games/balloon-game/docs/ICON-STYLE.md`；`tests/levels.test.js` 守护无 emoji 且组内画风单一。
+- 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；画风细则与自动校验 → `games/pop-balloon/docs/ICON-STYLE.md`；`tests/levels.test.js` 守护无 emoji 且组内画风单一。
 - 其他游戏不直接读 `js/levels.js`：用**词库快照**（拷贝切片 + 契约测试守一致，如 `games/sentence-game/js/words.js`）；改了气球词条后按该游戏 README 同步快照。
 
 ## 组内统一画风（每组只选一种）
@@ -35,7 +35,7 @@
 1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方；依赖 `cwebp` = `brew install webp`，sips/ffmpeg 写不了 WebP），接入 `levels.js` 的 `display`（`.webp` 路径）
 2. 删旧 SVG / 不再引用的资源
 3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
-4. `~/sisiprojects/ccmamaenglish/.venv/bin/python games/balloon-game/tools/gen-voices.py` 增量补生成新句语音（新词 ~4 句/词；CosyVoice 有限速会重试）
+4. `~/sisiprojects/ccmamaenglish/.venv/bin/python games/pop-balloon/tools/gen-voices.py` 增量补生成新句语音（新词 ~4 句/词；CosyVoice 有限速会重试）
 5. `index.html` 对应 `?v=N` +1；更新 `ARCHITECT.md` / `.claude/CLAUDE.md`（只改结构不写死数字）
 6. 跑 `node --test tests/*.test.js`、`BASE=origin/dev node tools/check-versions.js`、`node tools/check-syntax-compat.js`
 7. 提交（单功能一次 commit，文档同 commit）→ 合入 dev；删临时预览页

@@ -15,7 +15,7 @@ test('staging Storage 包装转发全部参数并加 stag: 前缀', () => {
   };
   FakeStorage.prototype.removeItem = function (k) { store.delete(k); };
 
-  const ctx = { location: { pathname: '/baby-balloon-game-dev/' }, Storage: FakeStorage };
+  const ctx = { location: { pathname: '/freegame-dev/' }, Storage: FakeStorage };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'config.js'), 'utf8'), ctx);
 

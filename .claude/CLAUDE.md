@@ -4,24 +4,24 @@
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
 - **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 隐藏，带 utm + GoatCounter 事件）；只放大厅/家长面板/结算，不放幼儿主画面
-- 当前游戏：`games/balloon-game/`（气球戳单词）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
+- 当前游戏：`games/pop-balloon/`（气球戳单词）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
-- **线上地址（大厅）**: https://liangqianqian666.github.io/baby-balloon-game/
-- **气球游戏**: .../games/balloon-game/ · **家长面板**: .../games/balloon-game/parent.html · **Little Market**: .../games/market-game/（家长页 `parent.html`）
+- **线上地址（大厅）**: https://liangqianqian666.github.io/freegame/
+- **气球游戏**: .../games/pop-balloon/ · **家长面板**: .../games/pop-balloon/parent.html · **Little Market**: .../games/market-game/（家长页 `parent.html`）
 - **部署目标（别混）**: 用户说「部署 / 更新 / 上线」默认指**正式站**：`gh pr create --base main --head dev` → `gh pr merge <N> --merge` → `sh tools/release.sh vX.Y.Z`；只有明确说「staging / 真机验证」才 `git push staging dev:main`（只更新 staging 站，不更新正式站）
-- **staging 地址**: https://liangqianqian666.github.io/baby-balloon-game-dev/（真机验证用，`git push staging dev:main`）
+- **staging 地址**: https://liangqianqian666.github.io/freegame-dev/（真机验证用，`git push staging dev:main`）
 - **部署方式**: GitHub Pages（仓库为 public；push 到 main 后自动通过 `.github/workflows/pages.yml` 部署，约 1 分钟生效）
-- **发版后验证**: `curl -s https://liangqianqian666.github.io/baby-balloon-game/games/balloon-game/index.html | grep -o 'style.css?v=[0-9]*'` 与本地 `index.html` 一致即生效（手机端用 `?nocache=1`；GitHub Pages `cache-control: max-age=600`）
-- **GitHub 443 偶发超时**: `git fetch`/`git push` 失败先重试（fetch 可能挂 2 分钟；判领先用 `git rev-parse dev origin/dev`，不必 fetch）；tag 可 `gh api repos/liangqianqian666/baby-balloon-game/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
+- **发版后验证**: `curl -s https://liangqianqian666.github.io/freegame/games/pop-balloon/index.html | grep -o 'style.css?v=[0-9]*'` 与本地 `index.html` 一致即生效（手机端用 `?nocache=1`；GitHub Pages `cache-control: max-age=600`）
+- **GitHub 443 偶发超时**: `git fetch`/`git push` 失败先重试（fetch 可能挂 2 分钟；判领先用 `git rev-parse dev origin/dev`，不必 fetch）；tag 可 `gh api repos/liangqianqian666/freegame/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
 - **许可**: 代码 MIT（根 `LICENSE`）；CCmama 品牌素材保留所有权利（根 `NOTICE`）
 
 ## 分支与发布流程
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../baby-balloon-game-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
 - 发布前冒烟：大厅进游戏 → 鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
@@ -37,7 +37,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ```
 index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
 shared/            — promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
-games/balloon-game/
+games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 家长面板 / 统计面板
   style.css
   js/              — config · levels（扁平 WORDS + WORD_TAGS + LEVELS）· spaced-rep · balloon · hand-cursor · camera · game · render · audio · analytics · main
@@ -59,13 +59,13 @@ games/sentence-game/
 - 配色 / 字体 / 描边 / logo 规范 → `~/sisiprojects/ccmamaenglish/docs/BRAND.md`（跨仓唯一来源）
 - 色板 CSS 变量集中在游戏 `style.css :root`（大厅内联同色值）；画布内色值与之同步
 - `shared/brand/` 与游戏 `assets/brand/` 源头在 ccmamaenglish，更新时从那边重新裁取
-- 界面图标（专题封面 / 游戏内按钮 / 首页 pill / 词汇预览）：品牌描边扁平 SVG，深蓝 `#133a73` 描边 + 品牌色平涂，放 `assets/icons/`；界面控件与词条图都不用 emoji；画风细则与自动校验 → `games/balloon-game/docs/ICON-STYLE.md`
+- 界面图标（专题封面 / 游戏内按钮 / 首页 pill / 词汇预览）：品牌描边扁平 SVG，深蓝 `#133a73` 描边 + 品牌色平涂，放 `assets/icons/`；界面控件与词条图都不用 emoji；画风细则与自动校验 → `games/pop-balloon/docs/ICON-STYLE.md`
 
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
 - 词条图：**有实拍优先用实拍**（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）；没有实拍用**品牌扁平 SVG**（200×200、深蓝描边，与关卡封面同一套）；词条图不用 emoji（颜色=纯色气球、数字=数字文本例外）
-- 语音：游戏语句全部预录 mp3（CosyVoice `cosyvoice-v3-flash` 音色 `longshanshan_v3` 龙闪闪离线生成，`~/sisiprojects/ccmamaenglish/.venv/bin/python games/balloon-game/tools/gen-voices.py` 重生成，增量只补新句），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
+- 语音：游戏语句全部预录 mp3（CosyVoice `cosyvoice-v3-flash` 音色 `longshanshan_v3` 龙闪闪离线生成，`~/sisiprojects/ccmamaenglish/.venv/bin/python games/pop-balloon/tools/gen-voices.py` 重生成，增量只补新句），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
 
 ## 未来扩展（等用户多了再做）
 - 埋点上报到 Cloudflare Workers + D1
@@ -83,4 +83,4 @@ games/sentence-game/
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）
-- [x] 建 staging 仓库 `baby-balloon-game-dev`（2026-08 完成）；真机测试 `git push staging dev:main`
+- [x] 建 staging 仓库 `freegame-dev`（2026-08 完成）；真机测试 `git push staging dev:main`

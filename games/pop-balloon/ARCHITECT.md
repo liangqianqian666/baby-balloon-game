@@ -4,7 +4,7 @@
 
 ## 目录树
 ```
-baby-balloon-game/
+freegame/
 ├── index.html / parent.html / stats.html  # 游戏主页 / 家长面板 / 统计面板
 ├── style.css
 ├── js/            # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
