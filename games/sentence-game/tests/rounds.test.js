@@ -60,16 +60,15 @@ test('相同种子结果相同，不同种子结果不同', () => {
   assert.notDeepStrictEqual(buildRound(1, 42), buildRound(1, 43));
 });
 
-test('难度 1 一局混合三类句型，且不连续重复模板', () => {
-  const seen = new Set();
-  for (let seed = 1; seed <= 50; seed++) {
+test('难度 1 每局都混合三类句型，且不连续重复模板', () => {
+  for (let seed = 1; seed <= 200; seed++) {
     const round = buildRound(1, seed);
-    for (let i = 0; i < round.length; i++) {
-      seen.add(round[i].templateId);
-      if (i > 0) assert.notStrictEqual(round[i].templateId, round[i - 1].templateId, `seed ${seed} item ${i}`);
+    const present = new Set(round.map((item) => item.templateId));
+    assert.deepStrictEqual([...present].sort(), ['like_color', 'like_fruit', 'see1'], `seed ${seed}`);
+    for (let i = 1; i < round.length; i++) {
+      assert.notStrictEqual(round[i].templateId, round[i - 1].templateId, `seed ${seed} item ${i}`);
     }
   }
-  assert.deepStrictEqual([...seen].sort(), ['like_color', 'like_fruit', 'see1']);
 });
 
 test('相邻两题的候选集合不重复', () => {

@@ -62,18 +62,15 @@ test('每个词条都有 en / cn / display / tags；色块词条有 color', () =
 
 test('名词域补 plural / article，颜色域补 article', () => {
   const bad = [];
-  const nouns = (SLOT_DOMAINS.pets || []).concat(SLOT_DOMAINS.fruits || []);
-  nouns.forEach((id) => {
+  const check = (id, needPlural) => {
     const w = WORDS[id];
     if (!w) { bad.push(`${id}: 不存在`); return; }
-    if (!w.plural) bad.push(`${id}: 缺 plural`);
+    if (needPlural && !w.plural) bad.push(`${id}: 缺 plural`);
     if (w.article !== 'a' && w.article !== 'an') bad.push(`${id}: article=${w.article}`);
-  });
-  (SLOT_DOMAINS.colors || []).forEach((id) => {
-    const w = WORDS[id];
-    if (!w) { bad.push(`${id}: 不存在`); return; }
-    if (w.article !== 'a' && w.article !== 'an') bad.push(`${id}: article=${w.article}`);
-  });
+  };
+  SLOT_DOMAINS.pets.forEach((id) => check(id, true));
+  SLOT_DOMAINS.fruits.forEach((id) => check(id, true));
+  SLOT_DOMAINS.colors.forEach((id) => check(id, false));
   assert.deepStrictEqual(bad, []);
 });
 

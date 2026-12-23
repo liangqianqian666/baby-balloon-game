@@ -38,21 +38,30 @@ function sameOptions(a, b) {
   return ka.every((k) => a.options[k].slice().sort().join(',') === b.options[k].slice().sort().join(','));
 }
 
-// 出题：一局 roundLength 句；多句型时避免连续重复，候选集合也避免与上一题完全相同
+// 一局的句型顺序：先随机排一遍所有句型（保证每局都混合到），余下随机补，且不连续重复
+function templateSequence(tids, rng) {
+  const seq = sampleDistinct(tids, Math.min(tids.length, CONFIG.roundLength), rng);
+  while (seq.length < CONFIG.roundLength) {
+    let tid = pickFrom(tids, rng);
+    if (tids.length > 1 && tid === seq[seq.length - 1]) {
+      tid = tids[(tids.indexOf(tid) + 1) % tids.length];
+    }
+    seq.push(tid);
+  }
+  return seq;
+}
+
+// 出题：一局 roundLength 句；候选集合避免与上一题完全相同
 function buildRound(mode, rng) {
   const tids = templatesForMode(mode);
   if (!tids.length) throw new Error('no templates for mode: ' + mode);
   const items = [];
-  for (let i = 0; i < CONFIG.roundLength; i++) {
-    let tid = pickFrom(tids, rng);
-    if (tids.length > 1 && items.length && items[items.length - 1].templateId === tid) {
-      tid = tids[(tids.indexOf(tid) + 1) % tids.length];
-    }
+  templateSequence(tids, rng).forEach((tid) => {
     let item = buildItem(tid, rng);
     for (let tries = 0; tries < 16 && items.length && sameOptions(items[items.length - 1], item); tries++) {
       item = buildItem(tid, rng);
     }
     items.push(item);
-  }
+  });
   return items;
 }
