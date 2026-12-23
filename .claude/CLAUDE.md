@@ -35,7 +35,7 @@ stats.html          — 简易统计面板
 style.css           — 样式
 js/
   config.js         — 全局常量和配比参数
-  levels.js         — 36个专题词汇数据
+  levels.js         — 全部专题词汇数据（唯一源）
   spaced-rep.js     — 艾宾浩斯间隔重复模块
   balloon.js        — 气球渲染（颜色/图片/文字三种模式）
   hand-cursor.js    — 手部光标
@@ -66,6 +66,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 - 用户体系/排行榜
 
 ## 开发规范
+- **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **版本缓存**：每次改动 JS 文件 / style.css 后，index.html 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地跑 `BASE=origin/main node tools/check-versions.js`）
 - **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）

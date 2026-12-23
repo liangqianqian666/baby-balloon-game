@@ -28,7 +28,7 @@ baby-balloon-game/
 | 文件 | 职责 | 全局导出 |
 |---|---|---|
 | config.js | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
-| levels.js | 36 专题词汇 + prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
+| levels.js | 全部专题词汇（唯一源）+ prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
 | spaced-rep.js | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
 | game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
 | render.js | 纯渲染（品牌场景/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
