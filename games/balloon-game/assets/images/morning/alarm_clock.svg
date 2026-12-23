@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="alarm clock">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="64" cy="54" r="16" fill="#f2b73d"/>
+    <circle cx="136" cy="54" r="16" fill="#f2b73d"/>
+    <rect x="92" y="30" width="16" height="16" rx="6" fill="#f2b73d"/>
+    <rect x="52" y="158" width="20" height="18" rx="7" fill="#b9793f"/>
+    <rect x="128" y="158" width="20" height="18" rx="7" fill="#b9793f"/>
+    <circle cx="100" cy="108" r="50" fill="#fffdf8"/>
+    <path d="M100 108 V76" fill="none"/>
+    <path d="M100 108 L124 118" fill="none"/>
+    <circle cx="100" cy="108" r="6" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

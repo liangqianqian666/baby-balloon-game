@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="rooster">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M88 156 L88 174 M88 174 L74 181 M88 174 L102 181" fill="none" stroke-width="5"/>
+    <path d="M122 156 L122 174 M122 174 L108 181 M122 174 L136 181" fill="none" stroke-width="5"/>
+    <path d="M126 98 Q150 58 166 72 Q160 96 138 108 Z" fill="#e05a4f"/>
+    <path d="M128 116 Q170 76 180 100 Q166 118 136 128 Z" fill="#3f9a5a"/>
+    <path d="M128 128 Q176 120 174 146 Q154 152 128 136 Z" fill="#f5a65b"/>
+    <ellipse cx="102" cy="122" rx="48" ry="40" fill="#f5a65b"/>
+    <path d="M66 60 Q60 36 76 40 Q80 24 94 34 Q106 24 112 40 Q126 38 120 60 Z" fill="#e05a4f"/>
+    <circle cx="84" cy="76" r="26" fill="#f5a65b"/>
+    <path d="M60 72 L34 80 L60 88 Z" fill="#f2b73d"/>
+    <ellipse cx="58" cy="96" rx="8" ry="12" fill="#e05a4f"/>
+    <circle cx="74" cy="70" r="5" fill="#133a73" stroke="none"/>
+    <path d="M142 116 C148 134 132 150 110 144 C94 140 92 124 102 114 C114 104 132 104 142 116 Z" fill="#e2873a"/>
+  </g>
+</svg>

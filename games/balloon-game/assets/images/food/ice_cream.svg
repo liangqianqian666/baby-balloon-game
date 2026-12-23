@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ice cream">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M54 114 L100 180 L146 114 Z" fill="#f5a65b"/>
+    <path d="M80 124 L108 140" fill="none" stroke="#e2873a" stroke-width="4"/>
+    <path d="M108 126 L84 142" fill="none" stroke="#e2873a" stroke-width="4"/>
+    <circle cx="100" cy="92" r="34" fill="#ffb0d0"/>
+    <circle cx="100" cy="62" r="27" fill="#fbe08a"/>
+    <circle cx="100" cy="33" r="9" fill="#e05a4f"/>
+  </g>
+</svg>

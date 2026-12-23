@@ -8,9 +8,6 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: games/balloon-game
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,12 +17,33 @@ jobs:
           node-version: '22'
       - name: 语法检查
         run: |
-          for f in js/*.js tests/*.js tools/*.js; do node --check "$f"; done
+          for d in games/*/; do
+            [ -d "$d/js" ] || continue
+            for f in "$d"js/*.js "$d"tests/*.js "$d"tools/*.js; do
+              [ -e "$f" ] || continue
+              node --check "$f"
+            done
+          done
       - name: iOS 语法兼容检查
-        run: node tools/check-syntax-compat.js
+        run: |
+          for d in games/*/; do
+            [ -f "$d/tools/check-syntax-compat.js" ] || continue
+            echo "→ $d"
+            (cd "$d" && node tools/check-syntax-compat.js)
+          done
       - name: 单元测试
-        run: node --test tests/*.test.js
+        run: |
+          for d in games/*/; do
+            [ -e "$d/tests" ] || continue
+            echo "→ $d"
+            node --test "$d"tests/*.test.js
+          done
       - name: 缓存版本检查
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node tools/check-versions.js
+        run: |
+          for d in games/*/; do
+            [ -f "$d/tools/check-versions.js" ] || continue
+            echo "→ $d"
+            (cd "$d" && node tools/check-versions.js)
+          done

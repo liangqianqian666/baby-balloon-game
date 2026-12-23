@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="sheep">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 40 C114 40 126 46 134 56 C152 54 168 66 170 84 C182 94 184 116 172 128 C170 148 152 160 134 158 C124 170 106 174 92 168 C78 174 56 166 48 152 C28 150 16 132 20 114 C14 100 22 82 38 78 C42 60 60 48 78 52 C84 44 92 40 100 40 Z" fill="#fffdf8"/>
+    <ellipse cx="56" cy="96" rx="18" ry="10" transform="rotate(-25 56 96)" fill="#ffd9b8"/>
+    <ellipse cx="144" cy="96" rx="18" ry="10" transform="rotate(25 144 96)" fill="#ffd9b8"/>
+    <ellipse cx="100" cy="108" rx="34" ry="38" fill="#ffd9b8"/>
+    <path d="M76 74 Q86 54 100 58 Q114 54 124 74 Q112 70 100 78 Q88 70 76 74 Z" fill="#fffdf8" stroke-width="4"/>
+    <circle cx="86" cy="104" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="114" cy="104" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="70" cy="118" r="7" fill="#ffb0d0" stroke="none"/>
+    <circle cx="130" cy="118" r="7" fill="#ffb0d0" stroke="none"/>
+    <ellipse cx="100" cy="118" rx="6" ry="4" fill="#133a73" stroke="none"/>
+    <path d="M92 128 Q100 136 108 128" fill="none" stroke-width="4"/>
+  </g>
+</svg>

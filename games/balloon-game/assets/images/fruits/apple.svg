@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="apple">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 62 C88 46 58 46 48 70 C40 90 48 134 74 152 C86 160 94 156 100 152 C106 156 114 160 126 152 C152 134 160 90 152 70 C142 46 112 46 100 62 Z" fill="#e05a4f"/>
+    <path d="M100 62 C100 50 103 40 110 34" fill="none" stroke="#8b5a2b" stroke-width="7"/>
+    <path d="M110 46 C122 28 144 28 152 36 C144 56 122 60 110 46 Z" fill="#7bc47f"/>
+    <path d="M64 86 Q58 106 68 124" fill="none" stroke="#ffd9b8" stroke-width="6"/>
+  </g>
+</svg>

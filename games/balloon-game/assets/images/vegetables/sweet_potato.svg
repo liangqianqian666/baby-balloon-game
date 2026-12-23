@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="sweet potato">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 112 C54 74 128 56 166 76 C174 86 172 104 158 112 C132 138 82 152 48 136 C40 128 36 120 36 112 Z" fill="#9b5f6a"/>
+    <path d="M150 74 Q160 62 170 56" fill="none" stroke="#8b5a2b" stroke-width="7"/>
+    <path d="M80 96 Q96 86 118 88" fill="none" stroke="#c98d93" stroke-width="5"/>
+    <circle cx="76" cy="122" r="5" fill="#7a4650" stroke="none"/>
+    <circle cx="112" cy="106" r="5" fill="#7a4650" stroke="none"/>
+  </g>
+</svg>

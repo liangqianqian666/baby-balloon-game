@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bell pepper">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M98 58 C96 44 100 32 108 26 C114 26 116 34 112 42 C110 50 108 54 108 58 Z" fill="#3f9a5a"/>
+    <path d="M100 56 C122 56 138 68 144 88 C156 102 156 128 146 148 C138 164 120 168 108 160 C104 170 96 170 92 160 C80 168 62 164 54 148 C44 128 44 102 56 88 C62 68 78 56 100 56 Z" fill="#7bc47f"/>
+    <path d="M68 92 Q62 112 70 128" fill="none" stroke="#cfe8b8" stroke-width="6"/>
+  </g>
+</svg>

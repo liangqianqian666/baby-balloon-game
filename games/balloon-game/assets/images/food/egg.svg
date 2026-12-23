@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="egg">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 38 C130 38 152 80 152 116 C152 150 128 170 100 170 C72 170 48 150 48 116 C48 80 70 38 100 38 Z" fill="#fffdf8"/>
+    <path d="M72 108 Q70 126 82 140" fill="none" stroke="#e3f0ff" stroke-width="6"/>
+  </g>
+</svg>

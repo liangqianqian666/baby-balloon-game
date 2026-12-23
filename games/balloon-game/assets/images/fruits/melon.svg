@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="melon">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="116" r="56" fill="#cfe8a8"/>
+    <path d="M100 68 Q70 116 100 164 M100 68 Q130 116 100 164 M56 98 Q100 114 144 98 M56 140 Q100 154 144 140" fill="none" stroke="#b9793f" stroke-width="4.5"/>
+    <path d="M100 62 C100 50 104 42 110 36" fill="none" stroke="#8b5a2b" stroke-width="8"/>
+    <path d="M108 52 C120 36 142 34 152 42 C142 60 120 64 108 52 Z" fill="#3f9a5a"/>
+  </g>
+</svg>

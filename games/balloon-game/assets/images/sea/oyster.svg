@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="oyster">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M42 118 C42 68 68 36 100 36 C132 36 158 68 158 118 Z" fill="#fff3c9"/>
+    <path d="M100 104 L66 52 M100 104 L100 44 M100 104 L134 52" fill="none" stroke-width="4"/>
+    <path d="M56 116 C56 74 76 52 100 52 C124 52 144 74 144 116 Z" fill="#ffb0d0"/>
+    <circle cx="100" cy="94" r="16" fill="#fffdf8"/>
+    <circle cx="94" cy="88" r="3.5" fill="#ffffff" stroke="none"/>
+    <path d="M38 112 C38 148 66 168 100 168 C134 168 162 148 162 112 C138 122 62 122 38 112 Z" fill="#fff3c9"/>
+    <path d="M100 164 L74 138 M100 164 L126 138" fill="none" stroke-width="4"/>
+  </g>
+</svg>

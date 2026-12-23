@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="spring festival">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="46" y="26" width="108" height="148" rx="14" fill="#e05a4f"/>
+    <path d="M46 42 C46 34 52 26 60 26 L140 26 C148 26 154 34 154 42 L154 52 C154 58 150 62 144 65 L100 92 L56 65 C50 62 46 58 46 52 Z" fill="#e05a4f"/>
+    <circle cx="100" cy="86" r="18" fill="#f2b73d"/>
+    <path d="M100 74 L110 86 L100 98 L90 86 Z" fill="#e05a4f" stroke="none"/>
+  </g>
+</svg>

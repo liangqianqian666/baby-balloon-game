@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="whale">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M96 58 C92 40 80 32 64 32 C76 42 82 50 86 62 Z" fill="#a7c8f2"/>
+    <path d="M100 58 C104 40 116 32 132 32 C120 42 114 50 110 62 Z" fill="#a7c8f2"/>
+    <path d="M26 122 C26 84 62 62 102 62 C138 62 162 82 170 106 C176 98 182 94 182 94 C178 106 178 116 182 126 C172 120 162 118 156 122 C146 148 120 160 88 160 C52 160 26 146 26 122 Z" fill="#5b9bef"/>
+    <path d="M48 140 Q84 156 130 144" fill="none" stroke="#e3f0ff" stroke-width="6"/>
+    <path d="M96 124 C102 142 118 150 134 148 C126 138 116 128 108 116 Z" fill="#5b9bef"/>
+    <circle cx="62" cy="110" r="6" fill="#133a73" stroke="none"/>
+    <circle cx="64" cy="108" r="2.5" fill="#ffffff" stroke="none"/>
+    <path d="M44 126 Q52 134 64 132" fill="none" stroke="#133a73" stroke-width="4"/>
+  </g>
+</svg>

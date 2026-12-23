@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="carrot">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M98 62 Q82 44 64 36 Q66 56 88 68 Z" fill="#7bc47f"/>
+    <path d="M102 62 Q118 44 136 36 Q134 56 112 68 Z" fill="#7bc47f"/>
+    <path d="M100 64 Q94 38 100 22 Q110 40 106 64 Z" fill="#3f9a5a"/>
+    <path d="M68 66 Q100 50 132 66 Q126 120 100 176 Q74 120 68 66 Z" fill="#f5a65b"/>
+    <path d="M84 90 Q82 106 90 122" fill="none" stroke="#e2873a" stroke-width="4"/>
+    <path d="M114 94 Q114 108 108 122" fill="none" stroke="#e2873a" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vehicles">
+  <circle cx="32" cy="32" r="29" fill="#fff3c9" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 40 V34 C11 31 13 29 16 29 H46 C51 29 54 32 54 37 V40 Z" fill="#f5a65b"/>
+    <path d="M22 29 L27 19 H38 C41 19 44 22 46 29 Z" fill="#f5a65b"/>
+    <path d="M26 27 L29.5 21 H35 V27 Z" fill="#fffdf8"/>
+    <path d="M38 27 V21 H40.5 C43 21 44.5 23 45.5 27 Z" fill="#fffdf8"/>
+    <circle cx="51" cy="35" r="2" fill="#fbe08a" stroke="none"/>
+    <circle cx="21" cy="42" r="6.5" fill="#133a73"/>
+    <circle cx="21" cy="42" r="2.6" fill="#fffdf8" stroke="none"/>
+    <circle cx="43" cy="42" r="6.5" fill="#133a73"/>
+    <circle cx="43" cy="42" r="2.6" fill="#fffdf8" stroke="none"/>
+  </g>
+</svg>

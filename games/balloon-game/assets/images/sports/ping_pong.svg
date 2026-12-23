@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ping pong">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="68" y="128" width="24" height="54" rx="10" fill="#b9793f"/>
+    <ellipse cx="80" cy="86" rx="44" ry="48" fill="#e05a4f"/>
+    <circle cx="155" cy="62" r="18" fill="#fbe08a"/>
+  </g>
+</svg>

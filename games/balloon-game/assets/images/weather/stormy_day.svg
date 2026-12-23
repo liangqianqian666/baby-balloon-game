@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="stormy day">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M112 98 L82 146 H100 L88 180 L128 136 H108 L120 98 Z" fill="#f2b73d"/>
+    <g transform="translate(0 -22)">
+      <path d="M56 124 C40 124 32 110 38 96 C42 84 56 80 66 86 C70 62 96 48 120 58 C132 62 140 72 142 84 C160 82 172 96 168 112 C166 122 156 124 148 124 Z" fill="#a7c8f2"/>
+    </g>
+  </g>
+</svg>

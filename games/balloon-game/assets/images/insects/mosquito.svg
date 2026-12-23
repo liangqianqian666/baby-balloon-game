@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="mosquito">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="122" cy="76" rx="36" ry="13" transform="rotate(-18 122 76)" fill="#a7c8f2" stroke-width="5"/>
+    <ellipse cx="132" cy="90" rx="34" ry="12" transform="rotate(-6 132 90)" fill="#e3f0ff" stroke-width="5"/>
+    <path d="M56 74 Q48 52 36 44 M66 72 Q70 50 82 40" fill="none" stroke-width="4"/>
+    <path d="M96 118 Q88 146 94 170 M106 118 Q120 144 114 170 M88 112 Q64 132 54 156 M116 108 Q142 132 160 142" fill="none" stroke-width="5"/>
+    <ellipse cx="132" cy="122" rx="38" ry="13" transform="rotate(28 132 122)" fill="#8b5a2b"/>
+    <circle cx="98" cy="106" r="18" fill="#b9793f"/>
+    <circle cx="64" cy="92" r="22" fill="#b9793f"/>
+    <path d="M52 104 L22 142" fill="none" stroke="#133a73" stroke-width="10"/>
+    <path d="M52 104 L22 142" fill="none" stroke="#fbe08a" stroke-width="4"/>
+    <circle cx="55" cy="88" r="6" fill="#133a73" stroke="none"/>
+    <circle cx="73" cy="90" r="6" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

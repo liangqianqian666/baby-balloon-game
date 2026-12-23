@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="fish">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M142 100 L178 70 L178 130 Z" fill="#a7c8f2"/>
+    <path d="M84 66 Q102 38 130 64 Z" fill="#a7c8f2"/>
+    <path d="M88 134 Q104 160 128 134 Z" fill="#a7c8f2"/>
+    <ellipse cx="98" cy="100" rx="56" ry="40" fill="#5b9bef"/>
+    <path d="M126 108 C130 122 116 128 104 122 C96 118 96 106 104 100 C114 94 122 98 126 108 Z" fill="#a7c8f2" stroke-width="4"/>
+    <circle cx="70" cy="90" r="6" fill="#133a73" stroke="none"/>
+    <path d="M44 106 Q56 114 68 108" fill="none" stroke-width="4"/>
+    <circle cx="34" cy="58" r="8" fill="#e3f0ff" stroke-width="4"/>
+    <circle cx="48" cy="38" r="5" fill="#e3f0ff" stroke-width="4"/>
+  </g>
+</svg>

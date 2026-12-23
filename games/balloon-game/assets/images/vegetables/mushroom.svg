@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="mushroom">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M82 104 L82 146 Q82 168 100 168 Q118 168 118 146 L118 104 Z" fill="#fff3c9"/>
+    <path d="M36 108 Q36 40 100 40 Q164 40 164 108 Z" fill="#e05a4f"/>
+    <circle cx="70" cy="80" r="10" fill="#fff3c9" stroke="none"/>
+    <circle cx="112" cy="68" r="8" fill="#fff3c9" stroke="none"/>
+    <circle cx="134" cy="92" r="7" fill="#fff3c9" stroke="none"/>
+  </g>
+</svg>

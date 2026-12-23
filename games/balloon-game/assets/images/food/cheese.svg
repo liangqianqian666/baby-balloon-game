@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cheese">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 148 Q36 124 80 88 Q112 60 136 68 Q154 74 168 148 Z" fill="#fbe08a"/>
+    <circle cx="82" cy="128" r="11" fill="#f2b73d" stroke-width="4"/>
+    <circle cx="126" cy="112" r="8" fill="#f2b73d" stroke-width="4"/>
+    <circle cx="130" cy="140" r="6" fill="#f2b73d" stroke-width="4"/>
+  </g>
+</svg>

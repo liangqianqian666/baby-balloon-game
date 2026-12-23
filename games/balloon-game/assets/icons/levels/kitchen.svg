@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kitchen">
+  <circle cx="32" cy="32" r="29" fill="#fff3c9" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="41" y="33" width="16" height="5.5" rx="2.7" fill="#f5a65b" transform="rotate(-18 42 36)"/>
+    <circle cx="28" cy="34" r="14.5" fill="#133a73"/>
+    <path d="M20 33 C20 27 25 24 30 25 C36 23 39 29 37 34 C38 40 31 43 27 40 C22 42 18 38 20 33 Z" fill="#fffdf8" stroke="none"/>
+    <circle cx="29" cy="33" r="4.5" fill="#f2b73d" stroke="none"/>
+  </g>
+</svg>

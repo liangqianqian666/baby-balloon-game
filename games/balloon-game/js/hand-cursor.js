@@ -146,13 +146,10 @@ class HandCursor {
       ctx.arc(hand.x, hand.y, 14, 0, Math.PI * 2);
       ctx.fill();
 
-      // 星星 emoji（连击越高越大）
-      const starSize = 30 + level * 6;
-      ctx.font = `${starSize}px serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const emojis = ['⭐', '⭐', '🌟', '💫', '🔥'];
-      ctx.fillText(emojis[Math.min(level, emojis.length - 1)], hand.x, hand.y);
+      // 品牌星星（连击越高越大）
+      const starR = 15 + level * 3.5;
+      const fills = ['#fbe08a', '#fbe08a', '#f5a65b', '#a7c8f2', '#ffb0d0'];
+      drawBrandStar(ctx, hand.x, hand.y, starR, fills[Math.min(level, fills.length - 1)]);
 
       ctx.restore();
     };

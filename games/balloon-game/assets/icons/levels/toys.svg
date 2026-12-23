@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Toys">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="20" cy="21" r="6.5" fill="#b9793f"/>
+    <circle cx="44" cy="21" r="6.5" fill="#b9793f"/>
+    <circle cx="20" cy="21" r="3.2" fill="#fbe08a" stroke="none"/>
+    <circle cx="44" cy="21" r="3.2" fill="#fbe08a" stroke="none"/>
+    <circle cx="32" cy="34" r="16.5" fill="#b9793f"/>
+    <ellipse cx="32" cy="40" rx="9" ry="6.5" fill="#fbe08a"/>
+    <ellipse cx="32" cy="37.5" rx="3" ry="2.2" fill="#133a73" stroke="none"/>
+    <path d="M32 39.5 V42 M32 42 q-3 2.5 -5 0 M32 42 q3 2.5 5 0" fill="none" stroke-width="1.8"/>
+    <circle cx="25.5" cy="31.5" r="2" fill="#133a73" stroke="none"/>
+    <circle cx="38.5" cy="31.5" r="2" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

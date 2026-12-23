@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Clothing">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 17 L15 21 L11 30 L18 33 L21 28 V49 H43 V28 L46 33 L53 30 L49 21 L40 17 C38 22 26 22 24 17 Z" fill="#a7c8f2"/>
+    <rect x="32" y="32" width="8" height="8" rx="2" fill="#f5a65b"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="basketball">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="100" r="68" fill="#f5a65b"/>
+    <path d="M100 32 V168" fill="none" stroke-width="5"/>
+    <path d="M32 100 H168" fill="none" stroke-width="5"/>
+    <path d="M52 60 C76 82 76 118 52 140" fill="none" stroke-width="5"/>
+    <path d="M148 60 C124 82 124 118 148 140" fill="none" stroke-width="5"/>
+  </g>
+</svg>

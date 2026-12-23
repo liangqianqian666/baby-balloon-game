@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="horse">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M68 68 L60 30 L88 54 Z" fill="#b9793f"/>
+    <path d="M132 68 L140 30 L112 54 Z" fill="#b9793f"/>
+    <path d="M138 62 C156 78 158 104 148 128 C142 110 140 90 130 78 Z" fill="#8b5a2b"/>
+    <ellipse cx="100" cy="108" rx="38" ry="54" fill="#b9793f"/>
+    <path d="M74 66 Q100 32 126 66 Q114 56 100 68 Q86 56 74 66 Z" fill="#8b5a2b"/>
+    <ellipse cx="100" cy="144" rx="28" ry="22" fill="#ffd9b8"/>
+    <ellipse cx="88" cy="146" rx="5" ry="7" fill="#133a73" stroke="none"/>
+    <ellipse cx="112" cy="146" rx="5" ry="7" fill="#133a73" stroke="none"/>
+    <circle cx="82" cy="102" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="118" cy="102" r="5" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

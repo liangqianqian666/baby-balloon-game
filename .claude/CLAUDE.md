@@ -42,6 +42,7 @@ games/balloon-game/
   style.css
   js/              — config · levels（扁平 WORDS + WORD_TAGS + LEVELS）· spaced-rep · balloon · hand-cursor · camera · game · render · audio · analytics · main
   assets/images/   — SVG + 实拍 WebP（320px）
+  assets/icons/    — 品牌 SVG 图标：levels/ 专题封面 · ui/ 按钮与标记（首页、游戏内、词汇预览不再用 emoji）
   assets/voices/   — 预录 mp3（manifest.json + phrases/）
   assets/brand/    — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
   tools/           — gen-voices.py（CosyVoice 语音生成）· voice-texts.js · check-versions.js · check-syntax-compat.js · preview.js
@@ -53,11 +54,12 @@ games/balloon-game/
 - 配色 / 字体 / 描边 / logo 规范 → `~/sisiprojects/ccmamaenglish/docs/BRAND.md`（跨仓唯一来源）
 - 色板 CSS 变量集中在游戏 `style.css :root`（大厅内联同色值）；画布内色值与之同步
 - `shared/brand/` 与游戏 `assets/brand/` 源头在 ccmamaenglish，更新时从那边重新裁取
+- 界面图标（专题封面 / 游戏内按钮 / 首页 pill / 词汇预览）：品牌描边扁平 SVG，深蓝 `#133a73` 2.4px 描边 + 品牌色平涂，放 `assets/icons/`；不要在界面控件里用 emoji（词条图片 `display` 仍可用 emoji）
 
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
-- 图片来源：手绘 SVG / emoji / 实拍照片（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）
+- 词条图：**有实拍优先用实拍**（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）；没有实拍用**品牌扁平 SVG**（200×200、深蓝描边，与关卡封面同一套）；词条图不用 emoji（颜色=纯色气球、数字=数字文本例外）
 - 语音：游戏语句全部预录 mp3（CosyVoice `cosyvoice-v3-flash` 音色 `longshanshan_v3` 龙闪闪离线生成，`~/sisiprojects/ccmamaenglish/.venv/bin/python games/balloon-game/tools/gen-voices.py` 重生成，增量只补新句），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
 
 ## 未来扩展（等用户多了再做）
@@ -69,7 +71,7 @@ games/balloon-game/
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
 - **版本缓存**：每次改动游戏 JS 文件 / style.css 后，该游戏 `index.html` 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地 `cd games/balloon-game && BASE=origin/main node tools/check-versions.js`）
-- **自动检查**：`cd games/balloon-game` 后 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + 跑单测）
+- **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + 跑单测）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 

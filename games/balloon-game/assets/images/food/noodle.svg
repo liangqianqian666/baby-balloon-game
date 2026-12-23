@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="noodle">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 110 Q46 80 72 84 Q86 64 108 74 Q132 68 142 90 Q156 92 158 110 Z" fill="#fbe08a"/>
+    <path d="M60 100 Q72 86 86 98 Q98 110 112 96 Q124 84 138 98" fill="none" stroke="#f2b73d" stroke-width="4"/>
+    <path d="M66 86 Q80 76 92 86 Q104 96 118 82" fill="none" stroke="#f2b73d" stroke-width="4"/>
+    <path d="M116 108 L170 36" fill="none" stroke-width="12"/>
+    <path d="M126 112 L176 48" fill="none" stroke-width="12"/>
+    <path d="M116 108 L170 36" fill="none" stroke="#b9793f" stroke-width="5"/>
+    <path d="M126 112 L176 48" fill="none" stroke="#b9793f" stroke-width="5"/>
+    <path d="M36 110 L164 110 Q164 158 100 164 Q36 158 36 110 Z" fill="#5b9bef"/>
+    <path d="M43 126 Q100 138 157 126" fill="none" stroke="#fffdf8" stroke-width="5"/>
+  </g>
+</svg>
