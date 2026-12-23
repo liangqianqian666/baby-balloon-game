@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const vm = require('node:vm');
-const { loadSources } = require('./load');
+const { loadSources, clone } = require('./load');
 
 function makeRng(seed) {
   let s = seed >>> 0;
@@ -20,10 +20,6 @@ function loadOrders() {
     generateOrder: vm.runInContext('generateOrder', ctx),
     generateSession: vm.runInContext('generateSession', ctx),
   };
-}
-
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
 }
 
 test('generateSession 默认生成 5 单：数量 1–5、商品在目录内、相邻两单不同商品', () => {

@@ -71,6 +71,8 @@ class Game {
     if (this.state !== GameState.CHECKOUT) return false;
     this.checkoutFeedback = [];
     if (this.orderIndex + 1 >= this.orders.length) {
+      this.order = null;
+      this.filled = 0;
       return this.setState(GameState.COMPLETE);
     }
     this.orderIndex += 1;
@@ -80,13 +82,12 @@ class Game {
   }
 
   snapshot() {
-    const complete = this.state === GameState.COMPLETE;
     return {
       state: this.state,
-      order: complete ? null : this.order,
-      orderText: !complete && this.order ? orderText(this.order) : '',
-      slots: !complete && this.order ? this.order.lines[0].qty : 0,
-      filled: complete ? 0 : this.filled,
+      order: this.order,
+      orderText: this.order ? orderText(this.order) : '',
+      slots: this.order ? this.order.lines[0].qty : 0,
+      filled: this.filled,
       checkoutFeedback: this.checkoutFeedback.slice(),
     };
   }

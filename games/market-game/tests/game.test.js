@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const vm = require('node:vm');
-const { loadSources } = require('./load');
+const { loadSources, clone } = require('./load');
 
 function freshGame(rng) {
   const ctx = loadSources(['js/config.js', 'js/catalog.js', 'js/orders.js', 'js/game.js']);
@@ -11,7 +11,7 @@ function freshGame(rng) {
 }
 
 function snapshotOf(game) {
-  return JSON.parse(JSON.stringify(game.snapshot()));
+  return clone(game.snapshot());
 }
 
 test('初始状态为 IDLE', () => {

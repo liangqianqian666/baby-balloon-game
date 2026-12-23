@@ -4,24 +4,24 @@ function randomInt(rng, min, max) {
   return min + Math.floor(rng() * (max - min + 1));
 }
 
+function pickOne(rng, list) {
+  return list[Math.floor(rng() * list.length)];
+}
+
 function generateOrder(rng, prevItemId) {
   const allIds = Object.keys(ITEMS);
   const pool = allIds.filter((id) => id !== prevItemId);
-  const candidates = pool.length ? pool : allIds;
-  const itemId = candidates[Math.floor(rng() * candidates.length)];
+  const itemId = pickOne(rng, pool.length ? pool : allIds);
   const qty = randomInt(rng, CONFIG.qtyRange.min, CONFIG.qtyRange.max);
-  const templates = Object.keys(ORDER_TEMPLATES);
-  const template = templates[Math.floor(rng() * templates.length)];
+  const template = pickOne(rng, Object.keys(ORDER_TEMPLATES));
   return { lines: [{ itemId, qty }], template };
 }
 
-function generateSession(rng, count) {
-  const total = count || CONFIG.ordersPerSession;
-  const pick = rng || Math.random;
+function generateSession(rng) {
   const orders = [];
   let prev = null;
-  for (let i = 0; i < total; i++) {
-    const order = generateOrder(pick, prev);
+  for (let i = 0; i < CONFIG.ordersPerSession; i++) {
+    const order = generateOrder(rng, prev);
     orders.push(order);
     prev = order.lines[0].itemId;
   }

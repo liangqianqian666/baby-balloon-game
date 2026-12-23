@@ -14,4 +14,8 @@ function loadSources(files) {
   return ctx;
 }
 
-module.exports = { root, loadSources };
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+module.exports = { root, loadSources, clone };

@@ -44,7 +44,7 @@ test('8 个商品覆盖规则与不规则复数，词条字段齐全且 SVG 资�
     assert.strictEqual(item.en, spec.en, `${id}.en`);
     assert.strictEqual(item.plural, spec.plural, `${id}.plural`);
     assert.strictEqual(item.article, spec.article, `${id}.article`);
-    assert.ok(item.cn, `${id}.cn`);
+    assert.strictEqual(item.cn, spec.cn, `${id}.cn`);
     assert.ok(item.display.startsWith('assets/'), `${id}.display 应引用本地资源`);
     assert.ok(fs.existsSync(path.join(root, item.display)), `缺少资源 ${item.display}`);
   }
