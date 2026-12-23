@@ -304,22 +304,21 @@ class Renderer {
 
       const isLit = i < filled;
       const wobble = isLit ? Math.sin(g.time * 0.05 + i) * 1.5 : 0;
-
-      ctx.font = `${starSize}px Arial`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      const starR = starSize * 0.45;
 
       if (isLit) {
         // 金色星星 — 带发光
+        ctx.save();
         ctx.shadowColor = '#f5a65b';
         ctx.shadowBlur = 8;
-        ctx.fillText('⭐', sx, sy + wobble);
-        ctx.shadowBlur = 0;
+        drawBrandStar(ctx, sx, sy + wobble, starR, '#fbe08a');
+        ctx.restore();
       } else {
-        // 灰色星星
+        // 未点亮星星
+        ctx.save();
         ctx.globalAlpha = 0.3;
-        ctx.fillText('⭐', sx, sy);
-        ctx.globalAlpha = 1;
+        drawBrandStar(ctx, sx, sy, starR, '#a7c8f2');
+        ctx.restore();
       }
     }
 

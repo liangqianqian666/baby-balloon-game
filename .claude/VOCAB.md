@@ -7,7 +7,7 @@
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
 - 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航）、`LEVEL_GROUPS`（首页两级分组：大类 → 专题，顺序与 `LEVEL_CATEGORIES` 一致），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
-- 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；`tests/levels.test.js` 守护无 emoji 且组内画风单一。
+- 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；画风细则与自动校验 → `games/balloon-game/docs/ICON-STYLE.md`；`tests/levels.test.js` 守护无 emoji 且组内画风单一。
 
 ## 组内统一画风（每组只选一种）
 | 风格 | 适用 | 规格 |
