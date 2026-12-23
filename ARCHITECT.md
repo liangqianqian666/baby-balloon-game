@@ -37,7 +37,7 @@ baby-balloon-game/
 | camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
 | audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
 | analytics.js | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
+| main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview） | `game` `renderer` `VocabPreview` 等 |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`（顶部「今日推荐」= `SpacedRep.buildTodayLevel()` 临时关卡对象，`startGame` 可收 key 或 level 对象）

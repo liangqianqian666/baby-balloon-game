@@ -60,6 +60,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initProfileSelector();
   initStarsToggle();
   initKeyboardNav();
+  VocabPreview.init();
   showLevelSelect();
 
   // 游戏中按钮
@@ -426,8 +427,9 @@ function initKeyboardNav() {
   }
 
   document.addEventListener('keydown', (e) => {
-    // 只在首页生效
+    // 只在首页生效；词汇预览弹层打开时让位给弹层
     if (document.getElementById('level-screen').style.display === 'none') return;
+    if (VocabPreview.isOpen()) return;
 
     const key = e.key;
     if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(key)) return;
@@ -474,3 +476,153 @@ function initKeyboardNav() {
     applyHighlight();
   });
 }
+
+// === 词汇预览：封面入口 → 全屏弹层（分组 + 图片 + 英文 + 中文 + 点击发音） ===
+
+const VocabPreview = {
+  _built: false,
+  _rendered: false,
+  _current: null,
+  _playingEl: null,
+  _playToken: 0,
+
+  init() {
+    const btn = document.getElementById('vocab-open-btn');
+    if (btn) btn.addEventListener('click', () => this.open());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.isOpen()) this.close();
+    });
+  },
+
+  isOpen() {
+    const el = document.getElementById('vocab-preview');
+    return !!el && el.classList.contains('open');
+  },
+
+  _build() {
+    if (this._built) return;
+    this._built = true;
+    const overlay = document.createElement('div');
+    overlay.id = 'vocab-preview';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="vocab-panel">
+        <header class="vocab-head">
+          <div class="vocab-heading">
+            <div class="vocab-title">📖 词汇预览</div>
+            <div class="vocab-sub" id="vocab-summary"></div>
+          </div>
+          <button class="vocab-close" id="vocab-close" type="button" title="关闭" aria-label="关闭">✕</button>
+        </header>
+        <div class="vocab-groups" id="vocab-groups"></div>
+        <div class="vocab-body">
+          <div class="vocab-group-title" id="vocab-group-title"></div>
+          <div class="vocab-grid" id="vocab-grid"></div>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const groups = document.getElementById('vocab-groups');
+    let groupCount = 0;
+    let wordCount = 0;
+    LEVEL_CATEGORIES.forEach((cat) => {
+      const lv = LEVELS[cat.basic];
+      if (!lv) return;
+      groupCount++;
+      wordCount += lv.items.length;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vocab-group-btn';
+      b.dataset.key = cat.basic;
+      b.innerHTML = `<span class="vg-icon">${cat.icon}</span><span>${cat.topic}</span><span class="vg-count">${lv.items.length}</span>`;
+      b.addEventListener('click', () => this._showGroup(cat));
+      groups.appendChild(b);
+    });
+    document.getElementById('vocab-summary').textContent =
+      `${groupCount} 组 · ${wordCount} 词 · 点卡片听发音`;
+
+    document.getElementById('vocab-close').addEventListener('click', () => this.close());
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) this.close();
+    });
+  },
+
+  _cn(cat, item) {
+    // 颜色 orange 与水果 orange 共用 id，按分组给正确释义
+    if (cat.basic === 'colors' && item.id === 'orange') return '橙色';
+    return WORD_CN[item.id] || '';
+  },
+
+  _pic(item) {
+    if (item.display && item.display.startsWith('assets/')) {
+      return `<img src="${item.display}" alt="${item.id}" loading="lazy">`;
+    }
+    if (item.display) {
+      const cls = /^[0-9]+$/.test(item.display) ? 'num' : 'emoji';
+      return `<span class="${cls}">${item.display}</span>`;
+    }
+    return `<span class="swatch" style="background:${item.color}"></span>`;
+  },
+
+  _showGroup(cat) {
+    this._current = cat;
+    this._clearPlaying();
+    AudioManager.stopSpeech();
+    document.querySelectorAll('#vocab-groups .vocab-group-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.key === cat.basic);
+    });
+    const lv = LEVELS[cat.basic];
+    document.getElementById('vocab-group-title').innerHTML =
+      `<span class="vocab-group-icon">${cat.icon}</span> ${cat.topic} <small>${lv.items.length} 个词 · 点卡片发音</small>`;
+
+    const grid = document.getElementById('vocab-grid');
+    grid.innerHTML = '';
+    lv.items.forEach((item) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'vocab-card';
+      card.innerHTML = `<span class="vocab-pic">${this._pic(item)}</span>` +
+        `<span class="vocab-en">${item.label}</span>` +
+        `<span class="vocab-cn">${this._cn(cat, item)}</span>`;
+      card.addEventListener('click', () => this._speak(item, lv, card));
+      grid.appendChild(card);
+    });
+    grid.scrollTop = 0;
+  },
+
+  _speak(item, lv, card) {
+    this._clearPlaying();
+    const token = ++this._playToken;
+    card.classList.add('playing');
+    this._playingEl = card;
+    const text = lv.correctSay ? lv.correctSay(item) : item.id;
+    AudioManager.speak(text, () => {
+      if (token === this._playToken) this._clearPlaying();
+    });
+  },
+
+  _clearPlaying() {
+    if (this._playingEl) this._playingEl.classList.remove('playing');
+    this._playingEl = null;
+  },
+
+  open() {
+    this._build();
+    const overlay = document.getElementById('vocab-preview');
+    overlay.classList.add('open');
+    if (!this._rendered) {
+      const first = LEVEL_CATEGORIES.find((c) => LEVELS[c.basic]);
+      if (first) this._showGroup(first);
+      this._rendered = true;
+    }
+  },
+
+  close() {
+    const overlay = document.getElementById('vocab-preview');
+    if (overlay) overlay.classList.remove('open');
+    this._playToken++;
+    this._clearPlaying();
+    AudioManager.stopSpeech();
+  },
+};

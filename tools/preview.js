@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/levels.js'), 'utf8'), ctx);
-const { LEVELS, LEVEL_CATEGORIES } = vm.runInContext('({ LEVELS, LEVEL_CATEGORIES })', ctx);
+const { LEVELS, LEVEL_CATEGORIES, WORD_CN } = vm.runInContext('({ LEVELS, LEVEL_CATEGORIES, WORD_CN })', ctx);
 
 const want = process.argv.slice(2);
 const cats = want.length ? LEVEL_CATEGORIES.filter((c) => want.includes(c.basic)) : LEVEL_CATEGORIES;
@@ -18,12 +18,13 @@ if (unknown.length) {
   process.exit(1);
 }
 
-const card = (it) => {
+const card = (it, levelKey) => {
   let pic;
   if (it.display.startsWith('assets/')) pic = `<img src="${it.display}" loading="lazy">`;
   else if (!it.display) pic = `<span class="balloon" style="background:${it.color}"></span>`;
   else pic = `<span class="emo">${it.display}</span>`;
-  return `<div class="card"><div class="pic">${pic}</div><b>${it.label}</b><small>${it.id}</small></div>`;
+  const cn = levelKey === 'colors' && it.id === 'orange' ? '橙色' : (WORD_CN[it.id] || '');
+  return `<div class="card"><div class="pic">${pic}</div><b>${it.label}</b><small>${it.id}</small><div class="cn">${cn}</div></div>`;
 };
 
 const css = `
@@ -32,6 +33,7 @@ h2{margin:28px 0 8px;text-align:left}h2 small{color:#4a5b7a;font-weight:400}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .card{background:#fffdf8;border:2px solid #e9d6b4;border-radius:16px;padding:10px}
 .card small{display:block;color:#4a5b7a;font-size:11px;margin-top:2px}
+.card .cn{font-size:12px;color:#4a5b7a;margin-top:1px}
 .pic{height:110px;display:flex;align-items:center;justify-content:center}
 .pic img{max-width:100px;max-height:100px}
 .emo{font-size:72px;line-height:1}
@@ -39,7 +41,7 @@ h2{margin:28px 0 8px;text-align:left}h2 small{color:#4a5b7a;font-weight:400}
 
 const sections = cats.map((cat) => {
   const lv = LEVELS[cat.basic];
-  return `<h2>${cat.icon} ${cat.topic} <small>(${lv.items.length})</small></h2><div class="grid">${lv.items.map(card).join('')}</div>`;
+  return `<h2>${cat.icon} ${cat.topic} <small>(${lv.items.length})</small></h2><div class="grid">${lv.items.map((it) => card(it, cat.basic)).join('')}</div>`;
 });
 
 const out = path.join(root, '_preview.html');
