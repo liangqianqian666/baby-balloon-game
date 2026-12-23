@@ -403,6 +403,91 @@ body {
   font-weight: 700;
 }
 
+/* ---------- 录一句 ---------- */
+
+.record-bar {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.record-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 3px solid var(--navy);
+  background: var(--paper);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 4px 0 var(--navy-shadow);
+  cursor: pointer;
+}
+
+.record-btn:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.record-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--navy-shadow);
+}
+
+.record-btn img {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+.record-btn.recording {
+  background: var(--orange);
+  box-shadow: 0 4px 0 var(--orange-deep);
+}
+
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.record-chip {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 3px solid var(--navy);
+  background: var(--paper);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--navy-shadow);
+  cursor: pointer;
+}
+
+.record-chip.primary {
+  background: var(--orange);
+  box-shadow: 0 4px 0 var(--orange-deep);
+}
+
+.record-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--navy-shadow);
+}
+
+.record-hint {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--yellow-soft);
+  text-align: center;
+}
+
 /* ---------- 结算层 ---------- */
 
 .settle-card {
