@@ -65,8 +65,11 @@ function freshGame(options) {
   ctx.__scheduler = fake.scheduler;
   ctx.__speaker = speaker;
   ctx.__onChange = opts.onChange || null;
+  ctx.__onComplete = opts.onComplete || null;
+  ctx.__now = opts.now || (() => 1766476800000);
+  ctx.__itemIds = opts.itemIds || null;
   const game = vm.runInContext(
-    'new Game({ rng: __rng, scheduler: __scheduler, speaker: __speaker, onChange: __onChange })',
+    'new Game({ rng: __rng, scheduler: __scheduler, speaker: __speaker, onChange: __onChange, onComplete: __onComplete, now: __now, itemIds: __itemIds })',
     ctx,
   );
   return { game, fake, speaker };
@@ -296,6 +299,62 @@ test('一局 5 单走完进入完成态', () => {
   assert.strictEqual(game.nextOrder(), false);
   assert.strictEqual(game.tapItem('apple'), false);
   assert.strictEqual(game.startSession(), false);
+});
+
+test('items 候选池约束整局订单与 Result.itemsPool', () => {
+  const { game, fake } = freshGame({ itemIds: ['banana', 'fish'] });
+  game.startSession();
+  const seen = [];
+  while (game.state !== 'complete') {
+    const line = playCurrentOrder(game, fake);
+    seen.push(line.itemId);
+    fake.advance(ADVANCE_MS);
+  }
+  assert.strictEqual(seen.length, 5);
+  for (const id of seen) assert.ok(['banana', 'fish'].includes(id), id);
+  const result = clone(game.getResult());
+  assert.deepStrictEqual(result.itemsPool, ['banana', 'fish']);
+  assert.strictEqual(result.ordersTotal, 5);
+  assert.strictEqual(result.ordersCompleted, 5);
+});
+
+test('结算触发 onComplete 一次且 Result 统计正确', () => {
+  let calls = 0;
+  let completed = null;
+  const { game, fake } = freshGame({
+    onComplete: (result) => { calls += 1; completed = clone(result); },
+  });
+  game.startSession();
+  fake.advance(INTRO_MS);
+
+  // 首单先点错再点对：wrongTaps=1, firstTry=false
+  assert.strictEqual(game.tapItem('banana'), false);
+  assert.strictEqual(game.tapItem('apple'), true);
+  assert.strictEqual(game.tapCheckout(), true);
+  fake.advance(ADVANCE_MS);
+
+  while (game.state !== 'complete') {
+    playCurrentOrder(game, fake);
+    fake.advance(ADVANCE_MS);
+  }
+
+  assert.strictEqual(calls, 1);
+  assert.deepStrictEqual(completed, {
+    schema: 'market-game/result@1',
+    game: 'market-game',
+    itemsPool: ['apple', 'banana', 'tomato', 'potato', 'cherry', 'strawberry', 'fish', 'loaf'],
+    ordersTotal: 5,
+    ordersCompleted: 5,
+    perfectOrders: 4,
+    orders: [
+      { lines: [{ itemId: 'apple', qty: 1 }], template: 'want', wrongTaps: 1, firstTry: false },
+      { lines: [{ itemId: 'banana', qty: 1 }], template: 'want', wrongTaps: 0, firstTry: true },
+      { lines: [{ itemId: 'apple', qty: 1 }], template: 'want', wrongTaps: 0, firstTry: true },
+      { lines: [{ itemId: 'banana', qty: 1 }], template: 'want', wrongTaps: 0, firstTry: true },
+      { lines: [{ itemId: 'apple', qty: 1 }], template: 'want', wrongTaps: 0, firstTry: true },
+    ],
+    finishedAt: 1766476800000,
+  });
 });
 
 test('托管定时器与代际守卫：回首页后过期开场回调作废', () => {

@@ -19,6 +19,8 @@ function loadOrders() {
     templateKeys: JSON.parse(vm.runInContext('JSON.stringify(Object.keys(ORDER_TEMPLATES))', ctx)),
     generateOrder: vm.runInContext('generateOrder', ctx),
     generateSession: vm.runInContext('generateSession', ctx),
+    parseItemsParam: vm.runInContext('parseItemsParam', ctx),
+    buildResult: vm.runInContext('buildResult', ctx),
   };
 }
 
@@ -53,4 +55,52 @@ test('数量边界：随机源取 0 得 1，取近 1 得 5', () => {
   assert.strictEqual(low.lines[0].qty, 1);
   const high = clone(generateOrder(() => 0.999, null));
   assert.strictEqual(high.lines[0].qty, 5);
+});
+
+test('generateSession 的候选池约束商品范围', () => {
+  const { generateSession } = loadOrders();
+  const pool = ['banana', 'fish'];
+  for (let seed = 0; seed < 10; seed++) {
+    const orders = clone(generateSession(makeRng(seed), pool));
+    assert.strictEqual(orders.length, 5);
+    for (const order of orders) {
+      assert.ok(pool.includes(order.lines[0].itemId), order.lines[0].itemId);
+    }
+  }
+});
+
+test('parseItemsParam：逗号分隔、小写去重、过滤未知、空回退默认 8 个', () => {
+  const { itemIds, parseItemsParam } = loadOrders();
+  assert.deepStrictEqual(clone(parseItemsParam('')), itemIds);
+  assert.deepStrictEqual(clone(parseItemsParam('?items=apple,banana')), ['apple', 'banana']);
+  assert.deepStrictEqual(clone(parseItemsParam('?items= Apple , banana,apple,unknown,')), ['apple', 'banana']);
+  assert.deepStrictEqual(clone(parseItemsParam('?foo=1&items=fish,loaf')), ['fish', 'loaf']);
+  assert.deepStrictEqual(clone(parseItemsParam('?items=nope,also-nope')), itemIds);
+  assert.deepStrictEqual(clone(parseItemsParam('?items=apple%2Cbanana')), ['apple', 'banana']);
+});
+
+test('buildResult：版本化 Result 结构汇总正确', () => {
+  const { buildResult } = loadOrders();
+  const result = clone(buildResult({
+    itemIds: ['apple', 'banana'],
+    ordersTotal: 5,
+    results: [
+      { lines: [{ itemId: 'apple', qty: 2 }], template: 'want', wrongTaps: 0, firstTry: true },
+      { lines: [{ itemId: 'banana', qty: 1 }], template: 'can', wrongTaps: 2, firstTry: false },
+    ],
+    finishedAt: 1766476800000,
+  }));
+  assert.deepStrictEqual(result, {
+    schema: 'market-game/result@1',
+    game: 'market-game',
+    itemsPool: ['apple', 'banana'],
+    ordersTotal: 5,
+    ordersCompleted: 2,
+    perfectOrders: 1,
+    orders: [
+      { lines: [{ itemId: 'apple', qty: 2 }], template: 'want', wrongTaps: 0, firstTry: true },
+      { lines: [{ itemId: 'banana', qty: 1 }], template: 'can', wrongTaps: 2, firstTry: false },
+    ],
+    finishedAt: 1766476800000,
+  });
 });

@@ -27,3 +27,9 @@ python3 -m http.server 8080
 ```
 
 依赖：ccmamaenglish 的 venv（`livekit-plugins-aliyun`）、`DASHSCOPE_API_KEY`（ccmamaenglish `.env`）、`ffmpeg`。句子清单由 `node tools/voice-texts.js --json` 从真实源码收集（当前 93 句）；增量生成、原子写入、清理过期 mp3，支持 `--force` / `--limit N`。manifest 有更新时请递增 `js/audio.js` 中 manifest URL 的 `?v=`。
+
+## 预留接口
+
+- `?items=apple,banana`：候选池（逗号分隔、小写去重、只留已知 8 个商品 id；1–8 个有效，0 个回退默认 8 个），同时约束货架与订单池。
+- 结算（5 单完成）结果写入 localStorage `market-last-result`，派发 `CustomEvent('market-game:complete', { detail: result })`；iframe 内再 `window.parent.postMessage({ type: 'market-game:complete', result }, '*')`（宿主自行校验 `event.origin`）。
+- Result schema `market-game/result@1`：`itemsPool`、`ordersTotal`、`ordersCompleted`、`perfectOrders`、每单 `lines`/`template`/`wrongTaps`/`firstTry`、`finishedAt`；不含个人信息。

@@ -37,6 +37,9 @@ class Game {
     };
     this._speaker = opts.speaker || { speak: () => {}, stop: () => {} };
     this._onChange = opts.onChange || null;
+    this._onComplete = opts.onComplete || null;
+    this._now = opts.now || (() => Date.now());
+    this._itemIds = opts.itemIds && opts.itemIds.length ? opts.itemIds.slice() : null;
     this.state = GameState.IDLE;
     this.orders = [];
     this.orderIndex = 0;
@@ -48,6 +51,7 @@ class Game {
     this.cue = null;           // 最近一次界面提示/动画线索
     this._cueSeq = 0;
     this.results = [];         // 已完成订单的统计（供结果透传）
+    this.finishedAt = 0;
     this._timers = new Set();  // 托管定时器：切单/回首页/销毁统一清空
   }
 
@@ -64,6 +68,7 @@ class Game {
     this.checkoutFeedback = [];
     this.cue = null;
     this.results = [];
+    this.finishedAt = 0;
   }
 
   // 状态机唯一入口：非法转换拦截并返回 false
@@ -116,7 +121,7 @@ class Game {
   startSession() {
     if (this.state !== GameState.IDLE) return false;
     this.orderId += 1;
-    this.orders = generateSession(this._rng);
+    this.orders = generateSession(this._rng, this._itemIds);
     this.orderIndex = 0;
     this.order = this.orders[0];
     this.filled = 0;
@@ -124,6 +129,7 @@ class Game {
     this.checkoutFeedback = [];
     this.cue = null;
     this.results = [];
+    this.finishedAt = 0;
     if (this._speaker.preload) this._speaker.preload(this.orders);
     if (!this.setState(GameState.ORDER_INTRO)) return false;
     this._announceOrder();
@@ -210,7 +216,10 @@ class Game {
       this.order = null;
       this.filled = 0;
       this.wrongTaps = 0;
-      return this.setState(GameState.COMPLETE);
+      this.finishedAt = this._now();
+      const ok = this.setState(GameState.COMPLETE);
+      if (ok && this._onComplete) this._onComplete(this.getResult());
+      return ok;
     }
     this.orderIndex += 1;
     this.order = this.orders[this.orderIndex];
@@ -229,6 +238,15 @@ class Game {
       wrongTaps: r.wrongTaps,
       firstTry: r.firstTry,
     }));
+  }
+
+  getResult() {
+    return buildResult({
+      itemIds: this._itemIds || Object.keys(ITEMS),
+      ordersTotal: this.orders.length || CONFIG.ordersPerSession,
+      results: this.results,
+      finishedAt: this.finishedAt,
+    });
   }
 
   destroy() {

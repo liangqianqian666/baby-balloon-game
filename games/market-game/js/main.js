@@ -22,6 +22,7 @@ function bindTap(id, action) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  const pool = parseItemsParam(location.search);
   UI.init();
   AudioManager.init();
   const speaker = {
@@ -29,8 +30,13 @@ window.addEventListener('DOMContentLoaded', () => {
     stop: () => AudioManager.stopSpeech(),
     preload: (orders) => AudioManager.preloadSession(orders),
   };
-  game = new Game({ speaker, onChange: renderGame });
-  UI.buildShelf((itemId) => {
+  game = new Game({
+    speaker,
+    onChange: renderGame,
+    itemIds: pool,
+    onComplete: (result) => MarketTransport.complete(result),
+  });
+  UI.buildShelf(pool, (itemId) => {
     if (game) game.tapItem(itemId);
   });
   bindTap('btn-start', (g) => g.startSession());

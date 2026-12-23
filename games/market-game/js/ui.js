@@ -21,10 +21,12 @@ const UI = {
     this._lastCueSeq = 0;
   },
 
-  buildShelf(onPick) {
+  buildShelf(itemIds, onPick) {
+    const ids = itemIds && itemIds.length ? itemIds : Object.keys(ITEMS);
     const shelf = this.els.shelf;
-    Object.keys(ITEMS).forEach((id) => {
+    ids.forEach((id) => {
       const item = ITEMS[id];
+      if (!item) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'shelf-item';
