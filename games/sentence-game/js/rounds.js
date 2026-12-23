@@ -73,7 +73,8 @@ function templateMatchesPreferred(tid, preferred) {
   });
 }
 
-function buildItem(templateId, rng, preferred) {
+function buildItem(templateId, rng, preferred, opts) {
+  const perSlot = (opts && opts.optionsPerSlot) || CONFIG.optionsPerSlot;
   const tpl = TEMPLATES[templateId];
   const options = {};
   Object.keys(tpl.slots).forEach((key) => {
@@ -81,19 +82,21 @@ function buildItem(templateId, rng, preferred) {
     if (slot.pairedBy) { options[key] = []; return; } // 运行时按上游已选值从配对表抽
     const pool = slotPool(key, tpl);
     const priority = preferredForSlot(key, tpl, pool, preferred);
-    options[key] = takeWithPriority(pool, priority, CONFIG.optionsPerSlot, rng);
+    options[key] = takeWithPriority(pool, priority, perSlot, rng);
   });
   return { templateId, options };
 }
 
 // 某槽位的候选词块：普通槽位用题目预抽的；pairedBy 槽位按上游已选值从配对表抽样（优先词在前）
-function slotOptionsFor(item, picks, slotKey, rng, preferred) {
+// opts.optionsPerSlot 注入每槽候选数（档位预设，缺省 CONFIG）；候选池不足时自然减少
+function slotOptionsFor(item, picks, slotKey, rng, preferred, opts) {
+  const perSlot = (opts && opts.optionsPerSlot) || CONFIG.optionsPerSlot;
   const tpl = TEMPLATES[item.templateId];
   const slot = tpl.slots[slotKey];
   if (slot && slot.pairedBy) {
     const pool = pairValues((picks || {})[slot.pairedBy]);
     const priority = (preferred || []).filter((id) => pool.indexOf(id) >= 0);
-    return takeWithPriority(pool, priority, CONFIG.optionsPerSlot, rng);
+    return takeWithPriority(pool, priority, perSlot, rng);
   }
   return (item.options && item.options[slotKey]) || [];
 }
@@ -125,14 +128,14 @@ function templateSequence(tids, rng, preferred) {
 }
 
 // 出题：一局 roundLength 句；优先词（?words=）优先句型与候选词块；候选集合避免与上一题完全相同
-function buildRound(mode, rng, preferred) {
+function buildRound(mode, rng, preferred, opts) {
   const tids = templatesForMode(mode);
   if (!tids.length) throw new Error('no templates for mode: ' + mode);
   const items = [];
   templateSequence(tids, rng, preferred).forEach((tid) => {
-    let item = buildItem(tid, rng, preferred);
+    let item = buildItem(tid, rng, preferred, opts);
     for (let tries = 0; tries < 16 && items.length && sameOptions(items[items.length - 1], item); tries++) {
-      item = buildItem(tid, rng, preferred);
+      item = buildItem(tid, rng, preferred, opts);
     }
     items.push(item);
   });

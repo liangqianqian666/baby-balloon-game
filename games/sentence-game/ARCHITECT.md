@@ -31,23 +31,24 @@ games/sentence-game/
 | 文件 | 职责 | 全局导出 |
 |---|---|---|
 | config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
-| words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段）+ `?words=` 解析 | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` `parseWords` |
+| words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段 / 有效档 `tier`，与气球词库一致）+ `?words=` 解析 | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` `parseWords` |
 | sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `pairValues` `comboAllowed` `buildSentence` `cartesian` `sentencesFromLists` `optionPools` `enumerateSentences` `possibleSentences` |
-| rounds.js | 一局出题抽样 + 配对槽位候选 + 优先词加权 | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions` `templateSequence` `slotPool` `preferredForSlot` `takeWithPriority` `templateMatchesPreferred`） |
-| state.js | 会话状态转换（含 heard/used 记录） | `SentenceSession` |
+| rounds.js | 一局出题抽样 + 配对槽位候选 + 优先词加权；`buildRound`/`slotOptionsFor` 支持 `opts.optionsPerSlot` 注入每槽候选数（缺省 CONFIG，候选不足自然减少） | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions` `templateSequence` `slotPool` `preferredForSlot` `takeWithPriority` `templateMatchesPreferred`） |
+| state.js | 会话状态转换（含 heard/used 记录）；`create(mode, rng, preferred, options)` 把档位预设 `optionsPerSlot` / `showWordLabel` 存到会话 | `SentenceSession` |
 | progress.js | 本机档案 + 轻进度存储（注入 storage） | `Progress` |
 | audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
-| ui.js | DOM 渲染与事件 | `UI` |
-| main.js | 入口与流程编排 | — |
+| ui.js | DOM 渲染与事件；`buildTile(id, showLabel)` 在隐藏英文（S3 听音选图）时只渲染图/色块/数字 | `UI` |
+| main.js | 入口与流程编排；`Difficulty.resolve(?s=)`、首页档位条 `tier-track` + 按当前档开始卡（`start-desc`/`btn-start`）、`startRound` 读档位预设、一局结束 `markDone` 点亮 / 试玩 `useTrial` 不点亮、试玩局标识 | — |
 
 ## 核心逻辑流
-1. 加载 → `parseWords(?words=)` → `UI.init` → `AudioManager.init` → `refreshProfiles`（档案）→ `renderModes` → 首页
-2. 开局 `startRound(mode)` → `SentenceSession.create(mode, rng, preferred)` → `preloadRound` → 渲染首句
+1. 加载 → `parseWords(?words=)` + `Difficulty.resolve({search})`（`?s=` 写回本机档案）→ `UI.init` → `AudioManager.init` → `refreshProfiles`（档案）→ 首页：档位条 `Difficulty.mountTrack('sentence')` + 按当前档开始卡（S1 1 槽 2 候选 / S2 2 槽 3 候选 / S3 2 槽 4 候选 + 隐藏英文）；无 Difficulty 时退回原 `renderModes`
+2. 开局 `startRound()` → 读 `Difficulty.preset('sentence', tier)`（modes/optionsPerSlot/showWordLabel）→ `SentenceSession.create(mode, rng, preferred, options)` → `preloadRound` → 渲染首句（试玩局显示「试玩局」标识）
 3. 点词块 `pickWord` → 读单词 → 填槽（记 heard）；填满 → 读整句，读完回调后 2s → `advanceRound`（记 used）
-4. 6 句完 → `finishRound` → `Progress.recordRound` + 结算层；点已填槽 `tapSlot` 换词；🏠 `goHome`
+4. 6 句完 → `finishRound` → `Progress.recordRound` + 免费/已开通档 `Difficulty.finishRound('sentence')` 点亮当前档（结算层/首页绿色提示；三档全亮提示通关，不自动切档）；试玩局 `useTrial` 不点亮并弹解锁卡（`Difficulty.showUnlockCard`，试玩已用再点开始也进解锁卡）；点已填槽 `tapSlot` 换词；🏠 `goHome`
 
 ## 数据流
-- 出题：`buildRound(mode, rng, preferred)` → `{ templateId, options: { [slotKey]: [wordId×3] } }` × 6；`preferred` 来自 `parseWords(?words=)`，优先句型排前并占对应槽位候选（`pairedBy` 槽位运行时同样优先）；空/无效时与不传一致；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
+- 出题：`buildRound(mode, rng, preferred, { optionsPerSlot })` → `{ templateId, options: { [slotKey]: [wordId×N] } }` × 6（N 按档 2/3/4，缺省 3）；`preferred` 来自 `parseWords(?words=)`，优先句型排前并占对应槽位候选（`pairedBy` 槽位运行时同样优先）；空/无效时与不传一致；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
 - 句子：`buildSentence(templateId, picks)` → `{ text, parts }`；槽位形态可跨槽取值（`countBy` → `counted` 看数字槽定单复数）；语音收集同源 `enumerateSentences`
 - 语音：句子/单词 → `manifest.json` 查文件 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis
 - 进度：`Progress` 注入 storage；档案 `balloon-profiles` / `balloon-current-profile`，进度 `sentence-progress-<档案>` = `{ rounds, words: { [id]: { heard, used } } }`；staging 路径 `stag:` 前缀走 config.js
+- 档位：`shared/difficulty.js`（config.js 后加载）按本机档案存档位/试玩/闯关；`gameId='sentence'`；预设按局传入不写回 CONFIG；默认无 S3 专属词池（三档共用 66 词，靠模板/候选数/隐藏英文区分）

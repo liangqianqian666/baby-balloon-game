@@ -3,8 +3,10 @@
 ## 项目概述
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
-- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效）；只放大厅/家长面板/结算，不放幼儿主画面
+- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放大厅/家长面板/结算，不放幼儿主画面
+- **全站档位**：S1 / S2 / S3（`shared/difficulty.js`，按本机档案存本机；S1/S2 免费、S3 高阶档每个游戏可试玩 1 局；`?s=S2` 深链带入；规格 `specs/0005-difficulty-tiers.md`）
 - 当前游戏：`games/pop-balloon/`（气球戳单词；手机端大厅卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
+- 界面用语：**大厅** = 根 `index.html` 的游戏卡列表；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
@@ -22,7 +24,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（大厅原型放根目录 `_prototype-*.html`；gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（会话在 worktree 内时先 `ExitWorktree(keep)` 回到主仓再执行；本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；**进入已有 worktree 动手前先 `git log --oneline HEAD..dev`，非空先合/变基 dev**，否则会在根 `index.html` 等公共文件上冲突返工；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（会话在 worktree 内时先 `ExitWorktree(keep)` 回到主仓再执行；本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 改仓库名 / 移目录后：同步改 remote 与 GitHub 仓库名；`rg '<旧名>' ~/sisiprojects -g '!**/.git/**'` 清兄弟仓库引用；`git worktree repair <worktree 路径>` 修 worktree 链接
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
@@ -38,7 +40,8 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ## 文件结构
 ```
 index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
-shared/            — promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
+shared/            — difficulty.js 全站档位 S1/S2/S3（核心逻辑无 DOM）· promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
+tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 家长面板 / 统计面板
   style.css
@@ -75,13 +78,14 @@ games/sentence-game/
 
 ## 开发规范
 - **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
+- **跨游戏共用逻辑**：结算点亮/试玩、按钮文案、档位条/选择器/解锁卡等挂件放 `shared/difficulty.js`（参照 `Difficulty.finishRound` / `startLabel`），各游戏 `main.js` 只接线
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
-- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）
-- **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 单测 + 缓存版本检查）
+- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）；改了 JS/CSS 可先跑 `node tools/bump-version.js <文件路径>` 把所有引用页的 `?v=N` 一键 +1（`--dry` 只看不改）
+- **自动检查**：仓库根 `node --test tests/*.test.js`（公共档位层）+ 各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 单测（根 + 各游戏）+ 缓存版本检查）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
-- **UI 冒烟**：先跑 `python3 tools/ui-smoke.py`（起本地服务 + 系统 Chrome headless，走 pop-balloon 泡泡枪/经典流程并截图到 `/tmp/pop-balloon-smoke`；改游戏界面后必跑）；别的游戏或临时流程用 Playwright（系统 Chrome、**headless**）按 390×844 走，要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
+- **UI 冒烟**：先跑 `python3 tools/ui-smoke.py`（起本地服务 + 系统 Chrome headless，走 pop-balloon 泡泡枪/经典流程并截图到 `/tmp/pop-balloon-smoke`；改游戏界面后必跑；戳气球进关后等 ~1.2s 再点——气球淡入 + 免疫帧，通关回首页等 ~3.5s）；档位相关改动再跑 `python3 tools/difficulty-smoke.py`（三档 × 三游戏 + 试玩/解锁/开通 + `?s=` 深链 + staging 隔离，截图到 `/tmp/difficulty-smoke`）；别的游戏或临时流程用 Playwright（系统 Chrome、**headless**）按 390×844 走，要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）

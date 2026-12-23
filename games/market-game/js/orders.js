@@ -12,25 +12,37 @@ function resolveItemIds(itemIds) {
   return itemIds && itemIds.length ? itemIds.slice() : Object.keys(ITEMS);
 }
 
-function generateOrder(rng, prevItemId, itemIds) {
+// opts 可注入本局数量区间 / 句型子集（档位预设）；缺省走 CONFIG 与全部句型（行为同历史）
+function generateOrder(rng, prevItemId, itemIds, opts) {
+  const o = opts || {};
+  const range = o.qtyRange || CONFIG.qtyRange;
+  const tplKeys = o.templates && o.templates.length ? o.templates : Object.keys(ORDER_TEMPLATES);
   const allIds = resolveItemIds(itemIds);
   const pool = allIds.filter((id) => id !== prevItemId);
   const candidates = pool.length ? pool : allIds;
   const itemId = pickOne(rng, candidates);
-  const qty = randomInt(rng, CONFIG.qtyRange.min, CONFIG.qtyRange.max);
-  const template = pickOne(rng, Object.keys(ORDER_TEMPLATES));
+  const qty = randomInt(rng, range.min, range.max);
+  const template = pickOne(rng, tplKeys);
   return { lines: [{ itemId, qty }], template };
 }
 
-function generateSession(rng, itemIds) {
+function generateSession(rng, itemIds, opts) {
   const orders = [];
   let prev = null;
   for (let i = 0; i < CONFIG.ordersPerSession; i++) {
-    const order = generateOrder(rng, prev, itemIds);
+    const order = generateOrder(rng, prev, itemIds, opts);
     orders.push(order);
     prev = order.lines[0].itemId;
   }
   return orders;
+}
+
+// `?items=` 解析结果与当前档商品池取交集；交集 < 2 个回退档位池（不报错）
+function resolveMarketPool(parsedItemIds, tierIds) {
+  const tierPool = tierIds && tierIds.length ? tierIds.slice() : Object.keys(ITEMS);
+  if (!parsedItemIds || !parsedItemIds.length) return tierPool;
+  const inter = parsedItemIds.filter((id) => tierPool.indexOf(id) >= 0);
+  return inter.length >= 2 ? inter : tierPool;
 }
 
 // `?items=apple,banana`：候选池；逗号分隔、小写去重、只留已知商品 id；

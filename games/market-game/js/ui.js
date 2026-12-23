@@ -24,6 +24,8 @@ const UI = {
   buildShelf(itemIds, onPick) {
     const ids = resolveItemIds(itemIds);
     const shelf = this.els.shelf;
+    while (shelf.firstChild) shelf.removeChild(shelf.firstChild);
+    this.shelfButtons = {};
     ids.forEach((id) => {
       const item = ITEMS[id];
       if (!item) return;
