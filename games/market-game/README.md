@@ -9,7 +9,8 @@ cd games/market-game
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080>。
+浏览器打开 <http://localhost:8080>（游戏）或 <http://localhost:8080/parent.html>（家长/结算页）。
+家长页的 `../../shared/promo.js` 在仓库根下才能解析：本地验证家长页请从仓库根起服务，并打开 `/games/market-game/parent.html`。
 
 ## 开发
 

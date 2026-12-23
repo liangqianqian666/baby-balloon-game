@@ -240,6 +240,12 @@ class Game {
     });
   }
 
+  playAgain() {
+    if (this.state !== GameState.COMPLETE && this.state !== GameState.IDLE) return false;
+    if (this.state !== GameState.IDLE) this.setState(GameState.IDLE);
+    return this.startSession();
+  }
+
   destroy() {
     if (this.state !== GameState.IDLE) {
       this.setState(GameState.IDLE);

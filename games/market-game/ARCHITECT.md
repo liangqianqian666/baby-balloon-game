@@ -5,7 +5,7 @@
 ## 目录树
 ```
 games/market-game/
-├── index.html / style.css        # 幼儿主画面（无推广位） / CCmama 品牌色板
+├── index.html / parent.html / style.css  # 幼儿主画面（无推广位）/ 家长结算页（market_parent + 共享推广）/ CCmama 品牌色板
 ├── js/                           # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
 │   ├── config.js                # 可调参数 + staging Storage 前缀隔离
 │   ├── catalog.js               # 商品目录 ITEMS · 数词 · 订单句型 · 固定短语（纯数据）
@@ -13,6 +13,7 @@ games/market-game/
 │   ├── audio.js                 # AudioManager：预录 mp3（manifest + Web Audio 解码缓存）· TTS 兜底 · 手势解锁 · 预载/打断
 │   ├── transport.js             # 结算结果透传：localStorage market-last-result + CustomEvent + iframe postMessage
 │   ├── game.js                  # GameState 转换表 + Game 状态机逻辑（5 单/局，注入 rng/scheduler/speaker/onChange/onComplete/itemIds/now，无 DOM）
+│   ├── summary.js               # 家长页结算摘要格式化（纯函数）
 │   ├── ui.js                    # UI DOM 渲染垫片（只读快照）：气泡/坑位/提示/反馈/动画线索
 │   └── main.js                  # 入口胶水：?items= 解析、AudioManager 接入 speaker、结果透传、事件绑定、pagehide 清理
 ├── tools/                        # voice-texts.js（收集句子）· gen-voices.py（CosyVoice 生成）· check-versions · check-syntax-compat
@@ -21,7 +22,7 @@ games/market-game/
 │   ├── images/                   # items/ 商品 SVG · customers/ 动物顾客 SVG（200×200 品牌扁平）
 │   ├── icons/                    # shelf / basket / slot / checkout 界面 SVG（64×64 品牌描边）
 │   └── voices/                   # manifest.json + phrases/*.mp3（全预录，CosyVoice longshanshan_v3）
-├── tests/                        # catalog · orders · game · voice · transport · staging-storage · syntax-compat · check-versions · assets 单测（load.js 共用 vm 加载器）
+├── tests/                        # catalog · orders · game · voice · transport · summary · page · staging-storage · syntax-compat · check-versions · assets 单测（load.js 共用 vm 加载器）
 └── SPEC.md / README.md
 ```
 
@@ -41,9 +42,10 @@ games/market-game/
 | orders.js | 订单生成（`lines` 形状，随机源可注入、候选池、相邻不同商品）、`?items=` 解析、`buildResult`、订单句/结账短语/语音池 | `generateOrder` `generateSession` `parseItemsParam` `buildResult` `orderText` `checkoutPhrases` `wrongHintTexts` `phrasePoolTexts` |
 | audio.js | 预录语音（manifest 查表 + 解码缓存、手势解锁、预载、打断）+ TTS 兜底 | `AudioManager` `splitSentences` |
 | transport.js | 结算结果写入 localStorage、派发 `CustomEvent('market-game:complete')`、iframe 内向 parent `postMessage` | `MarketTransport` |
-| game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、结果统计与 `getResult()` | `GameState` `CueKind` `Game` |
+| game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、`getResult()`、`playAgain()` | `GameState` `CueKind` `Game` |
+| summary.js | 家长页结算摘要格式化（统计 + 每单单复数文案/对错说明） | `summarizeResult` |
 | ui.js | DOM 渲染垫片（只读快照）：气泡/坑位（空坑位用 slot.svg）/结账按钮/反馈/温和提示/完成画面/动画线索；货架按候选池构建 | `UI` |
-| main.js | `?items=` 解析、初始化、`AudioManager.init`、speaker/preload 接 Game、`onComplete` 透传、事件绑定、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
+| main.js | `?items=` 解析、初始化、`AudioManager.init`、speaker/preload 接 Game、`onComplete` 透传、事件绑定（含重玩/返回/家长入口）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
 1. 加载：`parseItemsParam(location.search)` 得候选池 → `UI.init` / `AudioManager.init`（手势解锁）→ `new Game({ speaker, onChange, onComplete, itemIds })` → 按候选池构建货架 → 渲染开始画面
@@ -51,8 +53,9 @@ games/market-game/
 3. 点选：点对 → `tapItem()` 填坑位（数量 1–5），填满自动转 `READY`；点错 → 不占坑、`wrongTaps+1`、播 `Oh, that's a/an X!`、温和提示；满篮再点 → 忽略 + 抖动线索
 4. 重播：点顾客气泡 → `replayOrder()` 重播当前订单句并给气泡脉冲线索
 5. 结账：点结账 → `tapCheckout()` 进入 `CHECKOUT`，依次播 `Here you are!` → `Thank you!` → 表扬（`splitSentences` 按句拼接），记录本单 `wrongTaps`/`firstTry`；`CONFIG.orderAdvanceDelayMs` 后 `nextOrder()`
-6. 下一单：`CHECKOUT → ORDER_INTRO`（第 5 单后 `→ COMPLETE`，调 `onComplete(getResult())`：写 `market-last-result` + 派发 `CustomEvent` + iframe `postMessage`）
-7. 拆除：`pagehide` → `game.destroy()` 清定时器、停语音（`AudioManager.stopSpeech`）、回 `IDLE`
+6. 下一单：`CHECKOUT → ORDER_INTRO`（第 5 单后 `→ COMPLETE`，调 `onComplete(getResult())`：写 `market-last-result` + 派发 `CustomEvent` + iframe `postMessage`；显示结算 overlay：Play Again → `playAgain()`、Back → `setState(IDLE)`、小「家长」入口 `parent.html`，不自动跳转）
+7. 家长页：加载 config/catalog/summary → 读 `market-last-result` → `summarizeResult()` 渲染最近一局摘要/空态；再玩（`index.html`）/返回大厅（`../../index.html`）入口；`data-promo="market_parent"` + 共享 `shared/promo.js`（空 URL 自动隐藏）；无记录友好兜底
+8. 拆除：`pagehide` → `game.destroy()` 清定时器、停语音（`AudioManager.stopSpeech`）、回 `IDLE`
 
 ## 数据流
 - 订单：`{ lines: [{ itemId, qty }], template }`（当前 MVP 单品，lines 保留扩展位）；每局由 `generateSession` 生成 5 单
@@ -60,4 +63,5 @@ games/market-game/
 - 结算结果：`getResult()` → 版本化 Result（`schema`/`game`/`itemsPool`/`ordersTotal`/`ordersCompleted`/`perfectOrders`/`orders`（每单 `lines`/`template`/`wrongTaps`/`firstTry`）/`finishedAt`）
 - 候选池：`?items=apple,banana` → 小写去重、只留已知 id、1–8 有效、0 有效回退默认 8 个，同时约束货架与订单池
 - 结果透传：`localStorage['market-last-result']`（staging 路径自动加 `stag:` 前缀）+ `CustomEvent('market-game:complete', { detail })` + iframe `parent.postMessage({ type: 'market-game:complete', result }, '*')`
+- 家长页：`summarizeResult(localStorage['market-last-result'])` → 最近一局摘要（空/无效记录显示兜底）；推广位仅家长页有
 - 语音：句子 → `assets/voices/manifest.json?v=1` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 `speechSynthesis`；句子清单由 `tools/voice-texts.js` 执行真实源码收集，`tools/gen-voices.py` 用 CosyVoice（`longshanshan_v3`）增量生成

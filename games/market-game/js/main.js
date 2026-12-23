@@ -42,6 +42,8 @@ window.addEventListener('DOMContentLoaded', () => {
   bindTap('btn-start', (g) => g.startSession());
   bindTap('customer-bubble', (g) => g.replayOrder());
   bindTap('btn-checkout', (g) => g.tapCheckout());
+  bindTap('btn-play-again', (g) => g.playAgain());
+  bindTap('btn-home', (g) => g.setState(GameState.IDLE));
   document.getElementById('customer-bubble').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();

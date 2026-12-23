@@ -301,6 +301,24 @@ test('一局 5 单走完进入完成态', () => {
   assert.strictEqual(game.startSession(), false);
 });
 
+test('完成态可重玩：生成新一局并清空上一局结果', () => {
+  const { game, fake, speaker } = freshGame();
+  game.startSession();
+  while (game.state !== 'complete') {
+    playCurrentOrder(game, fake);
+    fake.advance(ADVANCE_MS);
+  }
+  assert.strictEqual(game.state, 'complete');
+  const preloadsBefore = speaker.preloaded.length;
+
+  assert.strictEqual(game.playAgain(), true);
+  assert.strictEqual(game.state, 'order_intro');
+  assert.strictEqual(snapshotOf(game).filled, 0);
+  assert.strictEqual(clone(game.getResult()).ordersCompleted, 0);
+  assert.strictEqual(speaker.preloaded.length, preloadsBefore + 1);
+  assert.strictEqual(game.playAgain(), false);
+});
+
 test('items 候选池约束整局订单与 Result.itemsPool', () => {
   const { game, fake } = freshGame({ itemIds: ['banana', 'fish'] });
   game.startSession();

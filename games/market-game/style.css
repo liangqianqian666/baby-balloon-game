@@ -126,6 +126,39 @@ img {
   cursor: default;
 }
 
+.btn-secondary {
+  min-width: 120px;
+  min-height: 56px;
+  padding: 12px 24px;
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--navy-shadow);
+  cursor: pointer;
+}
+
+.btn-secondary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--navy-shadow);
+}
+
+.settlement-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.parent-entry {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
 #game-screen {
   width: min(720px, 100%);
   display: flex;
