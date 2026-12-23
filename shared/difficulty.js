@@ -315,6 +315,8 @@ const Difficulty = {
       .tier-track .stop.active b { color: #fff3c9; }
 
       .tier-stats { font-size: 12px; color: #a7c8f2; text-align: center; margin: -6px 0 14px; line-height: 1.5; }
+      .tier-desc { font-size: 12.5px; color: #4a5b7a; line-height: 1.6; text-align: center; margin: 0 0 10px; }
+      .trial-badge-row { display: flex; justify-content: center; margin-bottom: 8px; }
       .diff-flash { background: #dff3e6; border: 2px solid #2f8f5b; color: #1f6b43; border-radius: 14px;
         padding: 9px 12px; font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 12px; }
       .trial-badge { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800;
