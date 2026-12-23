@@ -4,7 +4,7 @@
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
 - **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放大厅/家长面板/结算，不放幼儿主画面
-- **全站档位**：S1 / S2 / S3（`shared/difficulty.js`，按本机档案存本机；S1/S2 免费、S3 高阶档每个游戏可试玩 1 局；`?s=S2` 深链带入；规格 `specs/0005-difficulty-tiers.md`）
+- **全站档位**：S1 / S2 / S3（3–5 / 5–7 / 7–10 岁；`shared/difficulty.js`，按本机档案存本机；每游戏每档能力声明 `GAME_BANDS` 驱动大厅卡片「本档 · …」；S1/S2 免费、S3 高阶档每个游戏可试玩 1 局；`?s=S2` 深链带入；规格 `specs/0005-difficulty-tiers.md`、`docs/adr/0004-age-3-10-single-tier.md`）
 - 当前游戏：`games/pop-balloon/`（气球戳单词；手机端大厅卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
 - 界面用语：**大厅** = 根 `index.html` 的游戏卡列表；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
