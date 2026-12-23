@@ -77,6 +77,21 @@ test('快照每个词条都在气球词库里，且 en / cn / display / tags 一
   assert.deepStrictEqual(bad, []);
 });
 
+test('词库快照档位与气球词库一致（自建数字 21–30 与 one hundred 为 S2）', () => {
+  const bankTier = runJson(bankPath, 'Object.fromEntries(Object.keys(WORDS).map((id) => [id, wordTier(id)]))');
+  const bad = [];
+  Object.keys(WORDS).forEach((id) => {
+    const w = WORDS[id];
+    if (['S1', 'S2', 'S3'].indexOf(w.tier) < 0) { bad.push(`${id}: 缺 tier`); return; }
+    if (CUSTOM_NUMBERS[id]) {
+      if (w.tier !== 'S2') bad.push(`${id}: 自建数字应为 S2，实为 ${w.tier}`);
+      return;
+    }
+    if (bankTier[id] !== w.tier) bad.push(`${id}: 快照 ${w.tier} ≠ 气球 ${bankTier[id]}`);
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
 test('每个词条都有 en / cn / display / tags；色块词条有 color', () => {
   const bad = [];
   Object.values(WORDS).forEach((w) => {

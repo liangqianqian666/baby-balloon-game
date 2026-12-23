@@ -1160,10 +1160,158 @@ const LEVEL_GROUPS = [
   },
 ];
 
+// 词条分档：36 个受控专题各有一个默认档 + 个别词条例外（有效档 = 例外 || 专题默认 || S2）
+// 提案见 specs/0005-difficulty-tiers.md（S1 166 词·23 专题 / S2 148·28 / S3 177·25）
+const TIER_DEFAULTS = {
+  colors: 'S1', shapes: 'S1', numbers: 'S1', numbers2: 'S2',
+  pets: 'S1', farm: 'S2', grassland: 'S2', forest: 'S2', sea: 'S2', insects: 'S2',
+  fruits: 'S1', vegetables: 'S2', food: 'S1', kitchen: 'S1',
+  body: 'S1', body2: 'S3', clothing: 'S1', emotions: 'S2',
+  family: 'S1', community: 'S2', community2: 'S3',
+  home: 'S2', appliances: 'S3', chores: 'S2', morning: 'S2', school: 'S2',
+  weather: 'S2', nature: 'S2', beach: 'S2', vehicles: 'S1',
+  toys: 'S1', playground: 'S2', sports: 'S2',
+  days: 'S3', months: 'S3', festivals: 'S3',
+};
+const TIER_EXCEPTIONS = {
+  shapes: { S2: ['diamond', 'rectangle'], S3: ['pentagon', 'hexagon'] },
+  farm: { S1: ['cow', 'pig', 'duck', 'sheep'], S3: ['rooster', 'goose', 'turkey', 'donkey'] },
+  grassland: { S1: ['lion', 'elephant', 'giraffe', 'zebra'], S3: ['rhinoceros', 'cheetah', 'kangaroo', 'flamingo'] },
+  forest: { S1: ['monkey', 'panda', 'deer', 'bear', 'tiger', 'fox'], S3: ['squirrel', 'raccoon', 'hedgehog', 'peacock', 'parrot', 'koala'] },
+  sea: { S3: ['octopus', 'lobster', 'squid', 'shrimp', 'tropical fish', 'blowfish', 'sea turtle', 'coral', 'oyster'] },
+  insects: { S1: ['bee', 'ant', 'butterfly'], S3: ['caterpillar', 'grasshopper', 'mosquito', 'dragonfly'] },
+  fruits: { S2: ['pineapple', 'mango', 'blueberry', 'kiwi', 'coconut', 'avocado', 'melon'] },
+  vegetables: { S1: ['carrot', 'tomato', 'potato', 'corn', 'pea'], S3: ['broccoli', 'eggplant', 'bell pepper', 'lettuce', 'sweet potato'] },
+  food: { S2: ['cereal', 'pancake', 'noodle', 'ice cream', 'chocolate'] },
+  kitchen: { S2: ['chopsticks', 'teapot', 'lunch box'] },
+  body: { S2: ['shoulder', 'finger', 'toe', 'neck', 'face', 'tongue', 'lip', 'thumb', 'body'] },
+  body2: { S2: ['knee', 'back', 'cheek', 'chin', 'elbow'] },
+  clothing: { S2: ['jacket', 'glasses', 'boots', 'sweater', 'shorts'], S3: ['scarf', 'gloves', 'pajamas'] },
+  emotions: { S1: ['happy', 'sad', 'angry', 'sleepy', 'tired', 'love', 'hurt', 'sick'], S3: ['surprised', 'bored', 'confused', 'proud', 'worried'] },
+  community: { S3: ['mail carrier', 'bus driver'] },
+  home: {
+    S1: ['door', 'window', 'bed', 'table', 'chair', 'book', 'cup', 'sofa', 'clock', 'key', 'tv', 'phone', 'lamp'],
+    S3: ['elevator', 'bathtub', 'wardrobe', 'cabinet', 'rug', 'high chair', 'drawer', 'curtain', 'pillow', 'quilt', 'blanket', 'vase', 'mirror', 'stool', 'shelf', 'desk', 'sink', 'bedroom', 'bathroom', 'living room', 'towel', 'toothbrush', 'umbrella'],
+  },
+  appliances: { S2: ['fridge', 'fan', 'oven', 'kettle', 'microwave', 'toaster'] },
+  chores: { S3: ['watering can', 'trash can', 'laundry'] },
+  morning: { S3: ['alarm clock', 'sunrise', 'wash face', 'comb hair'] },
+  school: { S1: ['pencil', 'pen', 'crayon', 'paper', 'school'], S3: ['paintbrush', 'eraser', 'glue', 'chalk', 'blackboard', 'classroom', 'student'] },
+  weather: {
+    S1: ['sun', 'rain', 'snow', 'cloud', 'moon', 'sky'],
+    S3: ['thunder', 'fog', 'storm', 'tornado', 'ice', 'sunny day', 'rainy day', 'cloudy day', 'windy day', 'snowy day', 'stormy day', 'foggy day', 'cold day'],
+  },
+  nature: { S3: ['mountain', 'river', 'flowerpot', 'seed', 'sunflower', 'wheat'] },
+  beach: { S1: ['beach', 'sand', 'shell', 'bucket'], S3: ['sandcastle', 'palm tree', 'beach umbrella', 'flip flops', 'lifebuoy'] },
+  vehicles: { S2: ['helicopter', 'fire truck', 'tractor', 'rocket', 'taxi', 'ambulance', 'motorcycle', 'subway', 'police car'] },
+  toys: { S2: ['spinning top', 'yo-yo', 'puzzle'] },
+  playground: { S1: ['slide', 'swing', 'sandbox'], S3: ['trampoline', 'carousel', 'ferris wheel', 'climbing frame', 'hula hoop', 'rocking horse'] },
+  sports: { S3: ['snowboarding', 'ice skating', 'roller skating', 'ice hockey', 'martial arts', 'badminton', 'volleyball'] },
+};
+
+// 词条有效档：词条例外 > 所属专题默认档 > S2（传词条对象或 id）
+function wordTier(wordOrId) {
+  const w = typeof wordOrId === 'string' ? WORDS[wordOrId] : wordOrId;
+  if (!w) return null;
+  const tag = w.tags && w.tags[0];
+  let t = TIER_DEFAULTS[tag] || 'S2';
+  const ex = TIER_EXCEPTIONS[tag];
+  if (ex) {
+    for (const k of ['S1', 'S2', 'S3']) {
+      if (ex[k] && ex[k].indexOf(w.id) >= 0) { t = k; break; }
+    }
+  }
+  return t;
+}
+
+// 某档的全部词条（候选不足时跨专题借词用）
+function allTierItems(tier) {
+  return Object.keys(WORDS).map((id) => WORDS[id]).filter((w) => wordTier(w) === tier);
+}
+
+// 词条编辑距离（形近干扰用；词长 ≤ 12，O(nm) 足够）
+function _editDistance(a, b) {
+  const m = a.length;
+  const n = b.length;
+  let prev = [];
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+function _shuffle(list, rng) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function _similarScore(target, w) {
+  const a = String(target.en || '').toLowerCase();
+  const b = String(w.en || '').toLowerCase();
+  const sameTag = (target.tags || []).some((t) => (w.tags || []).indexOf(t) >= 0);
+  const sameTail = a.length >= 3 && b.length >= 3 && a.slice(-2) === b.slice(-2);
+  let score = sameTag ? 0 : 100;   // 同标签优先
+  if (!sameTail) score += 20;      // 同韵尾（近音）次之
+  score += _editDistance(a, b);    // 编辑距离越近（形近）越前
+  return score;
+}
+
+// 干扰项选择纯函数（rng 可注入）：
+//   cross   优先不同标签 → 不足退回任意词
+//   same    优先同标签 → 不足退回任意词
+//   similar 同标签 / 同韵尾 / 编辑距离最近排序 → 不足自然减少
+// 返回去重、不含 target 的数组，最多 count 个；pool 不改动
+function pickDistractors(pool, target, mode, count, rng) {
+  const rnd = typeof rng === 'function' ? rng : Math.random;
+  const want = Math.max(0, count | 0);
+  if (!target || !Array.isArray(pool) || !want) return [];
+  const seen = {};
+  if (target.id) seen[target.id] = true;
+  const cands = [];
+  pool.forEach((w) => {
+    if (!w || !w.id || seen[w.id]) return;
+    seen[w.id] = true;
+    cands.push(w);
+  });
+  const targetTags = target.tags || [];
+  const sharedTag = (w) => (w.tags || []).some((t) => targetTags.indexOf(t) >= 0);
+  let ranked;
+  if (mode === 'cross') {
+    const diff = cands.filter((w) => !sharedTag(w));
+    const same = cands.filter(sharedTag);
+    ranked = _shuffle(diff, rnd).concat(_shuffle(same, rnd));
+  } else if (mode === 'same') {
+    const same = cands.filter(sharedTag);
+    const diff = cands.filter((w) => !sharedTag(w));
+    ranked = _shuffle(same, rnd).concat(_shuffle(diff, rnd));
+  } else {
+    // similar：先按 rng 打散做稳定排序的同分随机，再按相似分升序
+    ranked = _shuffle(cands, rnd).map((w, i) => ({ w, i, score: _similarScore(target, w) }));
+    ranked.sort((x, y) => (x.score - y.score) || (x.i - y.i));
+    ranked = ranked.map((x) => x.w);
+  }
+  return ranked.slice(0, Math.min(want, ranked.length));
+}
+
 // 今日推荐等临时关卡自带 items，直接用；普通选题单按 wordIds 解析成词条对象
-function resolveLevelItems(levelOrKey) {
+// 传 tier（或 level.tier）时只保留该档词条；未传档时行为与历史完全一致
+function resolveLevelItems(levelOrKey, tier) {
   const level = typeof levelOrKey === 'string' ? LEVELS[levelOrKey] : levelOrKey;
   if (!level) return [];
-  if (level.items) return level.items;
-  return level.wordIds.map((id) => WORDS[id]).filter(Boolean);
+  const items = level.items || level.wordIds.map((id) => WORDS[id]).filter(Boolean);
+  const t = tier || level.tier;
+  if (!t) return items;
+  return items.filter((w) => wordTier(w) === t);
 }

@@ -1,13 +1,18 @@
 // state.js — 一局的会话状态（数据转换 + 注入的 rng；不碰 DOM / 计时器）
 
 const SentenceSession = {
-  create(mode, rng, preferred) {
+  // options（档位预设）：optionsPerSlot 每槽候选数（缺省 CONFIG）、showWordLabel 词块是否显示英文
+  create(mode, rng, preferred, options) {
+    const opt = options || {};
     const pref = (preferred || []).slice();
+    const perSlot = opt.optionsPerSlot || CONFIG.optionsPerSlot;
     return {
       mode,
       rng,
       preferred: pref,  // ?words= 优先词条 id（空表 = 无偏好）
-      items: buildRound(mode, rng, pref),
+      optionsPerSlot: perSlot,
+      showWordLabel: opt.showWordLabel !== false,
+      items: buildRound(mode, rng, pref, { optionsPerSlot: perSlot }),
       index: 0,
       picks: {},        // 当前题已填的槽位：{ [slotKey]: wordId }
       optionsCache: {}, // 依赖上游槽位的候选（如选定颜色后的水果），选定后抽样一次缓存
@@ -63,7 +68,7 @@ const SentenceSession = {
     const item = this.current(session);
     if (!item) return [];
     if (!session.optionsCache[slotKey]) {
-      session.optionsCache[slotKey] = slotOptionsFor(item, session.picks, slotKey, session.rng, session.preferred);
+      session.optionsCache[slotKey] = slotOptionsFor(item, session.picks, slotKey, session.rng, session.preferred, { optionsPerSlot: session.optionsPerSlot });
     }
     return session.optionsCache[slotKey];
   },

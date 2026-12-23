@@ -6,6 +6,7 @@ let rafId = null; // 主循环句柄：显式 start/stop，首页不空转
 let inputMode = 'camera'; // 输入模式：camera=桌面挥手/鼠标，touch=移动端手指戳
 let levelScreenView = 'home'; // 选关屏视图：home=开始页，shooter=泡泡枪版选主题页
 let shooterEntry = false; // 从大厅「泡泡枪打气球」卡进入（?shooter=1）：返回/通关回大厅
+let homeFlash = ''; // 回开始页的绿色提示条文案（完成一局点亮档位）
 
 // 兼容旧代码：LearningTracker 指向 SpacedRep
 const LearningTracker = {
@@ -43,6 +44,15 @@ window.addEventListener('DOMContentLoaded', () => {
   // 恢复当前角色
   const savedProfile = localStorage.getItem('balloon-current-profile');
   if (savedProfile) CONFIG.currentProfile = savedProfile;
+
+  // 全站档位：?s=S2 带入并写回；切换/开通后立即按新档重渲染开始页
+  if (typeof Difficulty !== 'undefined') {
+    Difficulty.resolve({ search: location.search });
+    Difficulty.onChange(() => {
+      homeFlash = '';
+      showLevelSelect(levelScreenView);
+    });
+  }
 
   // 确保角色列表存在
   let profiles = getProfiles();
@@ -83,8 +93,9 @@ window.addEventListener('DOMContentLoaded', () => {
     leaveToStart();
   });
   document.getElementById('btn-skip').addEventListener('click', () => {
-    // 随机选一个不同的关卡
-    const keys = Object.keys(LEVELS);
+    // 随机选一个不同的关卡（当前档有词的专题内）
+    const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
+    const keys = Object.keys(LEVELS).filter(k => !tier || resolveLevelItems(LEVELS[k], tier).length >= 2);
     const others = keys.filter(k => k !== (game && game.levelKey));
     const next = others[Math.floor(Math.random() * others.length)];
     startGame(next, game && game.playMode === 'shooter' ? 'shooter' : 'classic');
@@ -108,6 +119,42 @@ function showLevelSelect(view) {
   document.getElementById('color-hint').style.display = 'none';
   document.getElementById('game-buttons').style.display = 'none';
 
+  const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
+  const itemsOf = (key) => resolveLevelItems(LEVELS[key], tier || undefined);
+
+  // 顶部紧凑档位条 + 点亮提示条 + 当前档统计
+  const flashEl = document.getElementById('home-flash');
+  if (flashEl) {
+    flashEl.hidden = !homeFlash;
+    flashEl.textContent = homeFlash || '';
+  }
+  const trackEl = document.getElementById('tier-track');
+  if (trackEl) {
+    if (tier) {
+      trackEl.style.display = '';
+      Difficulty.mountTrack(trackEl, 'balloon');
+    } else {
+      trackEl.style.display = 'none';
+    }
+  }
+  const statsEl = document.getElementById('tier-stats');
+  if (statsEl) {
+    if (tier) {
+      let topicCount = 0;
+      let wordCount = 0;
+      LEVEL_GROUPS.forEach((g) => {
+        g.topics.forEach((k) => {
+          const n = itemsOf(k).length;
+          if (n >= 2) { topicCount++; wordCount += n; }
+        });
+      });
+      statsEl.style.display = '';
+      statsEl.textContent = `当前 ${tier}：${topicCount} 个专题 · ${wordCount} 个词（原来的 36 个专题都在，只显示这一档有词的专题）`;
+    } else {
+      statsEl.style.display = 'none';
+    }
+  }
+
   // 开始页 / 泡泡枪版选主题页：标题、返回按钮、输入提示不同，其余列表完全一致
   document.getElementById('level-title').textContent = isShooter ? '泡泡枪打气球' : 'Pop the Balloon!';
   document.title = isShooter ? '泡泡枪打气球' : 'Pop the Balloon!';
@@ -120,12 +167,21 @@ function showLevelSelect(view) {
 
   const container = document.getElementById('level-buttons');
   container.innerHTML = '';
+  const badge = document.getElementById('trial-badge');
+  if (badge) badge.hidden = true;
 
-  const startSelected = (levelOrKey) => startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
+  // S3 未开通且试玩已用：点专题/开始直接进解锁卡（不绕门）
+  const startSelected = (levelOrKey) => {
+    if (tier && Difficulty.access('balloon', tier) === 'locked') {
+      Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'used' });
+      return;
+    }
+    startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
+  };
 
   function makeBtn(key, icon, name) {
     const level = LEVELS[key];
-    const progress = SpacedRep.getLevelProgress(key);
+    const progress = SpacedRep.getLevelProgress(key, tier || undefined);
     const btn = document.createElement('button');
     btn.className = 'level-btn';
 
@@ -158,7 +214,7 @@ function showLevelSelect(view) {
 
   // 今日推荐：每次回首页重算（跨组到期复习词 + 1 个推荐组的新词）
   // 说明卡写清「复习几个 / 新词几个来自哪组」+ 新词预览，让人看得懂在推荐什么
-  const today = SpacedRep.buildTodayLevel();
+  const today = SpacedRep.buildTodayLevel(tier || undefined);
   if (today) {
     const section = document.createElement('section');
     section.className = 'level-group';
@@ -195,7 +251,7 @@ function showLevelSelect(view) {
 
     btn.innerHTML = `<span class="today-desc">${parts.join('，')}</span>` +
       `<span class="today-words">${preview}</span>`;
-    btn.onclick = () => startSelected(SpacedRep.buildTodayLevel() || today);
+    btn.onclick = () => startSelected(SpacedRep.buildTodayLevel(tier || undefined) || today);
     section.appendChild(head);
     section.appendChild(btn);
     container.appendChild(section);
@@ -205,7 +261,7 @@ function showLevelSelect(view) {
   LEVEL_GROUPS.forEach(group => {
     const cats = group.topics
       .map(key => LEVEL_CATEGORIES.find(c => c.basic === key))
-      .filter(cat => cat && LEVELS[cat.basic]);
+      .filter(cat => cat && LEVELS[cat.basic] && itemsOf(cat.basic).length >= 2);
     if (!cats.length) return;
 
     const section = document.createElement('section');
@@ -302,6 +358,16 @@ function bindShooterInput(game) {
 async function startGame(levelKeyOrLevel, mode) {
   const level = typeof levelKeyOrLevel === 'string' ? LEVELS[levelKeyOrLevel] : levelKeyOrLevel;
   const playMode = mode === 'shooter' ? 'shooter' : 'classic';
+  homeFlash = '';
+  const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
+  const trialBadge = document.getElementById('trial-badge');
+  if (trialBadge) {
+    trialBadge.hidden = !(tier && Difficulty.access('balloon', tier) === 'trial');
+  }
+  // 预载只针对当前档词池（临时关卡自带已过滤 items）
+  const levelView = (tier && typeof levelKeyOrLevel === 'string')
+    ? Object.assign({}, level, { key: levelKeyOrLevel, tier: tier })
+    : level;
   document.getElementById('level-screen').style.display = 'none';
   document.getElementById('game-canvas').style.display = 'block';
   document.getElementById('score-display').style.display = 'block';
@@ -309,8 +375,8 @@ async function startGame(levelKeyOrLevel, mode) {
   document.getElementById('color-hint').classList.toggle('shooter-top', playMode === 'shooter');
 
   // 预加载图片
-  await preloadLevelImages(level);
-  AudioManager.preloadLevel(level); // 预录语音后台预热，不阻塞开局
+  await preloadLevelImages(levelView);
+  AudioManager.preloadLevel(levelView); // 预录语音后台预热，不阻塞开局
 
   const canvas = document.getElementById('game-canvas');
   canvas.width = window.innerWidth;
@@ -402,6 +468,8 @@ function switchProfile(name) {
   localStorage.setItem('balloon-current-profile', name);
   SpacedRep.init();
   Analytics.init();
+  homeFlash = '';
+  if (typeof Difficulty !== 'undefined') Difficulty.resolve({ search: '' });
   showLevelSelect(levelScreenView);
 }
 
@@ -516,8 +584,19 @@ function leaveToStart() {
   showLevelSelect('home');
 }
 
-// 通关后回到开始页（大厅进入的泡泡枪回大厅）
+// 通关后回到开始页（大厅进入的泡泡枪回大厅）；免费/已开通档位玩完一局点亮该档；试玩局不点亮并弹解锁卡
 function startNextLevel() {
+  if (typeof Difficulty !== 'undefined') {
+    const r = Difficulty.finishRound('balloon');
+    if (r.trial) {
+      homeFlash = '';
+      if (shooterEntry) shooterEntry = false; // 试玩结束留在本页展示解锁卡
+      leaveToStart();
+      Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'trial' });
+      return;
+    }
+    if (r.flash) homeFlash = r.flash;
+  }
   leaveToStart();
 }
 
@@ -620,7 +699,7 @@ function initKeyboardNav() {
 
 const VocabPreview = {
   _built: false,
-  _rendered: false,
+  _renderedTier: null,
   _current: null,
   _playingEl: null,
   _playToken: 0,
@@ -636,6 +715,16 @@ const VocabPreview = {
   isOpen() {
     const el = document.getElementById('vocab-preview');
     return !!el && el.classList.contains('open');
+  },
+
+  _tier() {
+    return typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
+  },
+
+  _itemsOf(tier) {
+    const cat = this._current;
+    if (!cat) return [];
+    return resolveLevelItems(LEVELS[cat.basic], tier || undefined);
   },
 
   _build() {
@@ -662,13 +751,23 @@ const VocabPreview = {
       </div>`;
     document.body.appendChild(overlay);
 
+    document.getElementById('vocab-close').addEventListener('click', () => this.close());
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) this.close();
+    });
+  },
+
+  // 按当前档重建专题分组（词汇预览与首页同池：当前档 < 2 词的专题不显示）
+  _renderGroups(tier) {
     const groups = document.getElementById('vocab-groups');
+    groups.innerHTML = '';
     let groupCount = 0;
     let wordCount = 0;
     // 按首页同一套两级分组排：大类小标题 + 该大类下的专题
     const catByKey = new Map(LEVEL_CATEGORIES.map((c) => [c.basic, c]));
     LEVEL_GROUPS.forEach((g) => {
-      const cats = g.topics.map((k) => catByKey.get(k)).filter((cat) => cat && LEVELS[cat.basic]);
+      const cats = g.topics.map((k) => catByKey.get(k))
+        .filter((cat) => cat && LEVELS[cat.basic] && resolveLevelItems(LEVELS[cat.basic], tier || undefined).length >= 2);
       if (!cats.length) return;
       const head = document.createElement('div');
       head.className = 'vg-head';
@@ -676,7 +775,7 @@ const VocabPreview = {
       groups.appendChild(head);
       cats.forEach((cat) => {
         const lv = LEVELS[cat.basic];
-        const items = resolveLevelItems(lv);
+        const items = resolveLevelItems(lv, tier || undefined);
         groupCount++;
         wordCount += items.length;
         const b = document.createElement('button');
@@ -690,11 +789,6 @@ const VocabPreview = {
     });
     document.getElementById('vocab-summary').textContent =
       `${groupCount} 组 · ${wordCount} 词 · 点卡片听发音`;
-
-    document.getElementById('vocab-close').addEventListener('click', () => this.close());
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) this.close();
-    });
   },
 
   _pic(item) {
@@ -716,7 +810,7 @@ const VocabPreview = {
       b.classList.toggle('active', b.dataset.key === cat.basic);
     });
     const lv = LEVELS[cat.basic];
-    const items = resolveLevelItems(lv);
+    const items = resolveLevelItems(lv, this._tier() || undefined);
     document.getElementById('vocab-group-title').innerHTML =
       `<span class="vocab-group-icon">${iconImg(cat.icon)}</span> ${cat.topic} <small>${items.length} 个词 · 点卡片发音</small>`;
 
@@ -753,12 +847,17 @@ const VocabPreview = {
 
   open() {
     this._build();
+    const tier = this._tier();
     const overlay = document.getElementById('vocab-preview');
     overlay.classList.add('open');
-    if (!this._rendered) {
-      const first = LEVEL_CATEGORIES.find((c) => LEVELS[c.basic]);
+    if (this._renderedTier !== tier) {
+      this._renderedTier = tier;
+      this._current = null;
+      this._renderGroups(tier);
+    }
+    if (!this._current) {
+      const first = LEVEL_CATEGORIES.find((c) => LEVELS[c.basic] && resolveLevelItems(LEVELS[c.basic], tier || undefined).length >= 2);
       if (first) this._showGroup(first);
-      this._rendered = true;
     }
   },
 

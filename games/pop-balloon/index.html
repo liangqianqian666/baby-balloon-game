@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Pop the Balloon!</title>
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=46">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -50,6 +50,9 @@
           <p id="device-note" class="brand-note"></p>
         </div>
       </header>
+      <div id="home-flash" class="diff-flash" hidden></div>
+      <div id="tier-track" aria-label="档位"></div>
+      <div id="tier-stats" class="tier-stats"></div>
       <div class="brand-bar">
         <div class="brand-pill">
           <span class="brand-pill-label"><img class="pill-icon" src="assets/icons/ui/player.svg" alt=""> 玩家</span>
@@ -83,6 +86,9 @@
   <!-- 当前目标颜色提示 -->
   <div id="color-hint"></div>
 
+  <!-- 试玩局标识（S3 高阶档未开通时显示） -->
+  <div id="trial-badge" class="trial-badge game-trial-badge" hidden>试玩局 · 完成这一局（试玩结束）</div>
+
   <!-- 隐藏的 video 用于手部追踪推理 -->
   <video id="pose-video" autoplay playsinline style="display:none"></video>
 
@@ -92,16 +98,17 @@
 
 
   <script src="js/config.js?v=50"></script>
+  <script src="../../shared/difficulty.js?v=8"></script>
   <script src="js/audio.js?v=48"></script>
   <script src="js/analytics.js?v=45"></script>
-  <script src="js/levels.js?v=54"></script>
-  <script src="js/spaced-rep.js?v=49"></script>
+  <script src="js/levels.js?v=56"></script>
+  <script src="js/spaced-rep.js?v=50"></script>
   <script src="js/balloon.js?v=48"></script>
   <script src="js/hand-cursor.js?v=47"></script>
   <script src="js/camera.js?v=45"></script>
   <script src="js/shooter.js?v=2"></script>
-  <script src="js/game.js?v=53"></script>
+  <script src="js/game.js?v=57"></script>
   <script src="js/render.js?v=52"></script>
-  <script src="js/main.js?v=56"></script>
+  <script src="js/main.js?v=59"></script>
 </body>
 </html>

@@ -40,6 +40,13 @@ class Game {
     this._onComplete = opts.onComplete || null;
     this._now = opts.now || (() => Date.now());
     this._itemIds = opts.itemIds && opts.itemIds.length ? resolveItemIds(opts.itemIds) : null;
+    // 本档旋钮（不永久改写 CONFIG；缺省走 CONFIG / 全部句型 = 历史行为）
+    const preset = opts.preset || {};
+    this._qtyRange = preset.qtyRange || CONFIG.qtyRange;
+    this._templates = preset.templates && preset.templates.length ? preset.templates : null;
+    this._introDelayMs = preset.introDelayMs || CONFIG.introDelayMs;
+    this._wrongReflow = !!preset.wrongReflow;
+    this._pendingWrong = null; // S3 错题回流：本单点错的商品（下一单替换用）
     this.state = GameState.IDLE;
     this.orders = [];
     this.orderIndex = 0;
@@ -69,6 +76,7 @@ class Game {
     this.cue = null;
     this.results = [];
     this.finishedAt = 0;
+    this._pendingWrong = null;
   }
 
   // 状态机唯一入口：非法转换拦截并返回 false
@@ -109,7 +117,7 @@ class Game {
   _scheduleIntro() {
     this._schedule(() => {
       if (this.state === GameState.ORDER_INTRO) this.beginPicking();
-    }, CONFIG.introDelayMs);
+    }, this._introDelayMs);
   }
 
   _setCue(kind, itemId, text) {
@@ -121,7 +129,7 @@ class Game {
   startSession() {
     if (this.state !== GameState.IDLE) return false;
     this.orderId += 1;
-    this.orders = generateSession(this._rng, this._itemIds);
+    this.orders = generateSession(this._rng, this._itemIds, { qtyRange: this._qtyRange, templates: this._templates });
     this.orderIndex = 0;
     this.order = this.orders[0];
     this.filled = 0;
@@ -130,6 +138,7 @@ class Game {
     this.cue = null;
     this.results = [];
     this.finishedAt = 0;
+    this._pendingWrong = null;
     if (this._speaker.preload) this._speaker.preload(this.orders);
     if (!this.setState(GameState.ORDER_INTRO)) return false;
     this._announceOrder();
@@ -157,6 +166,7 @@ class Game {
       const tapped = ITEMS[itemId];
       if (!tapped) return false;
       this.wrongTaps += 1;
+      if (this._wrongReflow) this._pendingWrong = itemId;
       const text = PHRASES.wrongHint(tapped);
       this._setCue(CueKind.WRONG, itemId, text);
       this._speaker.speak(text);
@@ -222,6 +232,7 @@ class Game {
       return ok;
     }
     this.orderIndex += 1;
+    this._applyReflow();
     this.order = this.orders[this.orderIndex];
     this.filled = 0;
     this.wrongTaps = 0;
@@ -229,6 +240,24 @@ class Game {
     this._announceOrder();
     this._scheduleIntro();
     return true;
+  }
+
+  // S3 错题回流：把本单点错的商品替换成下一单商品（与下一单同品 / 不在池内 / 会与相邻单撞品则不动）
+  _applyReflow() {
+    const wrongId = this._pendingWrong;
+    this._pendingWrong = null;
+    if (!this._wrongReflow || !wrongId) return;
+    const next = this.orders[this.orderIndex];
+    if (!next || !next.lines || !next.lines.length) return;
+    const line = next.lines[0];
+    if (line.itemId === wrongId) return;
+    const pool = resolveItemIds(this._itemIds);
+    if (pool.indexOf(wrongId) < 0) return;
+    const prev = this.orderIndex > 0 ? this.orders[this.orderIndex - 1] : null;
+    const after = this.orderIndex + 1 < this.orders.length ? this.orders[this.orderIndex + 1] : null;
+    if (prev && prev.lines[0] && prev.lines[0].itemId === wrongId) return;
+    if (after && after.lines[0] && after.lines[0].itemId === wrongId) return;
+    line.itemId = wrongId;
   }
 
   getResult() {

@@ -3,6 +3,7 @@
 const ITEMS = {
   apple: {
     id: 'apple',
+    tier: 'S1',
     en: 'apple',
     plural: 'apples',
     article: 'an',
@@ -11,6 +12,7 @@ const ITEMS = {
   },
   banana: {
     id: 'banana',
+    tier: 'S1',
     en: 'banana',
     plural: 'bananas',
     article: 'a',
@@ -19,6 +21,7 @@ const ITEMS = {
   },
   tomato: {
     id: 'tomato',
+    tier: 'S2',
     en: 'tomato',
     plural: 'tomatoes',
     article: 'a',
@@ -27,6 +30,7 @@ const ITEMS = {
   },
   potato: {
     id: 'potato',
+    tier: 'S2',
     en: 'potato',
     plural: 'potatoes',
     article: 'a',
@@ -35,6 +39,7 @@ const ITEMS = {
   },
   cherry: {
     id: 'cherry',
+    tier: 'S1',
     en: 'cherry',
     plural: 'cherries',
     article: 'a',
@@ -43,6 +48,7 @@ const ITEMS = {
   },
   strawberry: {
     id: 'strawberry',
+    tier: 'S1',
     en: 'strawberry',
     plural: 'strawberries',
     article: 'a',
@@ -51,6 +57,7 @@ const ITEMS = {
   },
   fish: {
     id: 'fish',
+    tier: 'S2',
     en: 'fish',
     plural: 'fish',
     article: 'a',
@@ -59,6 +66,7 @@ const ITEMS = {
   },
   loaf: {
     id: 'loaf',
+    tier: 'S2',
     en: 'loaf',
     plural: 'loaves',
     article: 'a',
@@ -91,4 +99,10 @@ const RESULT_SCHEMA = 'market-game/result@1';
 
 function itemNoun(item, qty) {
   return qty === 1 ? item.en : item.plural;
+}
+
+// 档位商品池：S1 = apple/banana/cherry/strawberry；S2 = tomato/potato/fish/loaf
+function tierItemIds(tiers) {
+  const list = tiers || ['S1', 'S2'];
+  return Object.keys(ITEMS).filter((id) => list.indexOf(ITEMS[id].tier) >= 0);
 }

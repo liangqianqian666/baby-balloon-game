@@ -102,14 +102,16 @@ const UI = {
     const slotKey = SentenceSession.currentSlot(session);
     if (!slotKey) return;
     const ids = SentenceSession.slotOptions(session, slotKey);
+    const showLabel = session.showWordLabel !== false;
     ids.forEach((id) => {
-      const tile = this.buildTile(id);
+      const tile = this.buildTile(id, showLabel);
       tile.addEventListener('click', () => handlers.onPick(id));
       this.els.options.appendChild(tile);
     });
   },
 
-  buildTile(id) {
+  // showLabel=false（S3 听音选图）：只显示图/色块/数字，不显示英文标签
+  buildTile(id, showLabel) {
     const w = WORDS[id];
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -132,11 +134,13 @@ const UI = {
       face.classList.add('tile-emoji');
       face.textContent = w.display;
     }
-    const label = document.createElement('span');
-    label.className = 'tile-label';
-    label.textContent = w.en;
     btn.appendChild(face);
-    btn.appendChild(label);
+    if (showLabel !== false) {
+      const label = document.createElement('span');
+      label.className = 'tile-label';
+      label.textContent = w.en;
+      btn.appendChild(label);
+    }
     return btn;
   },
 
