@@ -1,0 +1,49 @@
+# ARCHITECT.md — 架构字典
+
+> 架构唯一事实源；任何代码结构修改后必须同步本文件（见根 CLAUDE.md §3）。
+
+## 目录树
+```
+games/sentence-game/
+├── index.html / style.css      # 首页(难度) → 游戏(骨架+词块) → 结算层
+├── js/                         # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
+│   ├── config.js               # CONFIG + staging Storage 前缀隔离
+│   ├── words.js                # 词库快照（词条 + 槽位域；补 plural/article）
+│   ├── sentences.js            # 槽位形态 + 句型模板 + 组句/枚举纯函数
+│   ├── rounds.js               # 一局出题抽样（注入 rng）
+│   ├── state.js                # SentenceSession 会话状态（纯数据转换）
+│   ├── audio.js                # AudioManager 预录播放（manifest + Web Audio）
+│   ├── ui.js                   # UI DOM 渲染与事件
+│   └── main.js                 # 入口胶水：点按流程编排 + 计时器
+├── tools/                      # voice-texts.js · gen-voices.py · check-syntax-compat.js · check-versions.js
+└── assets/                     # voices/manifest.json + phrases/*.mp3 · brand/ CCmama 徽章+字标
+```
+
+## 架构模式
+- 数据层（config/words/sentences/rounds）→ 会话层（state）→ 渲染层（ui）→ 胶水（main）；纯函数可单测
+- 开放式槽位替换：同域词块都合法、无对错；点词块读单词 → 填下一个空槽 → 填满读整句 → ~2s 自动下一句
+- 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
+- 一局 6 句 → 结算层列出本局句子（再玩一次/回首页）；🏠 随时回首页
+
+## 文件职责表
+| 文件 | 职责 | 全局导出 |
+|---|---|---|
+| config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
+| words.js | 词库快照与槽位域 | `WORDS` `SLOT_DOMAINS` |
+| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `buildSentence` `slotKeys` `enumerateSentences` `possibleSentences` |
+| rounds.js | 一局出题抽样 | `buildRound` |
+| state.js | 会话状态转换 | `SentenceSession` |
+| audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
+| ui.js | DOM 渲染与事件 | `UI` |
+| main.js | 入口与流程编排 | — |
+
+## 核心逻辑流
+1. 加载 → `UI.init` → `AudioManager.init` → `renderModes` → 首页
+2. 开局 `startRound(mode)` → `SentenceSession.create` → `preloadRound` → 渲染首句
+3. 点词块 `pickWord` → 读单词 → 填槽；填满 → 读整句，读完回调后 2s → `advanceRound`
+4. 6 句完 → `finishRound` 结算层；点已填槽 `tapSlot` 换词；🏠 `goHome`
+
+## 数据流
+- 出题：`buildRound(mode, rng)` → `{ templateId, options: { [slotKey]: [wordId×3] } }` × 6
+- 句子：`buildSentence(templateId, picks)` → `{ text, parts }`；语音收集同源 `enumerateSentences`
+- 语音：句子/单词 → `manifest.json` 查文件 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis

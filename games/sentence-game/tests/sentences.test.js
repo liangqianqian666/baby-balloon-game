@@ -1,0 +1,66 @@
+// 句型与组句纯函数单测：槽位形态、模板、句子枚举
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+
+function loadGame() {
+  const ctx = { location: { pathname: '' } };
+  vm.createContext(ctx);
+  for (const f of ['js/words.js', 'js/sentences.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  }
+  return ctx;
+}
+
+function run(ctx, expr) {
+  return JSON.parse(vm.runInContext(`JSON.stringify(${expr})`, ctx));
+}
+
+const ctx = loadGame();
+
+test('see1：I see a cat.', () => {
+  const r = run(ctx, `buildSentence('see1', { n: 'cat' })`);
+  assert.strictEqual(r.text, 'I see a cat.');
+  assert.strictEqual(r.parts.length, 3);
+  assert.strictEqual(r.parts[0].text, 'I see ');
+  assert.strictEqual(r.parts[1].slot, 'n');
+  assert.strictEqual(r.parts[1].wordId, 'cat');
+  assert.strictEqual(r.parts[1].text, 'a cat');
+  assert.strictEqual(r.parts[2].text, '.');
+});
+
+test('未填槽位时 buildSentence 给出空占位，不抛错', () => {
+  const r = run(ctx, `buildSentence('see1', {})`);
+  assert.strictEqual(r.parts[1].slot, 'n');
+  assert.strictEqual(r.parts[1].wordId, null);
+  assert.strictEqual(r.parts[1].text, null);
+});
+
+test('enumerateSentences(see1) 枚举 pets 域全部 8 句', () => {
+  const sentences = run(ctx, `enumerateSentences('see1')`);
+  assert.strictEqual(sentences.length, 8);
+  assert.ok(sentences.includes('I see a cat.'));
+  assert.ok(sentences.includes('I see a turtle.'));
+  assert.strictEqual(new Set(sentences).size, 8);
+});
+
+test('possibleSentences(item) 只枚举该题候选组合', () => {
+  const sentences = run(ctx, `possibleSentences({ templateId: 'see1', options: { n: ['cat','dog','fish'] } })`);
+  assert.deepStrictEqual(sentences, ['I see a cat.', 'I see a dog.', 'I see a fish.']);
+});
+
+test('模板引用的槽位域都存在', () => {
+  const templates = run(ctx, 'TEMPLATES');
+  const domains = run(ctx, 'SLOT_DOMAINS');
+  const bad = [];
+  Object.keys(templates).forEach((tid) => {
+    Object.keys(templates[tid].slots).forEach((k) => {
+      if (!domains[templates[tid].slots[k].domain]) bad.push(`${tid}.${k}`);
+    });
+  });
+  assert.deepStrictEqual(bad, []);
+});

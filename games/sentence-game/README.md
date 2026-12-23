@@ -1,0 +1,30 @@
+# Sentence Puzzle! 🧩
+
+CCmama 免费游戏站的句型拼图游戏（3～5 岁）：点词块填进句子空位，听整句。
+
+## 运行
+
+```bash
+cd games/sentence-game
+python3 -m http.server 8080
+```
+
+浏览器打开 <http://localhost:8080>（正式站：`/games/sentence-game/`）。
+
+## 玩法
+
+选难度 → 看句子骨架 + 3 个词块 → 点词块（先读单词）自动填槽 → 填满自动朗读整句 → 约 2 秒下一句 → 一局 6 句后结算。
+
+## 语音重生成
+
+改词表/句型后：
+
+```bash
+~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-voices.py
+```
+
+（CosyVoice `cosyvoice-v3-flash` / 龙闪闪；增量只补新句；生成后 `node --test tests/*.test.js` 验证覆盖）
+
+## 开发
+
+架构 → `ARCHITECT.md`；词库快照来自 `../balloon-game/js/levels.js`（契约测试守一致性）；改 JS/CSS 记得把 `index.html` 对应 `?v=N` +1。

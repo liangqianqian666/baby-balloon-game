@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sentence Puzzle! 🧩</title>
+  <link rel="stylesheet" href="style.css?v=1">
+  <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
+  <script>
+    (function () {
+      function show(msg) {
+        var d = document.createElement('pre');
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:10px;background:#fff;color:#c00;font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-all;';
+        d.textContent = 'ERROR: ' + msg;
+        var add = function () { document.body.appendChild(d); };
+        if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+      }
+      window.addEventListener('error', function (e) {
+        var where = (e.filename || '').split('/').pop();
+        show((e.message || 'script error') + ' @ ' + where + ':' + (e.lineno || 0) + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        show('unhandled promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
+      });
+    })();
+  </script>
+  <!-- 访问量统计：GoatCounter（无 Cookie；仅正式站计数，预览站不统计） -->
+  <script>
+    if (!location.pathname.includes('baby-balloon-game-dev')) {
+      var gc = document.createElement('script');
+      gc.async = true;
+      gc.src = 'https://cdn.jsdelivr.net/gh/arp242/goatcounter/public/count.js';
+      gc.setAttribute('data-goatcounter', 'https://sisi.goatcounter.com/count');
+      document.head.appendChild(gc);
+    }
+  </script>
+</head>
+<body>
+  <!-- 首页：品牌头 + 难度选择 -->
+  <div id="home-screen" class="screen">
+    <div class="home-content">
+      <header class="brand-head">
+        <img class="brand-emblem" src="assets/brand/ccmama-emblem.png" alt="CCmama">
+        <div class="brand-copy">
+          <div class="brand-plate"><img class="brand-wordmark" src="assets/brand/ccmama-wordmark.png" alt="CCmama"></div>
+          <h1 class="brand-title">Sentence Puzzle!</h1>
+          <p class="brand-sub">For Luna, my everything · Made by Luna's mama Sisi</p>
+        </div>
+      </header>
+      <h2 class="home-h2">Pick a Level!</h2>
+      <div id="mode-buttons"></div>
+      <p class="home-hint">点词块 → 填进空位 → 听整句</p>
+    </div>
+  </div>
+
+  <!-- 游戏画面：句子骨架 + 候选词块 -->
+  <div id="play-screen" class="screen" hidden>
+    <div class="play-top">
+      <button id="btn-home" class="icon-btn" type="button" aria-label="回首页">🏠</button>
+      <div id="progress" class="progress-pill">1 / 6</div>
+    </div>
+    <div id="sentence-frame" class="frame-card"></div>
+    <div id="options" class="options"></div>
+  </div>
+
+  <!-- 结算层 -->
+  <div id="settle-screen" class="screen" hidden>
+    <div class="settle-card">
+      <h2 class="settle-title">Well done! 🎉</h2>
+      <p class="settle-sub">This round:</p>
+      <ul id="settle-list" class="settle-list"></ul>
+      <div class="settle-actions">
+        <button id="btn-again" class="action-btn primary" type="button">再玩一次</button>
+        <button id="btn-settle-home" class="action-btn" type="button">回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/words.js?v=1"></script>
+  <script src="js/sentences.js?v=1"></script>
+  <script src="js/rounds.js?v=1"></script>
+  <script src="js/state.js?v=1"></script>
+  <script src="js/audio.js?v=1"></script>
+  <script src="js/ui.js?v=1"></script>
+  <script src="js/main.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+// main.js — 入口胶水：初始化、点按流程编排、音频与计时器
+
+// 拦截 iOS/Safari 双指捏合缩放：仅在未缩放时拦截；已放大则放行，允许用户双指捏回 1x
+const _zoomed = () => (window.visualViewport && visualViewport.scale > 1.01);
+['gesturestart', 'gesturechange'].forEach((ev) => {
+  document.addEventListener(ev, (e) => { if (!_zoomed()) e.preventDefault(); }, { passive: false, capture: true });
+});
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 && !_zoomed()) e.preventDefault();
+}, { passive: false, capture: true });
+
+let session = null;
+let advanceTimer = null;
+
+function clearAdvanceTimer() {
+  if (advanceTimer) {
+    clearTimeout(advanceTimer);
+    advanceTimer = null;
+  }
+}
+
+// 读整句；读完后停 nextSentenceDelayMs 再自动下一句（过期回调用 session/index 守卫）
+function speakSentence(sess) {
+  const s = SentenceSession.sentence(sess);
+  if (!s || !SentenceSession.complete(sess)) return;
+  const index = sess.index;
+  clearAdvanceTimer();
+  AudioManager.speak(s.text, () => {
+    if (session !== sess || sess.index !== index || !SentenceSession.complete(sess)) return;
+    clearAdvanceTimer();
+    advanceTimer = setTimeout(advanceRound, CONFIG.nextSentenceDelayMs);
+  });
+}
+
+function replaySentence() {
+  if (!session) return;
+  speakSentence(session);
+}
+
+function advanceRound() {
+  advanceTimer = null;
+  if (!session) return;
+  const roundDone = SentenceSession.advance(session);
+  if (roundDone) {
+    finishRound();
+    return;
+  }
+  renderPlay();
+}
+
+function renderPlay() {
+  UI.renderPlay(session, {
+    onPick: pickWord,
+    onSlotTap: tapSlot,
+    onReplay: replaySentence,
+  });
+}
+
+function pickWord(wordId) {
+  if (!session || SentenceSession.complete(session)) return;
+  const key = SentenceSession.pick(session, wordId);
+  if (!key) return;
+  clearAdvanceTimer();
+  const completeNow = SentenceSession.complete(session);
+  renderPlay();
+  const word = WORDS[wordId] ? WORDS[wordId].en : '';
+  if (completeNow) {
+    // 先读单词，读完再读整句
+    AudioManager.speak(word, () => {
+      if (session) speakSentence(session);
+    });
+  } else {
+    AudioManager.speak(word);
+  }
+}
+
+// 点已填槽位：换词（清空该槽及之后的槽，重新出候选）
+function tapSlot(slotKey) {
+  if (!session) return;
+  clearAdvanceTimer();
+  AudioManager.stopSpeech();
+  SentenceSession.clearSlot(session, slotKey);
+  renderPlay();
+}
+
+function finishRound() {
+  clearAdvanceTimer();
+  AudioManager.stopSpeech();
+  const built = session ? session.built.slice() : [];
+  UI.renderSettle(built, {
+    onReplay: (text) => AudioManager.speak(text),
+    onAgain: () => startRound(session ? session.mode : 1),
+    onHome: goHome,
+  });
+  UI.show('settle');
+}
+
+function startRound(mode) {
+  clearAdvanceTimer();
+  AudioManager.stopSpeech();
+  session = SentenceSession.create(mode, Math.random);
+  UI.show('play');
+  renderPlay();
+  AudioManager.preloadRound(session.items);
+}
+
+function goHome() {
+  clearAdvanceTimer();
+  AudioManager.stopSpeech();
+  session = null;
+  UI.show('home');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  UI.init();
+  AudioManager.init();
+  UI.renderModes(startRound);
+  UI.show('home');
+  UI.els.btnHome.addEventListener('click', goHome);
+  window.addEventListener('pagehide', () => {
+    clearAdvanceTimer();
+    AudioManager.stopSpeech();
+  });
+});
