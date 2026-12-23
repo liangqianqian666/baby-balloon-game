@@ -273,3 +273,13 @@ test('照片规格：WebP、≤320px、≤40KB', () => {
   }
   assert.deepStrictEqual(bad, []);
 });
+
+test('界面图标都在 docs/ICON-STYLE.md 登记（新增图标同步文档）', () => {
+  const doc = fs.readFileSync(path.join(root, 'docs', 'ICON-STYLE.md'), 'utf8');
+  const dir = path.join(root, 'assets', 'icons', 'ui');
+  const missing = fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.svg'))
+    .map((f) => f.replace(/\.svg$/, ''))
+    .filter((name) => !doc.includes(name));
+  assert.deepStrictEqual(missing, [], `docs/ICON-STYLE.md 未登记：${missing.join(', ')}`);
+});
