@@ -11,46 +11,66 @@
     --orange: #f5a65b;
     --orange-deep: #e2873a;
     --paper: #fffdf8;
-    --cream-line: #e9d6b4;
     --muted: #4a5b7a;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     min-height: 100vh;
-    background: var(--navy-deep);
+    background: linear-gradient(160deg, var(--navy-deep), var(--navy));
     color: var(--navy);
     font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
     display: flex; justify-content: center;
-    padding: 32px 18px 48px;
+    padding: 40px 22px 48px;
   }
-  .wrap { width: 100%; max-width: 760px; }
-  header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
-  .emblem { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
-  .title h1 { font-size: 26px; color: #fff; line-height: 1.2; }
-  .title p { font-size: 14px; color: var(--sky, #a7c8f2); margin-top: 4px; }
+  .wrap { width: 100%; max-width: 1080px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+  .emblem { width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
+  .title h1 { font-size: 30px; color: #fff; line-height: 1.2; letter-spacing: .5px; }
+  .title p { font-size: 15px; color: var(--sky, #a7c8f2); margin-top: 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
   .card {
-    display: flex; align-items: center; gap: 16px;
-    background: var(--paper); border: 3px solid var(--navy); border-radius: 22px;
-    padding: 18px 20px; margin-bottom: 14px;
-    box-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+    display: flex; flex-direction: column;
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 26px;
+    padding: 26px 24px 24px; min-height: 250px;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, .22);
     text-decoration: none; color: inherit;
+    transition: transform .12s ease, box-shadow .12s ease;
   }
-  .card:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
-  .card .icon { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .card:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  .card .icon { width: 76px; height: 76px; flex: none; margin-bottom: 18px; }
   .card .icon img { width: 100%; height: 100%; display: block; }
-  .card .info { flex: 1; min-width: 0; }
-  .card .info h2 { font-size: 19px; }
-  .card .info p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .card .info { flex: 1; }
+  .card h2 { font-size: 21px; line-height: 1.3; }
+  .card h2 small { display: block; font-size: 13px; font-weight: 600; color: var(--orange-deep); letter-spacing: .4px; margin-bottom: 4px; }
+  .card p { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-top: 10px; }
   .card .go {
-    flex: none; background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
-    padding: 8px 16px; font-size: 14px; font-weight: 700; color: var(--navy);
-    box-shadow: 0 3px 0 var(--orange-deep);
+    align-self: flex-start; margin-top: 18px;
+    background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
+    padding: 9px 20px; font-size: 14px; font-weight: 700; color: var(--navy);
+    box-shadow: 0 4px 0 var(--orange-deep);
   }
-  .promo { margin-top: 18px; }
+  .promo { margin-top: 30px; }
   [data-promo]:empty { display: none; }
-  footer { margin-top: 26px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
+  footer { margin-top: 30px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
   footer a { color: #8da7cf; }
+
+  /* 手机端：2×2 大卡 */
+  @media (max-width: 720px) {
+    body { padding: 22px 14px 40px; }
+    header { gap: 12px; margin-bottom: 20px; }
+    .emblem { width: 50px; height: 50px; }
+    .title h1 { font-size: 21px; }
+    .title p { font-size: 12.5px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card { padding: 16px 14px 14px; border-radius: 20px; min-height: 200px; }
+    .card .icon { width: 52px; height: 52px; margin-bottom: 10px; }
+    .card h2 { font-size: 15px; }
+    .card h2 small { font-size: 11px; margin-bottom: 2px; }
+    .card p { font-size: 11.5px; line-height: 1.45; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card .go { margin-top: 10px; padding: 6px 12px; font-size: 12px; }
+  }
 </style>
   <!-- 访问量统计：GoatCounter（无 Cookie；仅正式站计数，预览站不统计） -->
   <script>
@@ -73,32 +93,34 @@
       </div>
     </header>
 
-    <a class="card" href="games/pop-balloon/index.html">
-      <span class="icon" aria-hidden="true"><img src="shared/icons/balloon.svg" alt=""></span>
-      <span class="info">
-        <h2>Pop the Balloon! 戳气球学单词</h2>
-        <p>举手戳对应颜色的气球 · 摄像头 / 鼠标 / 手指都能玩 · 36 个专题 491 个词</p>
-      </span>
-      <span class="go">开始玩 →</span>
-    </a>
+    <div class="grid">
+      <a class="card" href="games/pop-balloon/index.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/balloon.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Pop the Balloon!</small>戳气球学单词</h2>
+          <p>举手戳对应颜色的气球 · 摄像头 / 鼠标 / 手指都能玩 · 36 个专题 491 个词</p>
+        </span>
+        <span class="go">开始玩 →</span>
+      </a>
 
-    <a class="card" href="games/sentence-game/index.html">
-      <span class="icon" aria-hidden="true"><img src="shared/icons/sentence.svg" alt=""></span>
-      <span class="info">
-        <h2>Sentence Puzzle! 句型拼图</h2>
-        <p>点词块填进句子空位 · 1 槽 / 2 槽两档难度 · 听整句 · 66 个词</p>
-      </span>
-      <span class="go">开始玩 →</span>
-    </a>
+      <a class="card" href="games/sentence-game/index.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/sentence.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Sentence Puzzle!</small>句型拼图</h2>
+          <p>点词块填进句子空位 · 1 槽 / 2 槽两档难度 · 听整句 · 66 个词</p>
+        </span>
+        <span class="go">开始玩 →</span>
+      </a>
 
-    <a class="card" href="games/market-game/index.html">
-      <span class="icon" aria-hidden="true"><img src="shared/icons/market.svg" alt=""></span>
-      <span class="info">
-        <h2>Little Market! 迷你点餐 / 超市打包台</h2>
-        <p>听小动物点单，点选商品装进购物篮坑位 · 练礼貌用语、1–5 数词与单复数 · 8 个商品</p>
-      </span>
-      <span class="go">开始玩 →</span>
-    </a>
+      <a class="card" href="games/market-game/index.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/market.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Little Market!</small>迷你点餐 / 超市打包台</h2>
+          <p>听小动物点单，点选商品装进购物篮坑位 · 练礼貌用语、1–5 数词与单复数 · 8 个商品</p>
+        </span>
+        <span class="go">开始玩 →</span>
+      </a>
+    </div>
 
     <div class="promo" data-promo="hub"></div>
 
