@@ -10,10 +10,10 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ## 部署
 - **线上地址（大厅）**: https://liangqianqian666.github.io/baby-balloon-game/
 - **气球游戏**: .../games/balloon-game/ · **家长面板**: .../games/balloon-game/parent.html
-- **staging 地址**: https://liangqianqian666.github.io/baby-balloon-game-dev/（真机验证先发这里，`git push staging dev:main`）
-- **部署方式**: GitHub Pages（仓库为 public；部署约 1 分钟生效）
-- **自动部署**: push 到 main 分支后自动通过 `.github/workflows/pages.yml` 部署
-- **真机缓存坑**: GitHub Pages `cache-control: max-age=600`，验证新版用 `?nocache=N` 打开或等 10 分钟
+- **部署目标（别混）**: 用户说「部署 / 更新 / 上线」默认指**正式站**：`gh pr create --base main --head dev` → `gh pr merge <N> --merge` → `sh tools/release.sh vX.Y.Z`；只有明确说「staging / 真机验证」才 `git push staging dev:main`（只更新 staging 站，不更新正式站）
+- **staging 地址**: https://liangqianqian666.github.io/baby-balloon-game-dev/（真机验证用，`git push staging dev:main`）
+- **部署方式**: GitHub Pages（仓库为 public；push 到 main 后自动通过 `.github/workflows/pages.yml` 部署，约 1 分钟生效）
+- **发版后验证**: `curl -s https://liangqianqian666.github.io/baby-balloon-game/games/balloon-game/index.html | grep -o 'style.css?v=[0-9]*'` 与本地 `index.html` 一致即生效（手机端用 `?nocache=1`；GitHub Pages `cache-control: max-age=600`）
 - **GitHub 443 偶发超时**: `git fetch`/`git push` 失败先重试（fetch 可能挂 2 分钟；判领先用 `git rev-parse dev origin/dev`，不必 fetch）；tag 可 `gh api repos/liangqianqian666/baby-balloon-game/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
 - **许可**: 代码 MIT（根 `LICENSE`）；CCmama 品牌素材保留所有权利（根 `NOTICE`）
 
@@ -21,7 +21,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../baby-balloon-game-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../baby-balloon-game-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
 - 发布前冒烟：大厅进游戏 → 鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
@@ -54,7 +54,7 @@ games/balloon-game/
 - 配色 / 字体 / 描边 / logo 规范 → `~/sisiprojects/ccmamaenglish/docs/BRAND.md`（跨仓唯一来源）
 - 色板 CSS 变量集中在游戏 `style.css :root`（大厅内联同色值）；画布内色值与之同步
 - `shared/brand/` 与游戏 `assets/brand/` 源头在 ccmamaenglish，更新时从那边重新裁取
-- 界面图标（专题封面 / 游戏内按钮 / 首页 pill / 词汇预览）：品牌描边扁平 SVG，深蓝 `#133a73` 2.4px 描边 + 品牌色平涂，放 `assets/icons/`；不要在界面控件里用 emoji（词条图片 `display` 仍可用 emoji）
+- 界面图标（专题封面 / 游戏内按钮 / 首页 pill / 词汇预览）：品牌描边扁平 SVG，深蓝 `#133a73` 描边 + 品牌色平涂，放 `assets/icons/`；界面控件与词条图都不用 emoji；画风细则与自动校验 → `games/balloon-game/docs/ICON-STYLE.md`
 
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`
