@@ -13,6 +13,48 @@ const SpacedRep = {
       const saved = localStorage.getItem(this._storageKey());
       if (saved) this._data = JSON.parse(saved);
     } catch (e) {}
+    this._migrateMergedLevels();
+  },
+
+  // 分组调整后的旧进度迁移：整组合并 + 拆分组 item 移动，避免孤儿数据
+  _migrateMergedLevels() {
+    const MERGED = { daily: 'home', furniture: 'home', weatherdays: 'weather' };
+    const MOVED = {
+      body2: ['knee', 'back', 'eyebrow', 'nail', 'thigh', 'calf', 'palm', 'back of hand', 'wrist', 'elbow', 'ankle', 'cheek', 'chin', 'forehead'],
+      community2: ['astronaut', 'artist', 'singer', 'scientist', 'construction worker', 'mechanic', 'dancer', 'hairdresser', 'librarian', 'magician', 'actor', 'engineer', 'athlete'],
+      insects: ['butterfly', 'bee', 'ladybug', 'snail'],
+    };
+    let changed = false;
+    Object.keys(MERGED).forEach(oldKey => {
+      const oldData = this._data[oldKey];
+      if (!oldData) return;
+      const target = this._data[MERGED[oldKey]] || (this._data[MERGED[oldKey]] = {});
+      Object.keys(oldData).forEach(id => {
+        const o = oldData[id];
+        const t = target[id];
+        if (!t) { target[id] = o; return; }
+        t.correct += o.correct || 0;
+        t.wrong += o.wrong || 0;
+        t.streak = Math.max(t.streak || 0, o.streak || 0);
+        t.lastSeen = Math.max(t.lastSeen || 0, o.lastSeen || 0);
+      });
+      delete this._data[oldKey];
+      changed = true;
+    });
+    Object.keys(MOVED).forEach(newKey => {
+      MOVED[newKey].forEach(id => {
+        Object.keys(this._data).forEach(oldKey => {
+          if (oldKey === newKey || !this._data[oldKey]) return;
+          const entry = this._data[oldKey][id];
+          if (!entry) return;
+          const target = this._data[newKey] || (this._data[newKey] = {});
+          if (!target[id]) target[id] = entry;
+          delete this._data[oldKey][id];
+          changed = true;
+        });
+      });
+    });
+    if (changed) this._save();
   },
 
   // 记录一次学习结果

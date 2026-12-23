@@ -16,8 +16,8 @@ const { LEVELS, LEVEL_CATEGORIES, WORD_CN } = JSON.parse(
 
 // 语义不同的重复 id（颜色 orange vs 水果 orange）
 const DUP_ID_WHITELIST = new Set(['orange']);
-// 待换实拍图的专题允许暂时 emoji+svg 混排
-const STYLE_PENDING = new Set(['clothing']);
+// 待换画风/实拍图的专题允许暂时 emoji+svg 混排
+const STYLE_PENDING = new Set(['clothing', 'home', 'vehicles', 'school', 'appliances', 'family', 'insects', 'weather']);
 
 const kindOf = (it) => {
   const d = it.display || '';
