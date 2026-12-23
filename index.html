@@ -51,7 +51,7 @@
     padding: 9px 20px; font-size: 14px; font-weight: 700; color: var(--navy);
     box-shadow: 0 4px 0 var(--orange-deep);
   }
-  .promo { margin-bottom: 18px; }
+  .promo { margin-bottom: 14px; }
   .promo .ccmama-promo {
     position: relative; margin-top: 9px;
     flex-direction: row; align-items: center; gap: 14px;
@@ -138,9 +138,9 @@
       </div>
     </header>
 
-    <div id="tier-picker"></div>
-
     <div class="promo" data-promo="hub"></div>
+
+    <div id="tier-picker"></div>
 
     <div class="grid">
       <a class="card" data-game="balloon" href="games/pop-balloon/index.html">
@@ -199,7 +199,7 @@
       document.getElementById('card-shooter').style.display = 'none';
     }
   </script>
-  <script src="shared/difficulty.js?v=7"></script>
+  <script src="shared/difficulty.js?v=8"></script>
   <script>
     // 全站档位：?s=S2 带入并写回；选择器与游戏卡按钮态随档位/试玩/开通状态刷新
     Difficulty.resolve({ search: location.search });

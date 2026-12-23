@@ -406,7 +406,7 @@ const Difficulty = {
     bar.setAttribute('aria-expanded', 'false');
     const label = doc.createElement('span');
     label.className = 'tier-picker-label';
-    label.textContent = '孩子的水平 · ' + profile;
+    label.textContent = '当前难度分级 · ' + profile;
     const cur = doc.createElement('span');
     cur.className = 'tier-picker-cur';
     cur.appendChild(doc.createTextNode(tier + ' ' + L.name + ' · ' + L.age + ' '));
