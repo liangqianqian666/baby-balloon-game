@@ -115,6 +115,8 @@ test('仅在其他页面引用的新增 JS 不要求出现在 index.html', () =>
 
 test('不在游戏目录运行会显式失败（不静默通过）', () => {
   const { repo, base } = makeRepo();
+  // 仓库根也可能有 index.html（大厅）：补一个根 index.html 模拟真实仓库，但没有 js/
+  fs.writeFileSync(path.join(repo, 'index.html'), '<script src="js/a.js?v=1"></script>\n');
   let failed = false;
   let out = '';
   try {

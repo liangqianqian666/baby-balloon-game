@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execSync } = require('node:child_process');
 
-// 必须在游戏目录内运行：从仓库根/错误目录运行会静默检查 0 个资源
-if (!fs.existsSync(path.join(process.cwd(), 'index.html'))) {
-  console.error('check-versions: 请在游戏目录内运行（当前目录缺少 index.html）');
+// 必须在游戏目录内运行：仓库根也有 index.html（大厅）但没有 js/，错误目录会静默检查 0 个资源
+if (!fs.existsSync(path.join(process.cwd(), 'index.html')) || !fs.existsSync(path.join(process.cwd(), 'js'))) {
+  console.error('check-versions: 请在游戏目录内运行（当前目录缺少 index.html / js）');
   process.exit(1);
 }
 
