@@ -182,7 +182,7 @@ test('finishRound 包装：先调原函数、原样返回结果；只包一次�
   assert.deepStrictEqual(plain(r2), { sentinel: 'sentence', trial: false });
   assert.strictEqual(calls(), 2);
 
-  const sum = Daily.summary({ now: day(12, 23) });
+  const sum = Daily.summary({ now: new Date() });
   assert.strictEqual(sum.tasks.play, true);
   assert.strictEqual(sum.tasks.other, true);
   assert.deepStrictEqual(plain(sum.games), ['balloon', 'sentence']);
@@ -190,7 +190,8 @@ test('finishRound 包装：先调原函数、原样返回结果；只包一次�
 
 test('finishRound 包装（真实 difficulty.js）：返回值与未包装时一致，并记入当天', () => {
   const { D, Daily } = load();
-  const now = day(12, 23);
+  // finishRound 包装内部用真实时钟记账，这里必须用当前时间（写死日期会随日期翻车）
+  const now = new Date();
   const before = Daily.summary({ now });
   assert.strictEqual(before.tasks.play, false);
 

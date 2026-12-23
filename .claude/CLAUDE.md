@@ -86,6 +86,7 @@ games/action-stage/
 - **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **跨游戏共用逻辑**：结算点亮/试玩、按钮文案、档位条/选择器/解锁卡等挂件放 `shared/difficulty.js`（参照 `Difficulty.finishRound` / `startLabel`），各游戏 `main.js` 只接线
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
+- **push 前核对**：`git log --oneline origin/dev..HEAD`，多出不属于本次任务的提交（别的会话积压）先告诉用户再推；属于自己的提交完成后自动 push（用户 2026-12-24 要求）。
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）；**并行会话必须用 worktree**，同一检出里若混进别人的改动，整文件 `git add` 会把别人的 hunk 一起暂存——先隔离到 worktree，或确认 `git diff` 后再暂存（pre-commit 会拒绝「同文件既有暂存又有未暂存」的提交）
 - **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）；改了 JS/CSS 可先跑 `node tools/bump-version.js <文件路径>` 把所有引用页的 `?v=N` 一键 +1（`--dry` 只看不改）
 - **自动检查**：仓库根 `node --test tests/*.test.js`（公共档位层）+ 各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（游戏与根 `shared/*.js` 各一份，CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容（含 shared）+ 单测（根 + 各游戏）+ 暂存区缓存版本检查（`STAGED=1`，不受工作区并行改动干扰））
