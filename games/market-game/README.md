@@ -5,27 +5,28 @@ CCmama 免费游戏站的幼儿英语情景游戏（3–6 岁）：小动物顾�
 ## 玩法
 
 1. 点「开始玩」：小动物顾客说出/显示订单句（如 `I want three bananas, please.` / `Can I have two loaves?`），购物篮预显对应数量的空坑位。
-2. 从货架点选商品：点对飞入空坑位；点错商品弹回并温和提示 `Oh, that's a/an X!`（不占坑、不扣分、可无限重试）；点顾客气泡重播订单句；满篮后再点只轻抖动。
+2. 从货架点选商品：点对即填入一个空坑位；点错商品弹回并温和提示 `Oh, that's a/an X!`（不占坑、不扣分、可无限重试）；点顾客气泡重播订单句；满篮后再点只轻抖动。
 3. 凑齐后结账按钮点亮：依次播 `Here you are!` → `Thank you!` → 表扬，约 1.8 秒后自动下一单；5 单后显示结算画面（Play Again / Back / 家长入口）。
 4. 语音全部预录 mp3（首次手势解锁音频）；iOS 真机兼容语法由工具检查守护。
-5. 家长页（`parent.html`）显示最近一局摘要，挂在结算/家长页的推广位在 `PROMO_URL` 为空时自动隐藏；幼儿主画面无推广位。
+5. 家长/结算页（`parent.html`）显示最近一局摘要并挂 `market_parent` 推广位（`PROMO_URL` 为空时自动隐藏）；幼儿主画面与结算 overlay 无推广位。
 
 ## 运行
 
 ```bash
-cd games/market-game
+cd <仓库根>
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080>（游戏）或 <http://localhost:8080/parent.html>（家长/结算页）。
-家长页的 `../../shared/promo.js` 在仓库根下才能解析：本地验证家长页请从仓库根起服务，并打开 `/games/market-game/parent.html`。
+浏览器打开 <http://localhost:8080/games/market-game/>（游戏）或 <http://localhost:8080/games/market-game/parent.html>（家长/结算页）。从仓库根起服务，家长页的 `../../shared/promo.js` 与「返回大厅」链接才能解析。
 
 ## 开发
 
+以下检查从仓库根执行（工具按游戏目录解析路径）：
+
 - 架构与状态机 → `ARCHITECT.md`；规格 → `SPEC.md`
-- 单测：`node --test tests/*.test.js`（或从仓库根 `node --test games/market-game/tests/*.test.js`）
-- iOS 语法兼容：`node tools/check-syntax-compat.js`
-- 缓存版本：`BASE=origin/dev node tools/check-versions.js`
+- 单测：`node --test games/market-game/tests/*.test.js`（全部游戏：`node --test games/*/tests/*.test.js`）
+- iOS 语法兼容：`(cd games/market-game && node tools/check-syntax-compat.js)`
+- 缓存版本：`(cd games/market-game && BASE=origin/dev node tools/check-versions.js)`
 
 ## 语音重生成
 
@@ -46,7 +47,7 @@ python3 -m http.server 8080
 ## 合入时的外部跟进
 
 - 根 `index.html` 大厅加 Little Market 游戏卡片与入口
-- CI `.github/workflows/check.yml` 已由 dev `e3e1fde` 改为遍历 `games/*/`（确认合入分支包含该修复）
+- CI `.github/workflows/check.yml` 已遍历 `games/*/`（本分支已包含 dev 修复，无需再改）
 - 根 `GLOSSARY.md` 合并领域词（顾客 Customer / 订单 Order / 货架 Shelf / 购物篮 Basket / 坑位 Slot / 点选装入 Tap-to-add / 放错提示 Gentle hint / 结账 Checkout / 一局 Session / 结算结果 Result），并评估是否补「商品 Item」词条
 - 本规格从 `games/market-game/SPEC.md` 移入根 `specs/`（注意与并行分支 `0002` 重号，需重排）
-- 可选：评估 ADR（商品目录复用共享词库 id 但游戏自带副本；跨仓 Result 透传契约）；把本游戏 `tools/check-versions.js` 的两项修复同步回 balloon-game 副本
+- 可选：评估 ADR（商品目录 7/8 复用共享词库 id 但游戏自带副本、`loaf` 待词库补；跨仓 Result 透传契约）；把本游戏 `tools/check-versions.js` 的修复（新资源/多页面）同步回 balloon-game 副本

@@ -8,7 +8,7 @@ games/market-game/
 ├── index.html / parent.html / style.css  # 幼儿主画面（无推广位）/ 家长结算页（market_parent + 共享推广）/ CCmama 品牌色板
 ├── js/                           # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
 │   ├── config.js                # 可调参数 + staging Storage 前缀隔离
-│   ├── catalog.js               # 商品目录 ITEMS · 数词 · 订单句型 · 固定短语（纯数据）
+│   ├── catalog.js               # 商品目录 ITEMS · 数词 · 订单句型 · 固定短语 · RESULT_SCHEMA/itemNoun
 │   ├── orders.js                # 订单生成/候选池解析/结果构造 · 订单句生成 · 语音池（纯函数）
 │   ├── audio.js                 # AudioManager：预录 mp3（manifest + Web Audio 解码缓存）· TTS 兜底 · 手势解锁 · 预载/打断
 │   ├── transport.js             # 结算结果透传：localStorage market-last-result + CustomEvent + iframe postMessage
@@ -31,7 +31,7 @@ games/market-game/
 - **显式状态机**：`IDLE → ORDER_INTRO → PICKING → READY → CHECKOUT →（下一单 ORDER_INTRO | COMPLETE）`（任意状态可回 IDLE）；`setState` 按转换表校验，非法转换拦截并返回 false；`orderId` 代际守卫拦截过期回调，托管定时器在切单/回首页/销毁时清空
 - **依赖注入**：`Game` 接收 `rng` / `scheduler` / `speaker` / `onChange` / `onComplete` / `itemIds` / `now`；`scheduler` 默认全局定时器，`speaker` 由 main 接到 `AudioManager`（`speak` / `stopSpeech` / `preload`），`onChange` 驱动 main 重渲染，`onComplete` 透传 Result；测试注入假定时器与假语音断言「该说什么/被停止」，无真实等待
 - **可测纯逻辑**：catalog/orders/game 顶层不碰 DOM；测试在 Node `vm` 里加载真实源码，经公共动作/快照断言
-- **真机兜底**：首页自带启动错误层；iOS 禁用语法由 `tools/check-syntax-compat.js`（+ pre-commit 守卫测试）守护；资源引用带 `?v=N`
+- **真机兜底**：首页自带启动错误层；正式站 GoatCounter 统计（预览站不统计）；iOS 禁用语法由 `tools/check-syntax-compat.js`（+ pre-commit 守卫测试）守护；资源引用带 `?v=N`
 - **统一 SVG 画风**：商品/顾客 200×200 透明底 + `#133a73` 6px 描边，界面图标 64×64 + 3px 描边，只用品牌色板，无 emoji/外链/字体（`tests/assets.test.js` 守护引用、规格与色板）
 
 ## 文件职责表
@@ -54,7 +54,7 @@ games/market-game/
 4. 重播：点顾客气泡 → `replayOrder()` 重播当前订单句并给气泡脉冲线索
 5. 结账：点结账 → `tapCheckout()` 进入 `CHECKOUT`，依次播 `Here you are!` → `Thank you!` → 表扬（`splitSentences` 按句拼接），记录本单 `wrongTaps`/`firstTry`；`CONFIG.orderAdvanceDelayMs` 后 `nextOrder()`
 6. 下一单：`CHECKOUT → ORDER_INTRO`（第 5 单后 `→ COMPLETE`，调 `onComplete(getResult())`：写 `market-last-result` + 派发 `CustomEvent` + iframe `postMessage`；显示结算 overlay：Play Again → `playAgain()`、Back → `backToStart()`、小「家长」入口 `parent.html`，不自动跳转）
-7. 家长页：加载 config/catalog/summary → 读 `market-last-result` → `summarizeResult()` 渲染最近一局摘要/空态；再玩（`index.html`）/返回大厅（`../../index.html`）入口；`data-promo="market_parent"` + 共享 `shared/promo.js`（空 URL 自动隐藏）；无记录友好兜底
+7. 家长页：加载 config/catalog/transport/summary + 共享 `shared/promo.js` → 读 `MarketTransport.RESULT_KEY`（= `market-last-result`）→ `summarizeResult()` 渲染最近一局摘要/空态；再玩（`index.html`）/返回大厅（`../../index.html`）入口；`data-promo="market_parent"` 在 `PROMO_URL` 为空时自动隐藏；无记录友好兜底
 8. 拆除：`pagehide` → `game.destroy()` 清定时器、停语音（`AudioManager.stopSpeech`）、回 `IDLE`
 
 ## 数据流
