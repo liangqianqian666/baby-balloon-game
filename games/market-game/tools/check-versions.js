@@ -63,20 +63,14 @@ for (const asset of assets) {
     if (baseHtml[f] === null) continue;
     const before = version(baseHtml[f], asset);
     const after = version(headHtml[f], asset);
-    if (f === 'index.html') {
-      // 新增资源（基准里没有）只要带上 ?v= 即可，无需递增
-      if (after === null) {
-        failures.push(`index.html 缺少 ${asset} 的 ?v= 版本参数`);
-      } else if (before !== null && !(after > before)) {
-        failures.push(`改了 ${asset}，但 index.html 的 ${asset}?v 未递增（${before} → ${after}）`);
-      }
-    } else if (before !== null) {
-      // 其他页面（如 parent.html）引用过的资源也要同步递增，否则真机吃旧缓存
-      if (after === null) {
-        failures.push(`${f} 缺少 ${asset} 的 ?v= 版本参数`);
-      } else if (!(after > before)) {
+    if (after !== null) {
+      // 基准里没有的新资源（before === null）只要带上 ?v= 即可，无需递增
+      if (before !== null && !(after > before)) {
         failures.push(`改了 ${asset}，但 ${f} 的 ${asset}?v 未递增（${before} → ${after}）`);
       }
+    } else if (headHtml[f].includes(asset)) {
+      // 页面引用了该资源却没带 ?v=；不引用它的页面（如 parent-only 脚本）不受影响
+      failures.push(`${f} 缺少 ${asset} 的 ?v= 版本参数`);
     }
   }
 }

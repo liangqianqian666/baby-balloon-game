@@ -319,6 +319,16 @@ test('完成态可重玩：生成新一局并清空上一局结果', () => {
   assert.strictEqual(game.playAgain(), false);
 });
 
+test('backToStart：非 IDLE 状态可回开始画面', () => {
+  const { game, fake } = freshGame();
+  assert.strictEqual(game.backToStart(), false);
+  game.startSession();
+  fake.advance(INTRO_MS);
+  assert.strictEqual(game.backToStart(), true);
+  assert.strictEqual(game.state, 'idle');
+  assert.strictEqual(game.backToStart(), false);
+});
+
 test('items 候选池约束整局订单与 Result.itemsPool', () => {
   const { game, fake } = freshGame({ itemIds: ['banana', 'fish'] });
   game.startSession();

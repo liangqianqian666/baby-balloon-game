@@ -246,6 +246,11 @@ class Game {
     return this.startSession();
   }
 
+  backToStart() {
+    if (this.state === GameState.IDLE) return false;
+    return this.setState(GameState.IDLE);
+  }
+
   destroy() {
     if (this.state !== GameState.IDLE) {
       this.setState(GameState.IDLE);

@@ -103,3 +103,12 @@ test('既有页面新增 JS 资源漏 ?v 失败', () => {
   assert.notStrictEqual(r.code, 0);
   assert.match(r.out, /index\.html 缺少 js\/b\.js 的 \?v= 版本参数/);
 });
+
+test('仅在其他页面引用的新增 JS 不要求出现在 index.html', () => {
+  const { repo, dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'b.js'), '2;\n');
+  fs.writeFileSync(path.join(dir, 'parent.html'), '<script src="js/b.js?v=1"></script>\n');
+  git(repo, ['add', '.']);
+  const r = run(dir, base);
+  assert.strictEqual(r.code, 0, r.out);
+});

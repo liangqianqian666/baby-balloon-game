@@ -26,20 +26,21 @@ const SAMPLE = {
 test('summarizeResult：单复数文案、统计与说明正确', () => {
   const summarizeResult = loadSummary();
   assert.deepStrictEqual(clone(summarizeResult(SAMPLE)), {
-    completed: 2,
-    total: 5,
-    perfect: 1,
+    ordersCompleted: 2,
+    ordersTotal: 5,
+    perfectOrders: 1,
     rows: [
-      { orderNo: 1, text: '1 apple', wrongTaps: 0, firstTry: true, note: '一次做对' },
-      { orderNo: 2, text: '2 loaves', wrongTaps: 2, firstTry: false, note: '错点 2 次' },
+      { orderNo: 1, label: '1 apple', note: '一次做对' },
+      { orderNo: 2, label: '2 loaves', note: '错点 2 次' },
     ],
     finishedAt: 1766476800000,
   });
 });
 
-test('summarizeResult：无记录或 schema 不匹配返回 null', () => {
+test('summarizeResult：无记录、schema 不匹配或内容损坏返回 null', () => {
   const summarizeResult = loadSummary();
   assert.strictEqual(summarizeResult(null), null);
   assert.strictEqual(summarizeResult({}), null);
   assert.strictEqual(summarizeResult({ schema: 'other@1' }), null);
+  assert.strictEqual(summarizeResult({ schema: 'market-game/result@1' }), null);
 });

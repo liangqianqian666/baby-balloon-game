@@ -45,7 +45,7 @@ games/market-game/
 | game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、`getResult()`、`playAgain()` | `GameState` `CueKind` `Game` |
 | summary.js | 家长页结算摘要格式化（统计 + 每单单复数文案/对错说明） | `summarizeResult` |
 | ui.js | DOM 渲染垫片（只读快照）：气泡/坑位（空坑位用 slot.svg）/结账按钮/反馈/温和提示/完成画面/动画线索；货架按候选池构建 | `UI` |
-| main.js | `?items=` 解析、初始化、`AudioManager.init`、speaker/preload 接 Game、`onComplete` 透传、事件绑定（含重玩/返回/家长入口）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
+| main.js | `?items=` 解析、初始化、`AudioManager.init`、speaker/preload 接 Game、`onComplete` 透传、事件绑定（重玩/返回；家长入口是静态链接）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
 1. 加载：`parseItemsParam(location.search)` 得候选池 → `UI.init` / `AudioManager.init`（手势解锁）→ `new Game({ speaker, onChange, onComplete, itemIds })` → 按候选池构建货架 → 渲染开始画面

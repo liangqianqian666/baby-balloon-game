@@ -76,7 +76,7 @@ function buildResult(options) {
     firstTry: r.firstTry,
   }));
   return {
-    schema: 'market-game/result@1',
+    schema: RESULT_SCHEMA,
     game: 'market-game',
     itemsPool: resolveItemIds(opts.itemIds),
     ordersTotal: opts.ordersTotal || orders.length,
@@ -93,7 +93,7 @@ function orderText(order) {
   const item = ITEMS[line.itemId];
   const template = ORDER_TEMPLATES[order.template];
   if (!item || !template) return '';
-  const noun = line.qty === 1 ? item.en : item.plural;
+  const noun = itemNoun(item, line.qty);
   return template(`${NUMBER_WORDS[line.qty]} ${noun}`);
 }
 

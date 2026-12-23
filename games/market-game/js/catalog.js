@@ -86,3 +86,9 @@ const PHRASES = {
   praise: ['Great job!', 'Well done!', 'You did it!'],
   wrongHint: (item) => `Oh, that's ${item.article} ${item.en}!`,
 };
+
+const RESULT_SCHEMA = 'market-game/result@1';
+
+function itemNoun(item, qty) {
+  return qty === 1 ? item.en : item.plural;
+}

@@ -4,20 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Little Market · 家长页</title>
+<link rel="stylesheet" href="style.css?v=4">
 <style>
-  :root {
-    --navy: #133a73;
-    --orange: #f5a65b;
-    --orange-deep: #e2873a;
-    --yellow-soft: #fff3c9;
-    --cream-line: #e9d6b4;
-    --muted: #4a5b7a;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'SF Pro Rounded', system-ui, sans-serif;
+    display: block;
+    min-height: 0;
     background: #f5f7fa;
     color: var(--navy);
+    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'SF Pro Rounded', system-ui, sans-serif;
     padding: 20px;
     max-width: 720px;
     margin: 0 auto;
@@ -44,6 +38,7 @@
   }
   .stat .num { font-size: 24px; font-weight: 700; }
   .stat .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .finished { text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
   .order-row {
     display: flex;
     justify-content: space-between;
@@ -87,14 +82,15 @@
   <div data-promo="market_parent" style="margin-top: 16px;"></div>
 
   <script src="js/config.js?v=3"></script>
-  <script src="js/catalog.js?v=3"></script>
-  <script src="js/summary.js?v=1"></script>
+  <script src="js/catalog.js?v=4"></script>
+  <script src="js/transport.js?v=2"></script>
+  <script src="js/summary.js?v=2"></script>
   <script>
     (function () {
       const box = document.getElementById('summary');
       let result = null;
       try {
-        const raw = localStorage.getItem('market-last-result');
+        const raw = localStorage.getItem(MarketTransport.RESULT_KEY);
         result = raw ? JSON.parse(raw) : null;
       } catch (e) {
         result = null;
@@ -111,8 +107,8 @@
       const stats = document.createElement('div');
       stats.className = 'stats';
       const cards = [
-        [summary.completed + ' / ' + summary.total, '完成订单'],
-        [String(summary.perfect), '一次做对'],
+        [summary.ordersCompleted + ' / ' + summary.ordersTotal, '完成订单'],
+        [String(summary.perfectOrders), '一次做对'],
       ];
       cards.forEach(([num, label]) => {
         const div = document.createElement('div');
@@ -129,12 +125,19 @@
       });
       box.appendChild(stats);
 
+      if (summary.finishedAt) {
+        const meta = document.createElement('p');
+        meta.className = 'finished';
+        meta.textContent = '完成时间：' + new Date(summary.finishedAt).toLocaleString('zh-CN');
+        box.appendChild(meta);
+      }
+
       const list = document.createElement('div');
       summary.rows.forEach((row) => {
         const rowEl = document.createElement('div');
         rowEl.className = 'order-row';
         const left = document.createElement('span');
-        left.textContent = row.orderNo + '. ' + row.text;
+        left.textContent = row.orderNo + '. ' + row.label;
         const right = document.createElement('span');
         right.textContent = row.note;
         rowEl.appendChild(left);
