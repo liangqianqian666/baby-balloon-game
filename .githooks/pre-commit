@@ -30,3 +30,4 @@ for d in games/*/; do
   [ -f "${d}tools/check-versions.js" ] || continue
   (cd "$d" && run_clean env BASE=HEAD node tools/check-versions.js) || exit 1
 done
+run_clean env BASE=HEAD node tools/check-shared-versions.js || exit 1

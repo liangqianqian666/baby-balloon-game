@@ -129,10 +129,10 @@ async function main() {
 
     await send('Page.navigate', { url: `${BASE}/games/market-game/parent.html` });
     await sleep(700);
-    const parent = JSON.parse(await evalJs('JSON.stringify({ stats: [...document.querySelectorAll("#summary .stat .num")].map(e => e.textContent), rows: document.querySelectorAll("#summary .order-row").length, promoGone: !document.querySelector("[data-promo]"), overflow: document.documentElement.scrollWidth <= window.innerWidth })'));
-    assert(parent.stats[0] === '5 / 5' && parent.stats[1] === '4' && parent.rows === 5 && parent.promoGone && parent.overflow, `家长页异常: ${JSON.stringify(parent)}`);
+    const parent = JSON.parse(await evalJs('JSON.stringify({ stats: [...document.querySelectorAll("#summary .stat .num")].map(e => e.textContent), rows: document.querySelectorAll("#summary .order-row").length, promoShown: !!document.querySelector("[data-promo] .ccmama-promo"), overflow: document.documentElement.scrollWidth <= window.innerWidth })'));
+    assert(parent.stats[0] === '5 / 5' && parent.stats[1] === '4' && parent.rows === 5 && parent.promoShown && parent.overflow, `家长页异常: ${JSON.stringify(parent)}`);
 
-    console.log('smoke ok: 8 商品 · 错点提示 · 5 单 · 结算 · 刷新保留 · 家长页 · 推广位隐藏 · 390x844 无溢出');
+    console.log('smoke ok: 8 商品 · 错点提示 · 5 单 · 结算 · 刷新保留 · 家长页 · 推广位显示 · 390x844 无溢出');
     close();
   } finally {
     cleanup();
