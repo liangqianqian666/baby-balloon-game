@@ -24,10 +24,43 @@
     padding: 40px 22px 48px;
   }
   .wrap { width: 100%; max-width: 1080px; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
   .emblem { width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
+  .title { flex: 1; min-width: 0; }
   .title h1 { font-size: 30px; color: #fff; line-height: 1.2; letter-spacing: .5px; }
   .title p { font-size: 15px; color: var(--sky, #a7c8f2); margin-top: 6px; }
+
+  /* 顶栏右上角：紧凑档位胶囊 + CC 小挂件 */
+  .header-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 240px; }
+  #tier-widget { flex: none; }
+  .tier-wrap { position: relative; display: inline-block; }
+  .tier-chip {
+    border: 1.5px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12); color: #fff;
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    font-family: inherit; cursor: pointer;
+  }
+  .tier-pop {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 230px;
+    background: #fff; border: 2px solid var(--navy); border-radius: 16px; padding: 8px;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, .2); display: flex; flex-direction: column; gap: 6px; color: var(--navy);
+  }
+  .tier-pop[hidden] { display: none; }
+  .tier-pop-head { font-size: 11.5px; font-weight: 800; color: var(--muted); padding: 2px 4px; }
+  .tier-opt {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+    border: 2px solid transparent; background: #f2f6fc; border-radius: 12px; padding: 8px 10px;
+    color: var(--navy); font-family: inherit; cursor: pointer;
+  }
+  .tier-opt b { font-size: 13.5px; }
+  .tier-opt small { font-size: 11px; color: var(--muted); }
+  .tier-opt.active { border-color: var(--navy); background: #fff4cc; }
+  .tier-pop .tier-quiz-link {
+    display: block; text-align: center; font-size: 12px; font-weight: 800; color: var(--navy); padding: 6px;
+    text-decoration: underline; text-decoration-color: var(--orange-deep); text-underline-offset: 3px;
+  }
+  .mascot-mini { display: inline-flex; align-items: center; gap: 5px; color: #cfe0f7; font-size: 11.5px; font-weight: 700; line-height: 1.35; text-align: right; }
+  .mascot-mini img { width: 24px; height: 24px; object-fit: contain; display: block; flex: none; }
+  .mascot-mini .m-chunk { white-space: nowrap; }
 
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
   .card {
@@ -56,13 +89,6 @@
     padding: 9px 20px; font-size: 14px; font-weight: 700; color: var(--navy);
     box-shadow: 0 4px 0 var(--orange-deep);
   }
-  .tier-quiz-link {
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    margin: -8px 0 16px; padding: 8px 14px; border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .10);
-    color: #fff; font-size: 12.5px; font-weight: 800; text-decoration: none;
-  }
-  .tier-quiz-link:active { transform: translateY(2px); }
   .promo { margin-bottom: 14px; }
   .promo .ccmama-promo {
     position: relative; margin-top: 8px;
@@ -96,33 +122,40 @@
   }
   .card .go.trial { background: #fff3c9; }
   .card .go.locked { background: #eef2f9; color: #8a99b2; border-color: #c7d1e0; box-shadow: none; }
-  .listen-entry {
-    display: flex; align-items: center; gap: 14px;
-    margin: 0 0 18px; padding: 13px 18px;
-    background: var(--paper); border: 3px solid var(--navy); border-radius: 22px;
-    box-shadow: 0 6px 0 rgba(0, 0, 0, .22);
-    text-decoration: none; color: var(--navy);
-    transition: transform .12s ease, box-shadow .12s ease;
+
+  /* 网格下方：今天的小任务一条 */
+  .today-quests {
+    margin-top: 16px; padding: 14px 16px;
+    background: rgba(255, 255, 255, .10); border: 1.5px solid rgba(255, 255, 255, .3);
+    border-radius: 18px; color: #fff;
   }
-  .listen-entry:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .22); }
-  .listen-entry img { width: 46px; height: 46px; flex: none; display: block; }
-  .listen-entry .listen-entry-text { flex: 1; min-width: 0; }
-  .listen-entry strong { display: block; font-size: 17px; line-height: 1.3; }
-  .listen-entry .listen-entry-sub { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-  .listen-entry .listen-entry-go {
-    flex: none; background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
-    padding: 8px 15px; font-size: 13px; font-weight: 700; box-shadow: 0 3px 0 var(--orange-deep); white-space: nowrap;
+  .today-quests b { display: block; font-size: 13.5px; margin-bottom: 7px; }
+  .today-quests small { display: block; margin-top: 7px; font-size: 11.5px; font-weight: 700; color: #a7c8f2; }
+  .q-list { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .q-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: #cfe0f7; }
+  .q-item.done { color: #fff; }
+  .q-dot {
+    width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid currentColor;
+    display: inline-flex; align-items: center; justify-content: center;
   }
+  .q-item.done .q-dot { background: #2f8f5b; border-color: #fff; color: #fff; }
+  .q-dot svg { width: 9px; height: 9px; display: none; }
+  .q-item.done .q-dot svg { display: block; }
+
   footer { margin-top: 30px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
   footer a { color: #8da7cf; }
 
   /* 手机端：2×2 大卡 */
   @media (max-width: 720px) {
     body { padding: 22px 14px 40px; }
-    header { gap: 12px; margin-bottom: 20px; }
+    header { gap: 12px; margin-bottom: 16px; }
     .emblem { width: 50px; height: 50px; }
-    .title h1 { font-size: 21px; }
-    .title p { font-size: 12.5px; }
+    .title h1 { font-size: 17px; letter-spacing: 0; }
+    .title p { font-size: 12px; }
+    .header-side { gap: 4px; max-width: 132px; }
+    .tier-chip { padding: 5px 9px; font-size: 11px; }
+    .mascot-mini { gap: 4px; font-size: 10.5px; }
+    .mascot-mini img { width: 20px; height: 20px; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .card { padding: 16px 14px 14px; border-radius: 20px; min-height: 200px; }
     .card .icon { width: 52px; height: 52px; margin-bottom: 10px; }
@@ -133,11 +166,6 @@
     .card .go { margin-top: 10px; padding: 6px 12px; font-size: 12px; }
     .promo .ccmama-promo span { font-size: 11.5px; }
     .promo .ccmama-promo .ccmama-promo-cta { padding: 3px 8px; font-size: 10.5px; }
-    .listen-entry { gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 18px; }
-    .listen-entry img { width: 38px; height: 38px; }
-    .listen-entry strong { font-size: 14.5px; }
-    .listen-entry .listen-entry-sub { font-size: 11px; }
-    .listen-entry .listen-entry-go { padding: 6px 11px; font-size: 11.5px; }
   }
 </style>
   <!-- staging 与正式站同域共享 localStorage：命中 staging 路径时统一加前缀隔离（与各游戏 config.js 同款） -->
@@ -172,29 +200,35 @@
         <h1>CCmama 免费游戏</h1>
         <p>打开就能玩，不用注册 · 学习数据只存在你的浏览器本机</p>
       </div>
+      <div class="header-side">
+        <div id="tier-widget"></div>
+        <span class="mascot-mini" id="mascot-buddy"></span>
+      </div>
     </header>
 
     <div class="promo" data-promo="hub"></div>
 
-    <div id="day-rec"></div>
-
-    <div id="tier-picker"></div>
-
-    <a class="tier-quiz-link" href="placement.html">不知道选哪档？测一测 →</a>
-
-    <div id="mascot-buddy"></div>
-    <div id="daily-quests"></div>
-
-    <a class="listen-entry" href="listen.html">
-      <img src="shared/icons/listen.svg" alt="">
-      <span class="listen-entry-text">
-        <strong>听单 · 熏听模式</strong>
-        <span class="listen-entry-sub">一键连续播放本档英语听力，不用看屏幕也能听</span>
-      </span>
-      <span class="listen-entry-go">去听 →</span>
-    </a>
-
     <div class="grid">
+      <a class="card" href="placement.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/placement.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Level Check!</small>定级小测试</h2>
+          <p>3 分钟 · 8 道听音选图题 · 推荐 S1 / S2 / S3 档位</p>
+        </span>
+        <span class="go">开始测试 →</span>
+      </a>
+
+      <div id="rec-card-slot" style="display: contents;"></div>
+
+      <a class="card" href="listen.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/listen.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Listen Mode!</small>听单 · 熏听模式</h2>
+          <p>一键连续播放本档英语听力，不用看屏幕也能听</p>
+        </span>
+        <span class="go">去听 →</span>
+      </a>
+
       <a class="card" data-game="balloon" href="games/pop-balloon/index.html">
         <span class="icon" aria-hidden="true"><img src="shared/icons/balloon.svg" alt=""></span>
         <span class="info">
@@ -255,6 +289,8 @@
       </div>
     </div>
 
+    <div class="today-quests" id="today-quests"></div>
+
     <footer>
       学习记录只保存在本机浏览器，不上传、不需要账号 · <a href="report.html">本周报告</a> · <a href="printables.html">可打印小奖励</a> · 代码 MIT 开源（品牌素材除外，见 NOTICE）
     </footer>
@@ -269,15 +305,67 @@
   <script src="shared/mascot.js?v=1"></script>
   <script src="shared/daily.js?v=1"></script>
   <script>
-    // 全站档位：?s=S2 带入并写回；选择器与游戏卡按钮态随档位/试玩/开通状态刷新
+    // 大厅接线：紧凑档位胶囊（弹层三选一 + 测一测入口）、按时间推荐大卡、今日小任务一条、CC 小挂件、卡片试玩/解锁态
     Difficulty.resolve({ search: location.search });
     (function () {
-      const picker = document.getElementById('tier-picker');
-      const cards = () => Array.prototype.slice.call(document.querySelectorAll('.card[data-game]'));
-      function refresh() {
-        Difficulty.mountPicker(picker);
+      const REC_META = {
+        morning: { icon: 'shared/icons/balloon.svg', small: 'Morning Pick!', title: '早上好，先玩一局醒醒脑', desc: '按时间推荐 · 早上先玩一局戳气球，醒醒脑', go: '去玩 →' },
+        afternoon: { icon: 'shared/icons/sentence.svg', small: 'Afternoon Pick!', title: '下午好，来拼一个句子吧', desc: '按时间推荐 · 下午来拼一个句子，练练句型', go: '去拼 →' },
+        evening: { icon: 'shared/icons/listen.svg', small: 'Evening Pick!', title: '晚上好，听一会儿英语再睡', desc: '按时间推荐 · 睡前听一会儿英语，不用看屏幕', go: '去听 →' },
+      };
+      const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+      function renderTier() {
+        const el = document.getElementById('tier-widget');
+        if (!el) return;
+        const t = Difficulty.current();
+        const L = Difficulty.LEVELS[t];
+        const st = L.paid ? ' · ' + (Difficulty._unlocked(t) ? '已开通' : '可试玩') : '';
+        const opts = Difficulty.TIERS.map((k) => {
+          const lv = Difficulty.LEVELS[k];
+          const open = Difficulty._unlocked(k);
+          const status = lv.paid ? (open ? '已开通' : '高阶 · 可试玩') : '免费';
+          return '<button type="button" class="tier-opt' + (k === t ? ' active' : '') + '" data-tier="' + k + '"><b>' + k + ' ' + lv.name + '</b><small>' + lv.age + ' · ' + status + '</small></button>';
+        }).join('');
+        el.innerHTML = '<div class="tier-wrap">'
+          + '<button type="button" class="tier-chip" aria-expanded="false">' + t + ' ' + L.name + ' · ' + L.age + st + ' ▾</button>'
+          + '<div class="tier-pop" hidden><div class="tier-pop-head">玩家：' + Difficulty.profile() + ' · 随时可改</div>' + opts
+          + '<a class="tier-quiz-link" href="placement.html">不知道选哪档？测一测 →</a></div></div>';
+      }
+
+      function renderMascot() {
+        const el = document.getElementById('mascot-buddy');
+        if (!el || typeof Mascot === 'undefined') return;
+        const st = Mascot.status(localStorage);
+        const line = st.allUnlocked
+          ? '已得 ' + st.total + ' 颗星 · 装饰全部解锁啦，真棒！'
+          : '<span class="m-chunk">已得 ' + st.total + ' 颗星 ·</span> <span class="m-chunk">再得 ' + st.remain + ' 颗解锁 ' + st.next.name + '</span>';
+        el.title = st.text;
+        el.innerHTML = '<img src="shared/' + Mascot.EMBLEM_FILE + '" alt="CC"><span>' + line + '</span>';
+      }
+
+      function renderRec() {
+        const slot = document.getElementById('rec-card-slot');
+        if (!slot || typeof Daily === 'undefined') return;
+        const r = Daily.recommend();
+        const meta = REC_META[r.key] || REC_META.evening;
+        slot.innerHTML = '<a class="card" href="' + r.href + '">'
+          + '<span class="icon" aria-hidden="true"><img src="' + meta.icon + '" alt=""></span>'
+          + '<span class="info"><h2><small>' + meta.small + '</small>' + meta.title + '</h2><p>' + meta.desc + '</p></span>'
+          + '<span class="go">' + meta.go + '</span></a>';
+      }
+
+      function renderQuests() {
+        const el = document.getElementById('today-quests');
+        if (!el || typeof Daily === 'undefined') return;
+        const s = Daily.summary();
+        const items = Daily.TASKS.map((k) => '<span class="q-item' + (s.tasks[k] ? ' done' : '') + '"><span class="q-dot">' + CHECK_SVG + '</span>' + Daily.LABELS[k] + '</span>').join('');
+        el.innerHTML = '<b>今天的小任务</b><div class="q-list">' + items + '</div><small>连续 ' + s.streak + ' 天 · 断一天也没关系</small>';
+      }
+
+      function refreshCards() {
         const tier = Difficulty.current();
-        cards().forEach((card) => {
+        document.querySelectorAll('.card[data-game]').forEach((card) => {
           const gameId = card.dataset.game;
           const line = card.querySelector('.tier-line');
           if (line) {
@@ -287,36 +375,52 @@
           const go = card.querySelector('.go');
           if (!go) return;
           const acc = Difficulty.access(gameId, tier);
-          if (acc === 'free' || acc === 'unlocked') {
-            go.textContent = '开始玩 →';
-            go.className = 'go';
-          } else if (acc === 'trial') {
-            go.textContent = '试玩 1 局';
-            go.className = 'go trial';
-          } else {
-            go.textContent = '需解锁';
-            go.className = 'go locked';
+          if (acc === 'free' || acc === 'unlocked') { go.textContent = '开始玩 →'; go.className = 'go'; }
+          else if (acc === 'trial') { go.textContent = '试玩 1 局'; go.className = 'go trial'; }
+          else { go.textContent = '需解锁'; go.className = 'go locked'; }
+        });
+      }
+
+      function closePops() {
+        document.querySelectorAll('.tier-pop').forEach((p) => { p.hidden = true; });
+        document.querySelectorAll('.tier-chip').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      }
+
+      document.addEventListener('click', (e) => {
+        const chip = e.target.closest('.tier-chip');
+        if (chip) {
+          const pop = chip.parentElement.querySelector('.tier-pop');
+          const open = pop.hidden;
+          closePops();
+          pop.hidden = !open;
+          chip.setAttribute('aria-expanded', String(open));
+          return;
+        }
+        const opt = e.target.closest('.tier-opt');
+        if (opt) { closePops(); Difficulty.set(opt.dataset.tier); return; }
+        if (!e.target.closest('.tier-wrap')) closePops();
+        const card = e.target.closest('.card[data-game]');
+        if (card) {
+          const gameId = card.dataset.game;
+          if (Difficulty.access(gameId, Difficulty.current()) === 'locked') {
+            e.preventDefault();
+            Difficulty.showUnlockCard({ gameId: gameId, reason: 'used' });
           }
-        });
+        }
+      });
+
+      function renderAll() {
+        renderTier();
+        renderMascot();
+        renderRec();
+        renderQuests();
+        refreshCards();
       }
-      const buddy = document.getElementById('mascot-buddy');
-      function refreshBuddy() {
-        if (buddy && typeof Mascot !== 'undefined') Mascot.mount(buddy);
-      }
+
       document.addEventListener('DOMContentLoaded', () => {
-        refresh();
-        refreshBuddy();
-        window.addEventListener('pageshow', refreshBuddy);
-        Difficulty.onChange(() => { refresh(); refreshBuddy(); });
-        cards().forEach((card) => {
-          card.addEventListener('click', (e) => {
-            const gameId = card.dataset.game;
-            if (Difficulty.access(gameId, Difficulty.current()) === 'locked') {
-              e.preventDefault();
-              Difficulty.showUnlockCard({ gameId: gameId, reason: 'used' });
-            }
-          });
-        });
+        renderAll();
+        window.addEventListener('pageshow', () => { renderMascot(); renderQuests(); });
+        Difficulty.onChange(() => { renderTier(); renderMascot(); refreshCards(); });
       });
     })();
   </script>
