@@ -11,7 +11,7 @@ const architect = fs.readFileSync(path.join(root, 'ARCHITECT.md'), 'utf8');
 // 文件职责表：| file | 职责 | 全局导出 |
 const listed = {};
 architect.split('\n').forEach((line) => {
-  const m = line.match(/^\|\s*([a-z]+\.js)\s*\|[^|]*\|([^|]*)\|$/);
+  const m = line.match(/^\|\s*([a-z][a-z-]*\.js)\s*\|[^|]*\|([^|]*)\|$/);
   if (!m) return;
   const names = [];
   const re = /`([^`]+)`/g;

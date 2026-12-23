@@ -33,7 +33,7 @@
 - [ ] 全局变量 + `<script>` 顺序耦合（模块化需引入构建工具，与纯静态定位冲突，暂不做）
 
 ## 🧊 远期需求（2026-12 评估，先不做）
-- [ ] 家长本地自建词卡：上传图片/单词/自录音 → IndexedDB（localStorage 只放小数据）；**第一版必须同时做词包 JSON/zip 导出导入**（本地存储换设备/清缓存即丢；iOS Safari 7 天无交互清 storage）；无上传无审核无隐私采集
+- [ ] 监护人本地自建词卡：上传图片/单词/自录音 → IndexedDB（localStorage 只放小数据）；**第一版必须同时做词包 JSON/zip 导出导入**（本地存储换设备/清缓存即丢；iOS Safari 7 天无交互清 storage）；无上传无审核无隐私采集
 - [ ] 官方专题扩充（高频需求词，ROI 高于任何平台化）
 - [x] 语音统一预录 mp3（2026-12 完成）：全量预录 + manifest，Web Audio 解码播放，TTS 仅兜底；`tools/gen-voices.py`（CosyVoice 龙闪闪，2026-12-23 替换 macOS say）重生成 + `tests/voice.test.js` 覆盖校验
 - [ ] ❌ 云端 UGC + 分享 + 分成：ROI 极低（审核/合规/支付/冷启动），门槛 = 活跃家庭 ≥1000 且付费验证；届时 Workers+D1/R2，先分享后分成

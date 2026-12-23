@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="魔法星杖">
+  <g stroke="#133a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M20 56 L34 34" fill="none" stroke-width="4"/>
+    <path d="M42 6 L45.5 15.1 L55.3 15.7 L47.7 21.9 L50.2 31.3 L42 26 L33.8 31.3 L36.3 21.9 L28.7 15.7 L38.5 15.1 Z" fill="#fbe08a"/>
+    <path d="M10 38 l2 2 M54 42 l3 1 M14 12 l2 -2" fill="none" stroke-width="2.4"/>
+  </g>
+</svg>

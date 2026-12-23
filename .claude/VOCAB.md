@@ -5,7 +5,7 @@
 ## 分组
 - 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
-- 新词必须定档：有效档 = `TIER_EXCEPTIONS` 词条例外 || `TIER_DEFAULTS` 专题默认档 || S2（`wordTier`）；需要跨档就加例外；句型快照 `games/sentence-game/js/words.js` 同步 `tier` 字段；`tests/tier.test.js` / `words.test.js` 守护。
+- 新词必须定档：有效档 = `TIER_EXCEPTIONS` 词条例外 || `TIER_DEFAULTS` 专题默认档 || S2（`wordTier`）；需要跨档就加例外；句型快照 `games/sentence-game/js/words.js` 同步 `tier` 字段；`tests/tier.test.js` / `words.test.js` 守护——增删词后记得同步 `tier.test.js` 里写死的总词数与三档词数断言。
 - 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航）、`LEVEL_GROUPS`（首页两级分组：大类 → 专题，顺序与 `LEVEL_CATEGORIES` 一致），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
 - 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；画风细则与自动校验 → `games/pop-balloon/docs/ICON-STYLE.md`；`tests/levels.test.js` 守护无 emoji 且组内画风单一。
@@ -21,11 +21,11 @@
 
 - 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.webp`）；用户只给文件夹路径，我负责识别映射与命名。
 - 尺寸：气球显示最大 130 CSS px（2x 屏 260 设备 px），320 已够；生成即要小图（prompt 写 320×320），省生图/读图 token。
-- 标注：目标部位藏在整图里时，用红框 `0xFF3B30` 或可爱蓝箭头（`#5B9BEF`+`#133A73` 描边）在原图上标注；先出预览再确认。生成不出的词可删。
+- 标注：目标部位藏在整图里时（配饰/小物件），在原图上用橘黄色圆角框 `#FF9F1C` 框出（2048 图上线宽 26、圆角 36）；先出预览再确认。找坐标用 `tools/grid.py <图片>`（生成带原图坐标的网格缩略图，需 ccmamaenglish venv 的 Pillow）。生成不出的词可删。
 
 ## AI 生图 prompt
 - 每条**完整可复制**（不只给模板），必须包含：
-  - 固定角色描述（同一人物/发型/服装跨组一致，如「3-year-old East Asian girl, black chin-length bob, yellow t-shirt」）
+  - 固定角色描述（同一人物/发型/服装跨组一致）：用品牌真人版角色 `~/sisiprojects/ccmamaenglish/brand/ccmama-character-real-girl.png` 当参考图，写明「成年女性，成人身材比例，不是小孩」（换装词只固定发型+眼镜）
   - 排除约束（`ONLY X in frame, Y NOT in frame`）
   - 规格尾缀：`pure white background, soft even studio lighting, 320x320 pixels, square 1:1, no text, no logo, no watermark`
 - 出完让用户把图片目录路径发来即可。

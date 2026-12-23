@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>家长面板 — 宝宝学习进度</title>
+<title>进度面板 — 宝宝学习进度</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, 'PingFang SC', Arial, sans-serif; background: #f5f7fa; color: #333; padding: 20px; max-width: 1000px; margin: 0 auto; }
   h1 { text-align: center; color: #333; margin-bottom: 6px; font-size: 24px; }
-  .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 24px; }
+  .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 10px; }
+  .report-link { text-align: center; margin-bottom: 20px; font-size: 13px; }
+  .report-link a { color: #133a73; font-weight: 700; text-decoration: underline; text-decoration-color: #f5a65b; text-underline-offset: 3px; }
 
   /* 总览卡片 */
   .overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 30px; }
@@ -77,6 +79,7 @@
 <body>
   <h1>宝宝学习进度</h1>
   <p class="subtitle">数据存储在本设备浏览器中</p>
+  <p class="report-link"><a href="../../report.html">查看本周报告 →</a></p>
 
   <div style="text-align: center; margin-bottom: 16px;">
     <span style="font-size: 14px; color: #888;"><img class="heading-icon" src="assets/icons/ui/player.svg" alt="">当前玩家：</span>
@@ -110,8 +113,8 @@
   <button class="back-btn" onclick="location.href='index.html'"><img src="assets/icons/ui/home.svg" alt="">返回游戏</button>
 
   <script src="js/config.js?v=12"></script>
-  <script src="../../shared/difficulty.js?v=11"></script>
-  <script src="js/levels.js?v=15"></script>
+  <script src="../../shared/difficulty.js?v=13"></script>
+  <script src="js/levels.js?v=17"></script>
   <script src="js/spaced-rep.js?v=13"></script>
   <script src="js/analytics.js?v=8"></script>
   <script>

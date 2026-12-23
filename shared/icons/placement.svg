@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Level Check">
+  <rect x="5" y="5" width="54" height="54" rx="14" fill="#fffdf8" stroke="#133a73" stroke-width="2.8"/>
+  <circle cx="32" cy="30" r="15" fill="#a7c8f2" stroke="#133a73" stroke-width="2.8"/>
+  <path d="M26.5 25.5 a5.5 5.5 0 1 1 8 5 c-1.5 1 -2.5 2 -2.5 4" fill="none" stroke="#133a73" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="39" r="2.2" fill="#133a73"/>
+</svg>

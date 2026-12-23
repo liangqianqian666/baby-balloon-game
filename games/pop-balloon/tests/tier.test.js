@@ -25,14 +25,14 @@ function makeCtx(store = {}) {
 
 const json = (ctx, expr) => JSON.parse(vm.runInContext(`JSON.stringify(${expr})`, ctx));
 
-test('全部词条有效档合法，三档词数 166 / 148 / 177', () => {
+test('全部词条有效档合法，三档词数 168 / 154 / 180', () => {
   const { ctx } = makeCtx();
   const tiers = json(ctx, `Object.keys(WORDS).map((id) => wordTier(id))`);
-  assert.strictEqual(tiers.length, 491);
+  assert.strictEqual(tiers.length, 502);
   const bad = tiers.filter((t) => ['S1', 'S2', 'S3'].indexOf(t) < 0);
   assert.deepStrictEqual(bad, []);
   const count = (t) => tiers.filter((x) => x === t).length;
-  assert.deepStrictEqual([count('S1'), count('S2'), count('S3')], [166, 148, 177]);
+  assert.deepStrictEqual([count('S1'), count('S2'), count('S3')], [168, 154, 180]);
 });
 
 test('专题默认档 + 词条例外：36 个受控标签都有默认档，例外词条生效', () => {

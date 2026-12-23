@@ -2,16 +2,16 @@
 
 ## 项目概述
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
-- **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
-- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放大厅/家长面板/结算，不放幼儿主画面
+- **站点边界**：词库贡献 / 个人词包 / 监护人账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
+- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放大厅/进度面板/结算，不放幼儿主画面
 - **全站档位**：S1 / S2 / S3（3–5 / 5–7 / 7–10 岁；`shared/difficulty.js`，按本机档案存本机；每游戏每档能力声明 `GAME_BANDS` 驱动大厅卡片「本档 · …」；S1/S2 免费、S3 高阶档每个游戏可试玩 1 局；`?s=S2` 深链带入；规格 `specs/0005-difficulty-tiers.md`、`docs/adr/0004-age-3-10-single-tier.md`）
-- 当前游戏：`games/pop-balloon/`（气球戳单词；手机端大厅卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
+- 当前游戏：`games/pop-balloon/`（气球戳单词；手机端大厅卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）· `games/action-stage/`（动作舞台：听动作短语点 CC 动作卡，TPR 听口令；动作短语不是词条）；新游戏并列 `games/<game>/`
 - 界面用语：**大厅** = 根 `index.html` 的游戏卡列表；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
 - **线上地址（大厅）**: https://liangqianqian666.github.io/freegame/
-- **气球游戏**: .../games/pop-balloon/ · **家长面板**: .../games/pop-balloon/parent.html · **Little Market**: .../games/market-game/（家长页 `parent.html`）
+- **气球游戏**: .../games/pop-balloon/ · **进度面板**: .../games/pop-balloon/parent.html · **Little Market**: .../games/market-game/（进度页 `parent.html`）
 - **部署目标（别混）**: 用户说「部署 / 更新 / 上线」默认指**正式站**：`gh pr create --base main --head dev` → `gh pr merge <N> --merge` → `sh tools/release.sh vX.Y.Z`；只有明确说「staging / 真机验证」才 `git push staging dev:main`（只更新 staging 站，不更新正式站）
 - **staging 地址**: https://liangqianqian666.github.io/freegame-dev/（真机验证用，`git push staging dev:main`）
 - **部署方式**: GitHub Pages（仓库为 public；push 到 main 后自动通过 `.github/workflows/pages.yml` 部署，约 1 分钟生效）
@@ -40,10 +40,11 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ## 文件结构
 ```
 index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
-shared/            — difficulty.js 全站档位 S1/S2/S3（核心逻辑无 DOM）· promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
+listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 本周报告 / 可打印奖励（根页）
+shared/            — difficulty.js 全站档位 S1/S2/S3 · promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 大厅卡片封面与挂件装饰
 tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
-  index.html / parent.html / stats.html     — 游戏主页 / 家长面板 / 统计面板
+  index.html / parent.html / stats.html     — 游戏主页 / 进度面板 / 统计面板
   style.css
   js/              — config · levels（扁平 WORDS + WORD_TAGS + LEVELS）· spaced-rep · balloon · hand-cursor · camera · game · render · audio · analytics · main
   assets/images/   — SVG + 实拍 WebP（320px）
@@ -54,9 +55,14 @@ games/pop-balloon/
   tests/ · ARCHITECT.md · REFACTORING_TODO.md
 games/sentence-game/
   index.html / style.css                    — 首页(难度/档案) → 游戏(骨架+词块) → 结算层(挂推广位)
-  js/              — config · words(词库快照) · sentences · rounds · state · progress · audio · ui · main
+  js/              — config · words(词库快照) · sentences · rounds · state · progress · audio · voice-record（录一句）· ui · main
   assets/          — voices/ 预录 mp3 · images/ 词条 SVG（拷自气球）· icons/ui 品牌图标 · brand/
   tools/ · tests/ · ARCHITECT.md · REFACTORING_TODO.md · README.md（含 ?words= 协议）
+games/action-stage/
+  index.html / parent.html / style.css      — 首页(档位/档案) → 舞台(CC+动作卡) → 结算层 / 进度页
+  js/              — config · actions · phrases · rounds · state · progress · audio · ui · main
+  assets/          — images/ CC 动作姿势图（占位 SVG）· voices/ 预录 mp3 · icons/ui · brand/
+  tools/ · tests/ · ARCHITECT.md · REFACTORING_TODO.md · README.md
 .claude/ · GLOSSARY.md · specs/ · docs/agents/   — 站点规则 / 跨游戏词汇领域 / 规格 / 流程
 ```
 
@@ -80,6 +86,7 @@ games/sentence-game/
 - **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **跨游戏共用逻辑**：结算点亮/试玩、按钮文案、档位条/选择器/解锁卡等挂件放 `shared/difficulty.js`（参照 `Difficulty.finishRound` / `startLabel`），各游戏 `main.js` 只接线
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
+- **push 前核对**：`git log --oneline origin/dev..HEAD`，多出不属于本次任务的提交（别的会话积压）先告诉用户再推；属于自己的提交完成后自动 push（用户 2026-12-24 要求）。
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）；**并行会话必须用 worktree**，同一检出里若混进别人的改动，整文件 `git add` 会把别人的 hunk 一起暂存——先隔离到 worktree，或确认 `git diff` 后再暂存（pre-commit 会拒绝「同文件既有暂存又有未暂存」的提交）
 - **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）；改了 JS/CSS 可先跑 `node tools/bump-version.js <文件路径>` 把所有引用页的 `?v=N` 一键 +1（`--dry` 只看不改）
 - **自动检查**：仓库根 `node --test tests/*.test.js`（公共档位层）+ 各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（游戏与根 `shared/*.js` 各一份，CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容（含 shared）+ 单测（根 + 各游戏）+ 暂存区缓存版本检查（`STAGED=1`，不受工作区并行改动干扰））

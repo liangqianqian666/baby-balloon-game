@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Sentence Puzzle!</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -74,6 +74,17 @@
     </div>
     <div id="sentence-frame" class="frame-card"></div>
     <div id="options" class="options"></div>
+    <div id="record-bar" class="record-bar" hidden>
+      <button id="btn-record" class="record-btn" type="button" aria-label="录一句">
+        <img src="assets/icons/ui/mic.svg" alt="">
+        <span id="record-label">录一句</span>
+      </button>
+      <div id="record-actions" class="record-actions" hidden>
+        <button id="btn-play-mine" class="record-chip primary" type="button">听我的</button>
+        <button id="btn-record-again" class="record-chip" type="button">再录一次</button>
+      </div>
+      <p id="record-hint" class="record-hint" hidden></p>
+    </div>
   </div>
 
   <!-- 结算层 -->
@@ -92,15 +103,19 @@
   </div>
 
   <script src="js/config.js?v=3"></script>
-  <script src="../../shared/difficulty.js?v=11"></script>
+  <script src="../../shared/difficulty.js?v=13"></script>
+  <script src="../../shared/eye-rest.js?v=1"></script>
+  <script src="../../shared/daily.js?v=1"></script>
+  <script src="../../shared/rec-banner.js?v=1"></script>
   <script src="js/words.js?v=8"></script>
   <script src="js/sentences.js?v=7"></script>
   <script src="js/rounds.js?v=8"></script>
   <script src="js/state.js?v=7"></script>
   <script src="js/progress.js?v=1"></script>
   <script src="js/audio.js?v=2"></script>
-  <script src="js/ui.js?v=4"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/voice-record.js?v=1"></script>
+  <script src="js/ui.js?v=5"></script>
+  <script src="js/main.js?v=9"></script>
   <script src="../../shared/promo.js?v=6"></script>
 </body>
 </html>

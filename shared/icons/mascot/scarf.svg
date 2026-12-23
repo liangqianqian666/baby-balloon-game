@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="围巾">
+  <g stroke="#133a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 18 C20 10 44 10 58 18 L58 30 C44 22 20 22 6 30 Z" fill="#e05a4f"/>
+    <path d="M42 25 L48 56 L36 58 L32 27 Z" fill="#e05a4f"/>
+    <path d="M14 19 V27 M24 16 V24 M38 24 L40 34" fill="none" stroke="#fffdf8" stroke-width="2.4"/>
+  </g>
+</svg>

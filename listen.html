@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>听单 · 熏听模式 — CCmama</title>
+<style>
+  :root {
+    --navy: #133a73;
+    --navy-deep: #0f2f5e;
+    --orange: #f5a65b;
+    --orange-deep: #e2873a;
+    --paper: #fffdf8;
+    --muted: #4a5b7a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy-deep), var(--navy));
+    color: var(--navy);
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; justify-content: center;
+    padding: 22px 16px 40px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .back {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    border: 2.5px solid #fff; background: rgba(255,255,255,.12);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .back svg { width: 22px; height: 22px; }
+  .title { flex: 1; min-width: 0; }
+  .title h1 { font-size: 22px; color: #fff; line-height: 1.25; letter-spacing: .4px; }
+  .title p { font-size: 12.5px; color: #a7c8f2; margin-top: 4px; }
+
+  .stage {
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 26px;
+    padding: 20px 18px 20px; box-shadow: 0 8px 0 rgba(0, 0, 0, .22);
+  }
+  .stage-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11.5px; font-weight: 800; color: #fff; background: var(--navy);
+    border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+  }
+  .counter { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .countdown {
+    margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--navy);
+    background: #eaf1fb; border: 1.5px solid var(--navy); border-radius: 999px;
+    padding: 3px 10px; white-space: nowrap;
+  }
+  .sentence {
+    min-height: 112px; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 16px 4px 10px;
+    font-size: 29px; font-weight: 800; line-height: 1.32; color: var(--navy);
+    word-break: break-word;
+  }
+  .status { text-align: center; font-size: 12.5px; color: var(--muted); min-height: 18px; }
+
+  .timer-row { display: flex; gap: 7px; justify-content: center; margin: 16px 0 18px; }
+  .timer-chip {
+    flex: 1; min-width: 0; font-family: inherit; cursor: pointer;
+    background: #fff; color: var(--navy); border: 2px solid var(--navy);
+    border-radius: 999px; padding: 8px 4px; font-size: 12.5px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .timer-chip.active {
+    background: var(--orange); box-shadow: 0 3px 0 var(--orange-deep);
+  }
+
+  .controls { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .ctrl {
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border: 3px solid var(--navy); border-radius: 50%; font-family: inherit;
+    background: #fff; color: var(--navy); width: 62px; height: 62px;
+    box-shadow: 0 4px 0 rgba(19, 58, 115, .28);
+  }
+  .ctrl:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(19, 58, 115, .28); }
+  .ctrl svg { width: 26px; height: 26px; display: block; }
+  .ctrl.play {
+    width: 84px; height: 84px; background: var(--orange); box-shadow: 0 5px 0 var(--orange-deep);
+  }
+  .ctrl.play svg { width: 34px; height: 34px; }
+  .hint { margin-top: 16px; text-align: center; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+
+  @media (max-width: 400px) {
+    body { padding: 16px 12px 32px; }
+    .stage { padding: 16px 14px 16px; border-radius: 22px; }
+    .sentence { font-size: 26px; min-height: 100px; }
+    .timer-chip { font-size: 11.5px; padding: 7px 2px; }
+    .ctrl { width: 56px; height: 56px; }
+    .ctrl.play { width: 76px; height: 76px; }
+  }
+</style>
+  <!-- staging 与正式站同域共享 localStorage：命中 staging 路径时统一加前缀隔离（与大厅同款） -->
+  <script>
+    if (location.pathname.includes('freegame-dev')) {
+      for (const m of ['getItem', 'setItem', 'removeItem']) {
+        const orig = Storage.prototype[m];
+        Storage.prototype[m] = function () {
+          const args = Array.prototype.slice.call(arguments);
+          args[0] = 'stag:' + args[0];
+          return orig.apply(this, args);
+        };
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <a class="back" href="index.html" aria-label="返回大厅">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="title">
+        <h1>听单 · 熏听模式</h1>
+        <p>不用看屏幕，连续听本档英语</p>
+      </div>
+    </header>
+
+    <div id="tier-picker"></div>
+
+    <section class="stage">
+      <div class="stage-meta">
+        <span id="tier-badge" class="badge">S1</span>
+        <span id="counter" class="counter">0 / 0</span>
+        <span id="countdown" class="countdown">不限时</span>
+      </div>
+      <p id="current-text" class="sentence">正在加载听力内容…</p>
+      <p id="status" class="status">点播放开始</p>
+
+      <div id="timer-row" class="timer-row" role="group" aria-label="定时关闭">
+        <button type="button" class="timer-chip" data-min="10">10 分钟</button>
+        <button type="button" class="timer-chip" data-min="15">15 分钟</button>
+        <button type="button" class="timer-chip" data-min="20">20 分钟</button>
+        <button type="button" class="timer-chip" data-min="0">不限</button>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-prev" class="ctrl" aria-label="上一句">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14" stroke="#133a73" stroke-width="2.6" stroke-linecap="round"/><path d="M19 5 L9 12 L19 19 Z" fill="#133a73" stroke="#133a73" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="btn-play" class="ctrl play" aria-label="播放">
+          <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 L20 12 L8 19.5 Z" fill="#133a73" stroke="#133a73" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg id="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="#133a73"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="#133a73"/></svg>
+        </button>
+        <button type="button" id="btn-next" class="ctrl" aria-label="下一句">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14" stroke="#133a73" stroke-width="2.6" stroke-linecap="round"/><path d="M5 5 L15 12 L5 19 Z" fill="#133a73" stroke="#133a73" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <p class="hint">播完自动下一句 · 句间停 1 秒 · 离开页面自动暂停</p>
+    </section>
+  </main>
+
+  <script src="shared/difficulty.js?v=13"></script>
+  <script src="shared/daily.js?v=1"></script>
+  <script src="games/pop-balloon/js/levels.js?v=58"></script>
+  <script src="shared/listen.js?v=1"></script>
+  <script>
+    (function () {
+      const MANIFEST_URL = 'games/pop-balloon/assets/voices/manifest.json';
+      const VOICE_BASE = 'games/pop-balloon/assets/voices/phrases/';
+      const GAP_MS = 1000;
+      const FADE_MS = 650;
+
+      const els = {
+        picker: document.getElementById('tier-picker'),
+        badge: document.getElementById('tier-badge'),
+        counter: document.getElementById('counter'),
+        countdown: document.getElementById('countdown'),
+        text: document.getElementById('current-text'),
+        status: document.getElementById('status'),
+        timerRow: document.getElementById('timer-row'),
+        play: document.getElementById('btn-play'),
+        prev: document.getElementById('btn-prev'),
+        next: document.getElementById('btn-next'),
+        iconPlay: document.getElementById('icon-play'),
+        iconPause: document.getElementById('icon-pause'),
+      };
+
+      let manifest = null;
+      let queue = [];
+      let engine = null;
+      let wantTimer = Listen.DEFAULT_TIMER_MIN;
+      let fadeTimer = null;
+      let failStreak = 0;
+
+      const audio = new Audio();
+      audio.preload = 'auto';
+
+      function setStatus(text) { els.status.textContent = text; }
+
+      function showItem(item, index, total) {
+        els.text.textContent = item ? item.text : '本档暂无听力内容';
+        els.counter.textContent = total ? '第 ' + (index + 1) + ' / ' + total + ' 句' : '第 0 / 0 句';
+      }
+
+      function toggleHidden(el, hide) {
+        if (hide) el.setAttribute('hidden', '');
+        else el.removeAttribute('hidden');
+      }
+
+      function syncButtons() {
+        const playing = !!(engine && engine.playing);
+        toggleHidden(els.iconPlay, playing);
+        toggleHidden(els.iconPause, !playing);
+        els.play.setAttribute('aria-label', playing ? '暂停' : '播放');
+      }
+
+      function updateCountdown() {
+        const ms = engine ? Listen.timerMs(engine.timerMin) : Listen.timerMs(wantTimer);
+        if (!ms) { els.countdown.textContent = '不限时'; return; }
+        const rem = engine && engine.playing ? engine.remaining() : (engine ? engine.remaining() || ms : ms);
+        els.countdown.textContent = '剩余 ' + Listen.formatTime(Math.ceil(rem / 1000));
+      }
+
+      function markTimer() {
+        const chips = els.timerRow.querySelectorAll('[data-min]');
+        for (let i = 0; i < chips.length; i++) {
+          const active = Number(chips[i].getAttribute('data-min')) === wantTimer;
+          chips[i].classList.toggle('active', active);
+        }
+      }
+
+      function stopAudio(fade) {
+        if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+        if (fade) {
+          const startVol = audio.volume;
+          const t0 = Date.now();
+          fadeTimer = setInterval(function () {
+            const p = Math.min(1, (Date.now() - t0) / FADE_MS);
+            audio.volume = Math.max(0, startVol * (1 - p));
+            if (p >= 1) {
+              clearInterval(fadeTimer);
+              fadeTimer = null;
+              audio.pause();
+              audio.volume = 1;
+            }
+          }, 50);
+          return;
+        }
+        audio.pause();
+        audio.volume = 1;
+      }
+
+      function playItem(item, done) {
+        if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+        audio.volume = 1;
+        let finished = false;
+        function finish(ok) {
+          if (finished) return;
+          finished = true;
+          audio.onended = null;
+          audio.onerror = null;
+          if (ok) failStreak = 0;
+          done();
+        }
+        audio.onended = function () { finish(true); };
+        audio.onerror = function () {
+          failStreak++;
+          if (failStreak >= 3) {
+            finished = true;
+            audio.onended = null;
+            audio.onerror = null;
+            if (engine) engine.pause();
+            setStatus('音频加载失败，请检查网络后再试');
+            return;
+          }
+          finish(false); // 缺音频不崩：直接跳下一句
+        };
+        audio.src = VOICE_BASE + item.file;
+        try {
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+              if (!audio.src) return;
+              finish(false);
+            });
+          }
+        } catch (e) {
+          finish(false);
+        }
+      }
+
+      function makeEngine() {
+        if (engine) engine.destroy();
+        engine = Listen.createEngine({
+          queue: queue,
+          timerMin: wantTimer,
+          gapMs: GAP_MS,
+          play: playItem,
+          stop: stopAudio,
+          onItem: showItem,
+          onState: function (state) {
+            syncButtons();
+            updateCountdown();
+            if (state === 'playing') setStatus('正在播放 · 不用看屏幕也能听');
+            else if (state === 'paused') setStatus('已暂停');
+          },
+          onExpire: function () {
+            syncButtons();
+            updateCountdown();
+            setStatus('定时到，已停止播放');
+          },
+        });
+        syncButtons();
+        updateCountdown();
+      }
+
+      function rebuild() {
+        const tier = Difficulty.current();
+        const lv = Difficulty.LEVELS[tier];
+        els.badge.textContent = lv ? tier + ' ' + lv.name + ' · ' + lv.age : tier;
+        if (!manifest) return;
+        const wasPlaying = !!(engine && engine.playing);
+        queue = Listen.buildQueue({
+          words: WORDS,
+          levels: LEVELS,
+          manifest: manifest,
+          tier: tier,
+          tierOf: wordTier,
+        });
+        makeEngine();
+        if (queue.length) {
+          engine.index = 0; // 首句已展示，下一句从第 2 句开始
+          showItem(queue[0], 0, queue.length);
+          setStatus(wasPlaying ? '已切到 ' + tier + ' · 点播放继续' : '点播放开始');
+        } else {
+          showItem(null, 0, 0);
+          setStatus('本档暂无听力内容');
+        }
+      }
+
+      els.play.addEventListener('click', function () {
+        if (!engine || !queue.length) return;
+        if (engine.playing) {
+          engine.pause();
+        } else {
+          if (window.Daily && typeof window.Daily.mark === 'function') window.Daily.mark('listen');
+          engine.start();
+        }
+      });
+
+      els.prev.addEventListener('click', function () { if (engine) engine.prev(); });
+      els.next.addEventListener('click', function () { if (engine) engine.next(); });
+
+      els.timerRow.addEventListener('click', function (e) {
+        let node = e.target;
+        while (node && node !== els.timerRow && !(node.getAttribute && node.getAttribute('data-min'))) {
+          node = node.parentNode;
+        }
+        if (!node || !node.getAttribute || !node.getAttribute('data-min')) return;
+        wantTimer = Listen.normalizeTimer(node.getAttribute('data-min'));
+        if (engine) engine.setTimer(wantTimer);
+        markTimer();
+        updateCountdown();
+      });
+
+      // 页面隐藏即停音频；回来不自动续播
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && engine && engine.playing) engine.pause();
+      });
+
+      setInterval(updateCountdown, 500);
+
+      Difficulty.resolve({ search: location.search });
+      Difficulty.mountPicker(els.picker);
+      Difficulty.onChange(function () {
+        Difficulty.mountPicker(els.picker);
+        rebuild();
+      });
+      markTimer();
+      rebuild();
+
+      fetch(MANIFEST_URL)
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+        .then(function (m) {
+          manifest = m || {};
+          rebuild();
+        })
+        .catch(function () {
+          els.text.textContent = '音源加载失败';
+          setStatus('请检查网络后刷新页面');
+        });
+    })();
+  </script>
+</body>
+</html>

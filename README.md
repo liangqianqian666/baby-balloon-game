@@ -8,9 +8,10 @@ CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习
 
 | 游戏 | 说明 |
 |---|---|
-| 🎈 [Pop the Balloon!](games/pop-balloon/) | 摄像头举手 / 鼠标 / 手指戳气球学英语单词（36 专题 · 491 词） |
+| 🎈 [Pop the Balloon!](games/pop-balloon/) | 摄像头举手 / 鼠标 / 手指戳气球学英语单词（36 专题 · 490 词） |
 | 🧩 [Sentence Puzzle!](games/sentence-game/) | 点词块拼句子 · 1 槽 / 2 槽两档难度 · 听整句（66 词） |
 | 🛒 [Little Market!](games/market-game/) | 听动物顾客点单，点选商品装进购物篮坑位 · 8 商品 · 数词 1–5 与单复数 |
+| 🎬 [Action Stage!](games/action-stage/) | 听动作短语，点出 CC 做的动作 · TPR 听口令 · 18 条短语（含两连指令）· 不用麦克风 |
 
 ## 目录结构
 
@@ -20,7 +21,8 @@ shared/             跨游戏共享：difficulty.js 全站档位（S1/S2/S3）�
 tests/              根单测（公共档位层；node --test tests/*.test.js）
 games/pop-balloon/  气球游戏（自包含：页面/JS/资源/工具/测试/文档）
 games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/测试/文档）
-games/market-game/   迷你点餐 / 超市打包台（自包含：页面/JS/资源/工具/测试/文档/家长页）
+games/market-game/   迷你点餐 / 超市打包台（自包含：页面/JS/资源/工具/测试/文档/进度页）
+games/action-stage/  动作舞台：听动作短语点 CC 动作卡（自包含：页面/JS/资源/工具/测试/文档/进度页）
 .github/workflows/  CI（游戏检查）+ GitHub Pages 部署
 tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后打 tag）
 tools/ui-smoke.py / tools/difficulty-smoke.py  无头 Chrome UI 冒烟（泡泡枪/经典；三档 × 三游戏 + 付费门 + staging）
@@ -33,7 +35,7 @@ tools/bump-version.js  改 JS/CSS 后一键把引用页的 ?v=N +1
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/pop-balloon/>（气球）/ <http://localhost:8080/games/sentence-game/>（句型拼图）/ <http://localhost:8080/games/market-game/>（迷你超市，家长页 `parent.html`）。
+浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/pop-balloon/>（气球）/ <http://localhost:8080/games/sentence-game/>（句型拼图）/ <http://localhost:8080/games/market-game/>（迷你超市，进度页 `parent.html`）/ <http://localhost:8080/games/action-stage/>（动作舞台，进度页 `parent.html`）。
 > 摄像头必须走 localhost / HTTPS。
 
 全站统一档位 **S1 / S2 / S3**（按本机档案存本机；大厅与三游戏首页共用选择器；`?s=S2` 深链带入；S1/S2 免费、S3 高阶档可试玩 1 局）；详见 `specs/0005-difficulty-tiers.md`。

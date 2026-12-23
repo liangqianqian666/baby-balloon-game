@@ -57,13 +57,34 @@ function speakSentence(sess) {
   clearAdvanceTimer();
   AudioManager.speak(s.text, () => {
     if (session !== sess || sess.index !== index || !SentenceSession.complete(sess)) return;
-    clearAdvanceTimer();
-    advanceTimer = setTimeout(advanceRound, CONFIG.nextSentenceDelayMs);
+    scheduleAdvance();
   });
+}
+
+// 自动下一句：录音/回放进行中先让路，结束后由 VoiceRecord 回调恢复
+function scheduleAdvance() {
+  clearAdvanceTimer();
+  if (!session || !SentenceSession.complete(session)) return;
+  if (VoiceRecord.active()) return;
+  advanceTimer = setTimeout(advanceRound, CONFIG.nextSentenceDelayMs);
+}
+
+function resetVoice() {
+  VoiceRecord.reset();
+}
+
+// 录一句按钮只在游戏画面 + 句子已拼完时出现
+function renderRecord() {
+  if (!UI.els.play || UI.els.play.hidden || !session || !SentenceSession.complete(session) || !VoiceRecord.supported()) {
+    UI.renderRecord({ show: false });
+    return;
+  }
+  UI.renderRecord(VoiceRecord.describe(VoiceRecord.state(), { supported: true, denied: VoiceRecord.denied() }));
 }
 
 function replaySentence() {
   if (!session) return;
+  resetVoice();
   speakSentence(session);
 }
 
@@ -79,11 +100,13 @@ function advanceRound() {
 }
 
 function renderPlay() {
+  if (!session || !SentenceSession.complete(session)) resetVoice();
   UI.renderPlay(session, {
     onPick: pickWord,
     onSlotTap: tapSlot,
     onReplay: replaySentence,
   });
+  renderRecord();
 }
 
 function pickWord(wordId) {
@@ -111,6 +134,7 @@ function tapSlot(slotKey) {
   if (!session) return;
   clearAdvanceTimer();
   AudioManager.stopSpeech();
+  resetVoice();
   SentenceSession.clearSlot(session, slotKey);
   renderPlay();
 }
@@ -125,6 +149,8 @@ function setSettleFlash(text) {
 function finishRound() {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
+  resetVoice();
+  UI.renderRecord({ show: false });
   if (session) {
     Progress.recordRound(localStorage, currentProfile, { heard: session.heard, used: session.used });
   }
@@ -184,6 +210,7 @@ function refreshHome() {
 function startRound(mode) {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
+  resetVoice();
   homeFlash = '';
   let m = mode;
   let options = null;
@@ -208,6 +235,8 @@ function startRound(mode) {
 function goHome() {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
+  resetVoice();
+  UI.renderRecord({ show: false });
   session = null;
   UI.show('home');
   refreshHome();
@@ -228,6 +257,30 @@ window.addEventListener('DOMContentLoaded', () => {
   preferredWords = parseWords(new URLSearchParams(location.search).get('words') || '');
   if (hasDifficulty()) Difficulty.resolve({ search: location.search });
   UI.init();
+  UI.initRecord({
+    onTap: () => {
+      if (VoiceRecord.state().phase === 'recording') {
+        VoiceRecord.stop();
+      } else {
+        clearAdvanceTimer();
+        VoiceRecord.start();
+      }
+    },
+    onPlay: () => {
+      clearAdvanceTimer();
+      VoiceRecord.play();
+    },
+    onAgain: () => {
+      clearAdvanceTimer();
+      VoiceRecord.start();
+    },
+  });
+  VoiceRecord.init({
+    onChange: renderRecord,
+    onBeforePlay: () => AudioManager.stopSpeech(),
+    onPlayEnd: scheduleAdvance,
+    onAbort: scheduleAdvance,
+  });
   AudioManager.init();
   refreshProfiles();
   UI.show('home');
@@ -245,5 +298,6 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('pagehide', () => {
     clearAdvanceTimer();
     AudioManager.stopSpeech();
+    resetVoice();
   });
 });
