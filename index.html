@@ -190,6 +190,16 @@
         <span class="go">开始玩 →</span>
       </a>
 
+      <a class="card" data-game="action" href="games/action-stage/index.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/action.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Action Stage!</small>动作舞台</h2>
+          <p>听口令 · 听动作短语，点出 CC 做的动作 · 单步 12 条 + 两连指令 · 不用麦克风</p>
+          <span class="tier-line"></span>
+        </span>
+        <span class="go">开始玩 →</span>
+      </a>
+
       <div class="card disabled" aria-disabled="true">
         <span class="icon letter" aria-hidden="true">Aa</span>
         <span class="info">
@@ -210,7 +220,7 @@
       document.getElementById('card-shooter').style.display = 'none';
     }
   </script>
-  <script src="shared/difficulty.js?v=12"></script>
+  <script src="shared/difficulty.js?v=13"></script>
   <script>
     // 全站档位：?s=S2 带入并写回；选择器与游戏卡按钮态随档位/试玩/开通状态刷新
     Difficulty.resolve({ search: location.search });

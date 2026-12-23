@@ -3,8 +3,8 @@
 
 const Difficulty = {
   TIERS: ['S1', 'S2', 'S3'],
-  GAMES: ['balloon', 'sentence', 'market'],
-  GAME_NAMES: { balloon: '戳气球', sentence: '句型拼图', market: '迷你超市' },
+  GAMES: ['balloon', 'sentence', 'market', 'action'],
+  GAME_NAMES: { balloon: '戳气球', sentence: '句型拼图', market: '迷你超市', action: '动作舞台' },
   DEFAULT_TIER: 'S1',
   DEFAULT_PROFILE: 'Luna',
   PROFILE_KEY: 'balloon-current-profile',
@@ -33,6 +33,11 @@ const Difficulty = {
       S2: { itemTiers: ['S1', 'S2'], qtyRange: { min: 1, max: 3 }, templates: ['want', 'can'], introDelayMs: 800, wrongReflow: false },
       S3: { itemTiers: ['S1', 'S2'], qtyRange: { min: 1, max: 5 }, templates: ['want', 'can'], introDelayMs: 500, wrongReflow: true },
     },
+    action: {
+      S1: { optionsPerQuestion: 2, distractorMode: 'any' },
+      S2: { optionsPerQuestion: 3, distractorMode: 'any' },
+      S3: { optionsPerQuestion: 3, distractorMode: 'shared' },
+    },
   },
 
   // 每游戏每档「本档能玩什么」（大厅卡片一行说明；未列出的档 = 该档不展示此游戏）
@@ -51,6 +56,11 @@ const Difficulty = {
       S1: { caps: ['want'], note: '4 商品 · 数量 1–2' },
       S2: { caps: ['want', 'can'], note: '8 商品 · 数量 1–3' },
       S3: { caps: ['want', 'can', 'reflow'], note: '数量 1–5 · 错题回流' },
+    },
+    action: {
+      S1: { caps: ['single', '2-options'], note: '单步动作 · 2 选 1' },
+      S2: { caps: ['single', '3-options'], note: '12 条单步 · 3 选 1' },
+      S3: { caps: ['two-step', '3-options', 'shared'], note: '两连指令 · 3 选 1' },
     },
   },
 

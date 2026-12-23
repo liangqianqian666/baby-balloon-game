@@ -137,9 +137,9 @@ test('storage 坏数据 / 读取抛错：回退 S1、空进度、未开通', () 
   const { D, storage } = load({ initial });
   assert.strictEqual(D.resolve({}), 'S1');
   assert.deepStrictEqual(plain(D.journey()), {
-    S1: { balloon: false, sentence: false, market: false },
-    S2: { balloon: false, sentence: false, market: false },
-    S3: { balloon: false, sentence: false, market: false },
+    S1: { balloon: false, sentence: false, market: false, action: false },
+    S2: { balloon: false, sentence: false, market: false, action: false },
+    S3: { balloon: false, sentence: false, market: false, action: false },
   });
   assert.strictEqual(D.access('balloon', 'S3'), 'trial');
 
@@ -204,6 +204,12 @@ test('preset：三游戏 × 三档预设齐全，返回深拷贝（修改返回�
   assert.deepStrictEqual(plain(D.preset('market', 'S2').templates), ['want', 'can']);
   assert.strictEqual(D.preset('market', 'S1').introDelayMs, 1200);
   assert.strictEqual(D.preset('market', 'S3').wrongReflow, true);
+
+  assert.strictEqual(D.preset('action', 'S1').optionsPerQuestion, 2);
+  assert.strictEqual(D.preset('action', 'S2').optionsPerQuestion, 3);
+  assert.strictEqual(D.preset('action', 'S3').optionsPerQuestion, 3);
+  assert.strictEqual(D.preset('action', 'S1').distractorMode, 'any');
+  assert.strictEqual(D.preset('action', 'S3').distractorMode, 'shared');
 
   const p = D.preset('market', 'S1');
   p.qtyRange.max = 99;
