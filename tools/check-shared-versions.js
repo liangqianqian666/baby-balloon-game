@@ -28,13 +28,20 @@ const git = (cmd) => {
 };
 
 const base = resolveBase();
-let changed = base ? git(`diff --name-only ${base}...HEAD -- shared`).split('\n') : [];
-// 本地：并入暂存区/工作区与未跟踪文件（pre-commit 传 BASE=HEAD）
-changed = [
-  ...changed,
-  ...git('diff --name-only HEAD -- shared').split('\n'),
-  ...git('ls-files --others --exclude-standard -- shared').split('\n'),
-];
+// pre-commit 传 STAGED=1：只看暂存区 + 读暂存内容，避开并行会话留在工作区的改动
+const staged = process.env.STAGED === '1';
+let changed;
+if (staged) {
+  changed = git('diff --cached --name-only -- shared').split('\n');
+} else {
+  changed = base ? git(`diff --name-only ${base}...HEAD -- shared`).split('\n') : [];
+  // 本地：并入暂存区/工作区与未跟踪文件（pre-commit 传 BASE=HEAD）
+  changed = [
+    ...changed,
+    ...git('diff --name-only HEAD -- shared').split('\n'),
+    ...git('ls-files --others --exclude-standard -- shared').split('\n'),
+  ];
+}
 const assets = [...new Set(changed)].filter((f) => /^shared\/[^/]+\.js$/.test(f));
 
 const version = (html, asset) => {
@@ -46,7 +53,7 @@ const htmlFiles = git("ls-files '*.html'").split('\n').filter(Boolean);
 const failures = [];
 for (const asset of assets) {
   for (const f of htmlFiles) {
-    const head = fs.readFileSync(f, 'utf8');
+    const head = staged ? git(`show :${f}`) : fs.readFileSync(f, 'utf8');
     if (!head.includes(asset)) continue;
     const beforeHtml = base ? git(`show ${base}:${f}`) : '';
     const before = beforeHtml.includes(asset) ? version(beforeHtml, asset) : null;
