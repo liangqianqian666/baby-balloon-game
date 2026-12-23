@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>定级小测试 — CCmama 免费游戏</title>
+<style>
+  :root {
+    --navy: #133a73;
+    --navy-deep: #0f2f5e;
+    --orange: #f5a65b;
+    --orange-deep: #e2873a;
+    --paper: #fffdf8;
+    --muted: #4a5b7a;
+    --sky: #a7c8f2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy-deep), var(--navy));
+    color: var(--navy);
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; justify-content: center;
+    padding: 24px 16px 40px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .emblem { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
+  header h1 { font-size: 22px; color: #fff; line-height: 1.2; }
+  header p { font-size: 12.5px; color: var(--sky); margin-top: 4px; }
+
+  .card {
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 22px;
+    padding: 20px 18px 18px; box-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+  }
+  .card h2 { font-size: 19px; line-height: 1.35; margin-bottom: 8px; }
+  .card p { font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+  .card .note { font-size: 12px; margin-top: 8px; color: var(--muted); }
+  .btn {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    border: 2px solid var(--navy); border-radius: 999px; padding: 12px 16px;
+    font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn.primary { background: var(--orange); color: var(--navy); box-shadow: 0 4px 0 var(--orange-deep); }
+  .btn.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--orange-deep); }
+  .btn.primary:disabled { opacity: .7; }
+  .btn.ghost { background: #fff; color: var(--navy); box-shadow: 0 3px 0 rgba(19, 58, 115, .18); }
+  .link-btn {
+    display: block; margin: 12px auto 0; border: none; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 700;
+    text-decoration: underline; cursor: pointer;
+  }
+
+  /* 答题区 */
+  .quiz-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .progress-text { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .dots { display: flex; gap: 5px; flex: 1; }
+  .dots i { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .22); border: 1.5px solid rgba(255, 255, 255, .35); }
+  .dots i.done { background: var(--orange); border-color: var(--orange); }
+  .dots i.now { background: #fff; border-color: #fff; }
+
+  .speaker-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 2px solid var(--navy); background: var(--paper); color: var(--navy);
+    border-radius: 999px; padding: 9px 16px; font-family: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 3px 0 rgba(0, 0, 0, .22); margin-bottom: 10px;
+  }
+  .speaker-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
+  .speaker-btn svg { width: 18px; height: 18px; flex: none; }
+
+  .prompt-big {
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 16px;
+    padding: 14px 12px; margin-bottom: 10px; text-align: center;
+    font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1.25;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, .22);
+  }
+
+  .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .option {
+    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 1 / 1; padding: 8px; background: var(--paper);
+    border: 3px solid var(--navy); border-radius: 18px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, .22); cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+  }
+  .option img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .option:disabled { cursor: default; }
+  .option.right { background: #dff3e6; border-color: #2f8f5b; box-shadow: 0 4px 0 #2f8f5b; }
+  .option.soft-wrong { background: #fff3c9; border-color: var(--orange-deep); box-shadow: 0 4px 0 var(--orange-deep); }
+  .quiz-tip { margin-top: 12px; text-align: center; font-size: 12.5px; color: var(--sky); }
+
+  /* 结果卡 */
+  .result-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 800;
+    background: #fff3c9; border: 1.5px solid var(--navy); border-radius: 999px;
+    padding: 3px 10px; color: var(--navy);
+  }
+  #result-tier { font-size: 26px; margin: 10px 0 6px; }
+  .result-meta { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .result-desc { font-size: 13.5px; color: var(--navy); margin-top: 10px; line-height: 1.6; }
+  footer { margin-top: 22px; text-align: center; font-size: 11.5px; color: #8da7cf; line-height: 1.7; }
+
+  @media (max-width: 420px) {
+    .options { gap: 8px; }
+    .option { border-radius: 14px; padding: 6px; }
+    .prompt-big { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <img class="emblem" src="shared/brand/ccmama-emblem.png" alt="CCmama">
+      <div>
+        <h1>定级小测试</h1>
+        <p>3 分钟，8 道听音选图题，推荐 S1 / S2 / S3 档位</p>
+      </div>
+    </header>
+
+    <section id="intro" class="card">
+      <h2>8 道小题，约 3 分钟</h2>
+      <p>每题听一句英文，点出对应的那一张图。做完会推荐一个合适的档位，大厅和游戏里随时都能自己改。</p>
+      <p class="note">没有倒计时，答错也不扣分；选不出来随便点一张就好。</p>
+      <button id="start-btn" class="btn primary" type="button">开始测试 →</button>
+      <a class="btn ghost" href="index.html">回大厅</a>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="quiz-top">
+        <span id="progress-text" class="progress-text">1 / 8</span>
+        <div id="progress-dots" class="dots" aria-hidden="true"></div>
+      </div>
+      <button id="replay-btn" class="speaker-btn" type="button" aria-label="再听一次">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#f5a65b"></path>
+          <path d="M16.5 8.5a5 5 0 0 1 0 7"></path>
+        </svg>
+        再听一次
+      </button>
+      <div id="prompt-fallback" class="prompt-big" hidden></div>
+      <div id="options" class="options"></div>
+      <p class="quiz-tip">听一听，点出对应的那张图</p>
+    </section>
+
+    <section id="result" class="card" hidden>
+      <span class="result-tag">推荐档位</span>
+      <h2 id="result-tier"></h2>
+      <p id="result-meta" class="result-meta"></p>
+      <p id="result-desc" class="result-desc"></p>
+      <p id="result-note" class="note" hidden></p>
+      <button id="go-btn" class="btn primary" type="button"></button>
+      <a class="btn ghost" href="index.html">回大厅</a>
+      <button id="retry-btn" class="link-btn" type="button">再测一次</button>
+    </section>
+
+    <footer>学习记录只保存在本机浏览器，不上传、不需要账号</footer>
+  </main>
+
+  <script src="games/pop-balloon/js/config.js?v=50"></script>
+  <script src="shared/difficulty.js?v=13"></script>
+  <script src="shared/placement.js?v=1"></script>
+  <script src="games/pop-balloon/js/levels.js?v=57"></script>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var IMG_PREFIX = 'games/pop-balloon/';
+      var VOICE_PREFIX = 'games/pop-balloon/assets/voices/phrases/';
+      var state = { questions: [], answers: [], index: 0, locked: false, player: null, started: false };
+
+      // manifest 加载失败不算错：buildPool 降级收全部有图词，播不出就显示大字英文
+      var manifest = null;
+      var manifestPromise = fetch(IMG_PREFIX + 'assets/voices/manifest.json')
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(function (m) { manifest = m || null; return manifest; })
+        .catch(function () { manifest = null; return null; });
+
+      function promptFallback(q) {
+        if (!q) return;
+        $('prompt-fallback').textContent = q.prompt;
+        $('prompt-fallback').hidden = false;
+      }
+
+      function speak(q) {
+        $('prompt-fallback').hidden = true;
+        if (state.player) {
+          try { state.player.pause(); } catch (e) {}
+          state.player = null;
+        }
+        if (!q) return;
+        if (!q.target.voiceFile) { promptFallback(q); return; }
+        try {
+          var a = new Audio(VOICE_PREFIX + encodeURIComponent(q.target.voiceFile));
+          state.player = a;
+          a.onerror = function () { if (state.questions[state.index] === q) promptFallback(q); };
+          var p = a.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () { if (state.questions[state.index] === q) promptFallback(q); });
+          }
+        } catch (e) {
+          promptFallback(q);
+        }
+      }
+
+      function renderDots() {
+        var dots = $('progress-dots');
+        dots.innerHTML = '';
+        state.questions.forEach(function (q, i) {
+          var d = document.createElement('i');
+          if (i < state.answers.length) d.className = 'done';
+          else if (i === state.index) d.className = 'now';
+          dots.appendChild(d);
+        });
+        $('progress-text').textContent = Math.min(state.index + 1, state.questions.length) + ' / ' + state.questions.length;
+      }
+
+      function showQuestion() {
+        var q = state.questions[state.index];
+        if (!q) { showResult(); return; }
+        state.locked = false;
+        renderDots();
+        $('prompt-fallback').hidden = true;
+        var box = $('options');
+        box.innerHTML = '';
+        q.options.forEach(function (opt, i) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option';
+          btn.dataset.index = String(i);
+          var img = document.createElement('img');
+          img.src = IMG_PREFIX + opt.image;
+          img.alt = '图 ' + (i + 1);
+          btn.appendChild(img);
+          btn.addEventListener('click', function () { choose(i); });
+          box.appendChild(btn);
+        });
+        speak(q);
+      }
+
+      function choose(i) {
+        if (state.locked) return;
+        state.locked = true;
+        var q = state.questions[state.index];
+        state.answers.push(i);
+        var buttons = $('options').querySelectorAll('.option');
+        Array.prototype.forEach.call(buttons, function (btn, j) {
+          btn.disabled = true;
+          if (q.options[j].correct) btn.className = 'option right';
+          else if (j === i) btn.className = 'option soft-wrong';
+        });
+        renderDots();
+        // 答对稍快、选错多看一眼正确答案，节奏保持轻
+        setTimeout(function () { state.index++; showQuestion(); }, i === q.answerIndex ? 650 : 950);
+      }
+
+      function showResult() {
+        var res = Placement.score(state.questions, state.answers);
+        var tier = res.tier;
+        var lv = Difficulty.LEVELS[tier];
+        $('quiz').hidden = true;
+        $('result').hidden = false;
+        $('result-tier').textContent = tier + ' · ' + lv.name + '（' + lv.age + '）';
+        $('result-meta').textContent = '蓝思 ' + lv.lexile + ' · ' + lv.cefr + ' · 教练 ' + lv.coachLevels;
+        $('result-desc').textContent = res.total + ' 道题答对 ' + res.correct + ' 道，先从 ' + tier + ' 玩起正合适。';
+        var note = $('result-note');
+        if (lv.paid) {
+          note.textContent = 'S3 是待解锁的高阶档：每个游戏可以先试玩 1 局，开通在 CCmama 英语教练里完成。';
+          note.hidden = false;
+        } else {
+          note.hidden = true;
+        }
+        $('go-btn').textContent = '用 ' + tier + ' 开始玩 →';
+        $('go-btn').onclick = function () {
+          Difficulty.set(tier);
+          location.href = 'games/pop-balloon/index.html';
+        };
+        if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+      }
+
+      $('start-btn').addEventListener('click', function () {
+        if (state.started) return;
+        state.started = true;
+        $('start-btn').disabled = true;
+        $('start-btn').textContent = '准备中…';
+        manifestPromise.then(function (m) {
+          var words = typeof WORDS !== 'undefined' ? WORDS : {};
+          var pool = Placement.buildPool(words, wordTier, m);
+          state.questions = Placement.buildQuestions(pool, { rng: Math.random });
+          state.answers = [];
+          state.index = 0;
+          $('intro').hidden = true;
+          $('result').hidden = true;
+          $('quiz').hidden = false;
+          showQuestion();
+        });
+      });
+
+      $('replay-btn').addEventListener('click', function () {
+        if (!state.locked) speak(state.questions[state.index]);
+      });
+
+      $('retry-btn').addEventListener('click', function () {
+        state.started = false;
+        state.questions = [];
+        state.answers = [];
+        state.index = 0;
+        $('result').hidden = true;
+        $('quiz').hidden = true;
+        $('intro').hidden = false;
+        $('start-btn').disabled = false;
+        $('start-btn').textContent = '开始测试 →';
+      });
+    })();
+  </script>
+</body>
+</html>
