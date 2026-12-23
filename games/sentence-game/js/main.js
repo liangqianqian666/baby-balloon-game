@@ -23,13 +23,12 @@ function refreshProfiles() {
     },
     onAdd: () => {
       const input = prompt('输入新玩家名字：');
-      if (!input || !input.trim()) return;
-      const name = input.trim();
-      if (Progress.getProfiles(localStorage).indexOf(name) >= 0) {
-        alert('该玩家已存在');
+      const name = input ? input.trim() : '';
+      if (!name) return;
+      if (!Progress.addProfile(localStorage, name)) {
+        if (Progress.getProfiles(localStorage).indexOf(name) >= 0) alert('该玩家已存在');
         return;
       }
-      if (!Progress.addProfile(localStorage, name)) return;
       Progress.setCurrentProfile(localStorage, name);
       refreshProfiles();
     },

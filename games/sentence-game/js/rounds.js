@@ -58,7 +58,7 @@ function takeWithPriority(pool, priority, count, rng) {
   return pre.concat(sampleDistinct(rest, count - pre.length, rng));
 }
 
-// 句型是否涉及任一优先词（静态候选池口径：配不上的词/颜色不算）
+// 句型是否涉及任一优先词（按槽位静态候选池判断：无配对的颜色等进不了候选的词不算）
 function templateMatchesPreferred(tid, preferred) {
   if (!preferred || !preferred.length) return false;
   const tpl = TEMPLATES[tid];
