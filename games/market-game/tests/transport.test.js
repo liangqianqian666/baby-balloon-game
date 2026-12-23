@@ -53,7 +53,6 @@ test('顶层窗口（parent === window）不 postMessage', () => {
     __messages = [];
     __win = { dispatchEvent() {}, parent: null };
     __win.parent = __win;
-    __win.parentPost = function (msg, origin) { __messages.push({ msg, origin }); };
     // 自身即 parent 时 postMessage 不应被调用
     __win.postMessage = function (msg, origin) { __messages.push({ msg, origin }); };
     MarketTransport.complete(__result, { storage: null, window: __win });
@@ -64,9 +63,7 @@ test('顶层窗口（parent === window）不 postMessage', () => {
 
 test('没有存储或窗口时优雅降级不抛错', () => {
   const ctx = setup();
-  const ok = vm.runInContext(
-    'Boolean(MarketTransport.complete(__result, { storage: null, window: null }))',
-    ctx,
-  );
-  assert.strictEqual(ok, true);
+  assert.doesNotThrow(() => {
+    vm.runInContext('MarketTransport.complete(__result, { storage: null, window: null })', ctx);
+  });
 });

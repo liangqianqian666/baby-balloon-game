@@ -168,7 +168,7 @@ test('点错商品：不占坑、温和提示、无限重试并记入 wrongTaps'
   assert.strictEqual(snap.state, 'ready');
   assert.strictEqual(snap.cue, null);
   assert.strictEqual(game.tapCheckout(), true);
-  assert.deepStrictEqual(clone(game.getResults()), [
+  assert.deepStrictEqual(clone(game.getResult()).orders, [
     { lines: [{ itemId: 'apple', qty: 1 }], template: 'want', wrongTaps: 2, firstTry: false },
   ]);
 });
@@ -189,7 +189,7 @@ test('每单 firstTry 统计：首单有错为 false，次单无错为 true', ()
   for (let i = 0; i < line.qty; i++) assert.strictEqual(game.tapItem(line.itemId), true);
   assert.strictEqual(game.tapCheckout(), true);
 
-  const results = clone(game.getResults());
+  const results = clone(game.getResult()).orders;
   assert.strictEqual(results.length, 2);
   assert.strictEqual(results[0].firstTry, false);
   assert.strictEqual(results[0].wrongTaps, 1);
@@ -295,7 +295,7 @@ test('一局 5 单走完进入完成态', () => {
   assert.strictEqual(snap.order, null);
   assert.strictEqual(snap.orderText, '');
   assert.strictEqual(snap.cue, null);
-  assert.strictEqual(clone(game.getResults()).length, 5);
+  assert.strictEqual(clone(game.getResult()).orders.length, 5);
   assert.strictEqual(game.nextOrder(), false);
   assert.strictEqual(game.tapItem('apple'), false);
   assert.strictEqual(game.startSession(), false);

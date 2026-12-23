@@ -20,12 +20,9 @@ const MarketTransport = {
       } catch (e) {}
     }
 
-    if (win && typeof win.dispatchEvent === 'function') {
+    if (win && typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
       try {
-        const event = typeof CustomEvent !== 'undefined'
-          ? new CustomEvent(this.EVENT_NAME, { detail: result })
-          : { type: this.EVENT_NAME, detail: result };
-        win.dispatchEvent(event);
+        win.dispatchEvent(new CustomEvent(this.EVENT_NAME, { detail: result }));
       } catch (e) {}
     }
 
@@ -34,7 +31,5 @@ const MarketTransport = {
         win.parent.postMessage({ type: this.MESSAGE_TYPE, result }, '*');
       } catch (e) {}
     }
-
-    return result;
   },
 };

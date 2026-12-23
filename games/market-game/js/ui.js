@@ -22,7 +22,7 @@ const UI = {
   },
 
   buildShelf(itemIds, onPick) {
-    const ids = itemIds && itemIds.length ? itemIds : Object.keys(ITEMS);
+    const ids = resolveItemIds(itemIds);
     const shelf = this.els.shelf;
     ids.forEach((id) => {
       const item = ITEMS[id];

@@ -39,7 +39,7 @@ class Game {
     this._onChange = opts.onChange || null;
     this._onComplete = opts.onComplete || null;
     this._now = opts.now || (() => Date.now());
-    this._itemIds = opts.itemIds && opts.itemIds.length ? opts.itemIds.slice() : null;
+    this._itemIds = opts.itemIds && opts.itemIds.length ? resolveItemIds(opts.itemIds) : null;
     this.state = GameState.IDLE;
     this.orders = [];
     this.orderIndex = 0;
@@ -231,18 +231,9 @@ class Game {
     return true;
   }
 
-  getResults() {
-    return this.results.map((r) => ({
-      lines: r.lines.map((l) => ({ itemId: l.itemId, qty: l.qty })),
-      template: r.template,
-      wrongTaps: r.wrongTaps,
-      firstTry: r.firstTry,
-    }));
-  }
-
   getResult() {
     return buildResult({
-      itemIds: this._itemIds || Object.keys(ITEMS),
+      itemIds: resolveItemIds(this._itemIds),
       ordersTotal: this.orders.length || CONFIG.ordersPerSession,
       results: this.results,
       finishedAt: this.finishedAt,

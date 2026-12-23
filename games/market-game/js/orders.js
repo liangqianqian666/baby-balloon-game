@@ -8,8 +8,12 @@ function pickOne(rng, list) {
   return list[Math.floor(rng() * list.length)];
 }
 
+function resolveItemIds(itemIds) {
+  return itemIds && itemIds.length ? itemIds.slice() : Object.keys(ITEMS);
+}
+
 function generateOrder(rng, prevItemId, itemIds) {
-  const allIds = itemIds && itemIds.length ? itemIds.slice() : Object.keys(ITEMS);
+  const allIds = resolveItemIds(itemIds);
   const pool = allIds.filter((id) => id !== prevItemId);
   const candidates = pool.length ? pool : allIds;
   const itemId = pickOne(rng, candidates);
@@ -74,7 +78,7 @@ function buildResult(options) {
   return {
     schema: 'market-game/result@1',
     game: 'market-game',
-    itemsPool: (opts.itemIds || Object.keys(ITEMS)).slice(),
+    itemsPool: resolveItemIds(opts.itemIds),
     ordersTotal: opts.ordersTotal || orders.length,
     ordersCompleted: orders.length,
     perfectOrders: orders.filter((o) => o.firstTry).length,
