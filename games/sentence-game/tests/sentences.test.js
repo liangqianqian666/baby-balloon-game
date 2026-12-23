@@ -78,6 +78,32 @@ test('enumerateSentences：like_fruit 17 句、like_color 10 句', () => {
   assert.strictEqual(new Set(colors).size, 10);
 });
 
+test('want2：counted 形态按数字定单复数', () => {
+  const text = (picks) => run(ctx, `buildSentence('want2', ${JSON.stringify(picks)})`).text;
+  assert.strictEqual(text({ num: 'one', n: 'apple' }), 'I want one apple.');
+  assert.strictEqual(text({ num: 'two', n: 'apple' }), 'I want two apples.');
+  assert.strictEqual(text({ num: 'twenty-one', n: 'strawberry' }), 'I want twenty-one strawberries.');
+  assert.strictEqual(text({ num: 'one hundred', n: 'melon' }), 'I want one hundred melons.');
+});
+
+test('enumerateSentences(want2) = 31 × 17 = 527 句', () => {
+  const sentences = run(ctx, `enumerateSentences('want2')`);
+  assert.strictEqual(sentences.length, 527);
+  assert.strictEqual(new Set(sentences).size, 527);
+  ['I want one apple.', 'I want two apples.', 'I want ten bananas.', 'I want thirty kiwis.', 'I want one hundred watermelons.'].forEach((s) => {
+    assert.ok(sentences.includes(s), s);
+  });
+});
+
+test('want2 两槽按顺序填：先数字槽 num、再水果槽 n', () => {
+  const keys = run(ctx, `slotKeys('want2')`);
+  assert.deepStrictEqual(keys, ['num', 'n']);
+  const r = run(ctx, `buildSentence('want2', { num: 'two' })`);
+  assert.strictEqual(r.parts[1].text, 'two');
+  assert.strictEqual(r.parts[3].slot, 'n');
+  assert.strictEqual(r.parts[3].text, null);
+});
+
 test('模板引用的槽位域都存在', () => {
   const templates = run(ctx, 'TEMPLATES');
   const domains = run(ctx, 'SLOT_DOMAINS');

@@ -18,6 +18,29 @@ function runJson(file, expr) {
 const { WORDS, SLOT_DOMAINS } = runJson(path.join(root, 'js', 'words.js'), '({ WORDS, SLOT_DOMAINS })');
 const BANK = runJson(bankPath, 'WORDS');
 
+// 自建数字词条（气球词库只到 twenty）：英文/中文/显示三项须与约定一致
+const CUSTOM_NUMBERS = {
+  'twenty-one': { en: 'twenty-one', cn: '21', display: '21' },
+  'twenty-two': { en: 'twenty-two', cn: '22', display: '22' },
+  'twenty-three': { en: 'twenty-three', cn: '23', display: '23' },
+  'twenty-four': { en: 'twenty-four', cn: '24', display: '24' },
+  'twenty-five': { en: 'twenty-five', cn: '25', display: '25' },
+  'twenty-six': { en: 'twenty-six', cn: '26', display: '26' },
+  'twenty-seven': { en: 'twenty-seven', cn: '27', display: '27' },
+  'twenty-eight': { en: 'twenty-eight', cn: '28', display: '28' },
+  'twenty-nine': { en: 'twenty-nine', cn: '29', display: '29' },
+  thirty: { en: 'thirty', cn: '30', display: '30' },
+  'one hundred': { en: 'one hundred', cn: '100', display: '100' },
+};
+
+// 槽位域 → 词库里对应的受控标签（数字 1–10 在 numbers、11–20 在 numbers2）
+const DOMAIN_TAGS = {
+  pets: ['pets'],
+  fruits: ['fruits'],
+  colors: ['colors'],
+  numbers: ['numbers', 'numbers2'],
+};
+
 const kindOf = (it) => {
   const d = it.display || '';
   if (!d) return 'color';
@@ -33,10 +56,18 @@ test('词条 id 唯一且与键一致', () => {
   assert.deepStrictEqual(bad, []);
 });
 
-test('快照每个词条都在气球词库里，且 en / cn / display / tags 一致', () => {
+test('快照每个词条都在气球词库里，且 en / cn / display / tags 一致（自建数字除外）', () => {
   const bad = [];
   Object.keys(WORDS).forEach((id) => {
     const w = WORDS[id];
+    const custom = CUSTOM_NUMBERS[id];
+    if (custom) {
+      if (w.en !== custom.en) bad.push(`${id}: en=${w.en}`);
+      if (w.cn !== custom.cn) bad.push(`${id}: cn=${w.cn}`);
+      if (w.display !== custom.display) bad.push(`${id}: display=${w.display}`);
+      if (!w.tags.includes('numbers2')) bad.push(`${id}: 自建数字应带标签 numbers2`);
+      return;
+    }
     const b = BANK[id];
     if (!b) { bad.push(`${id}: 气球词库里没有`); return; }
     if (w.en !== b.en) bad.push(`${id}: en=${w.en} ≠ ${b.en}`);
@@ -45,6 +76,7 @@ test('快照每个词条都在气球词库里，且 en / cn / display / tags 一
     if (JSON.stringify(w.tags) !== JSON.stringify(b.tags)) bad.push(`${id}: tags 不一致`);
     if (w.color !== undefined && (w.color !== b.color || w.lightColor !== b.lightColor)) bad.push(`${id}: 颜色字段不一致`);
   });
+  Object.keys(CUSTOM_NUMBERS).forEach((id) => { if (!WORDS[id]) bad.push(`${id}: 快照缺少自建数字`); });
   assert.deepStrictEqual(bad, []);
 });
 
@@ -84,19 +116,28 @@ test('article 与 en 首字母一致（元音开头为 an）', () => {
   assert.deepStrictEqual(bad, []);
 });
 
-test('SLOT_DOMAINS 只引用快照内词条、无重复、词条带同名标签', () => {
+test('SLOT_DOMAINS 只引用快照内词条、无重复、词条带对应词库标签', () => {
   const bad = [];
   Object.keys(SLOT_DOMAINS).forEach((domain) => {
     const ids = SLOT_DOMAINS[domain];
     if (!Array.isArray(ids) || !ids.length) { bad.push(`${domain}: 空域`); return; }
     if (new Set(ids).size !== ids.length) bad.push(`${domain}: id 重复`);
+    const allowed = DOMAIN_TAGS[domain] || [domain];
     ids.forEach((id) => {
       const w = WORDS[id];
       if (!w) { bad.push(`${domain}: 引用不存在的词条 ${id}`); return; }
-      if (!w.tags.includes(domain)) bad.push(`${domain}: ${id} 缺少标签 ${domain}`);
+      if (!w.tags.some((t) => allowed.includes(t))) bad.push(`${domain}: ${id} 缺少标签 ${allowed.join('/')}`);
     });
   });
   assert.deepStrictEqual(bad, []);
+});
+
+test('numbers 域覆盖 1–30 与 100（31 个）', () => {
+  const ids = SLOT_DOMAINS.numbers;
+  assert.strictEqual(ids.length, 31);
+  ['one', 'ten', 'eleven', 'twenty', 'twenty-one', 'thirty', 'one hundred'].forEach((id) => {
+    assert.ok(ids.includes(id), id);
+  });
 });
 
 test('同一槽位域内画风单一（emoji / svg / photo / color / text 不混排）', () => {

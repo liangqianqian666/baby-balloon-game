@@ -20,5 +20,6 @@ const CONFIG = {
   nextSentenceDelayMs: 2000, // 整句读完到下一句的停顿
   modes: [
     { id: 1, title: 'Level 1', sub: '3～4 岁 · 一个空' },
+    { id: 2, title: 'Level 2', sub: '4～6 岁 · 两个空' },
   ],
 };

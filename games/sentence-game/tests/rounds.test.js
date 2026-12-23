@@ -80,7 +80,21 @@ test('相邻两题的候选集合不重复', () => {
   }
 });
 
+test('难度 2：want2 两槽各 3 个不重复候选（数字域 / 水果域）', () => {
+  const round = buildRound(2, 7);
+  assert.strictEqual(round.length, 6);
+  round.forEach((item) => {
+    assert.strictEqual(item.templateId, 'want2');
+    assert.strictEqual(item.options.num.length, 3);
+    assert.strictEqual(new Set(item.options.num).size, 3);
+    assert.strictEqual(item.options.n.length, 3);
+    assert.strictEqual(new Set(item.options.n).size, 3);
+    item.options.num.forEach((id) => assert.ok(DOMAINS.numbers.includes(id), id));
+    item.options.n.forEach((id) => assert.ok(DOMAINS.fruits.includes(id), id));
+  });
+});
+
 test('没有对应模式模板时抛错', () => {
   ctx.__rng = seededRng(1);
-  assert.throws(() => vm.runInContext('buildRound(2, __rng)', ctx));
+  assert.throws(() => vm.runInContext('buildRound(99, __rng)', ctx));
 });

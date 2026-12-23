@@ -21,7 +21,7 @@ games/sentence-game/
 
 ## 架构模式
 - 数据层（config/words/sentences/rounds）→ 会话层（state）→ 渲染层（ui）→ 胶水（main）；纯函数可单测
-- 开放式槽位替换：同域词块都合法、无对错；点词块读单词 → 填下一个空槽 → 填满读整句 → ~2s 自动下一句
+- 开放式槽位替换：同域词块都合法、无对错；点词块读单词 → 填下一个空槽（2 槽按模板顺序逐槽出候选）→ 填满读整句 → ~2s 自动下一句
 - 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
 - 一局 6 句 → 结算层列出本局句子（再玩一次/回首页）；🏠 随时回首页
 

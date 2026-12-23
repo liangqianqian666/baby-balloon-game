@@ -5,6 +5,7 @@ const SLOT_FORMS = {
   indefinite: (w) => `${w.article} ${w.en}`,   // a cat / an apple
   plural: (w) => w.plural,                     // apples
   bare: (w) => w.en,                           // red
+  counted: (w, ctx) => (ctx && ctx.countWord && ctx.countWord.en === 'one' ? w.en : w.plural), // one apple / two apples
 };
 
 // 句型模板：parts 里的字符串原样拼接，{ slot } 处替换为对应槽位的渲染文本
@@ -25,6 +26,14 @@ const TEMPLATES = {
     parts: ['I like ', { slot: 'c' }, '.'],
     slots: { c: { domain: 'colors', form: 'bare' } },
   },
+  want2: {
+    mode: 2,
+    parts: ['I want ', { slot: 'num' }, ' ', { slot: 'n' }, '.'],
+    slots: {
+      num: { domain: 'numbers', form: 'bare' },
+      n: { domain: 'fruits', form: 'counted', countBy: 'num' },
+    },
+  },
 };
 
 function templateFor(tid) {
@@ -41,17 +50,21 @@ function slotKeys(tid) {
 function buildSentence(tid, picks) {
   const tpl = templateFor(tid);
   const chosen = picks || {};
+  // 先解析所有已填槽位的词条，供跨槽位形态（如 counted 看数字槽）使用
+  const resolved = {};
+  Object.keys(tpl.slots).forEach((key) => {
+    const id = chosen[key];
+    resolved[key] = id ? WORDS[id] || null : null;
+  });
   const parts = tpl.parts.map((p) => {
     if (typeof p === 'string') return { text: p };
     const slot = tpl.slots[p.slot];
     if (!slot) throw new Error('unknown slot: ' + p.slot);
-    const wordId = chosen[p.slot] || null;
-    const word = wordId ? WORDS[wordId] : null;
-    return {
-      slot: p.slot,
-      wordId: word ? word.id : null,
-      text: word ? SLOT_FORMS[slot.form](word) : null,
-    };
+    const word = resolved[p.slot];
+    if (!word) return { slot: p.slot, wordId: null, text: null };
+    const ctx = {};
+    if (slot.countBy) ctx.countWord = resolved[slot.countBy];
+    return { slot: p.slot, wordId: word.id, text: SLOT_FORMS[slot.form](word, ctx) };
   });
   return { parts, text: parts.map((p) => p.text || '').join('') };
 }
