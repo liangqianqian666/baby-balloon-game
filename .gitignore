@@ -11,3 +11,6 @@ __pycache__/
 
 # 本地预览页（tools/preview.js 生成）
 _preview.html
+
+# 本地 issue tracker（.scratch/ 不入库）
+.scratch/
