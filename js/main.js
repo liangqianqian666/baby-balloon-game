@@ -529,13 +529,14 @@ const VocabPreview = {
     LEVEL_CATEGORIES.forEach((cat) => {
       const lv = LEVELS[cat.basic];
       if (!lv) return;
+      const items = resolveLevelItems(lv);
       groupCount++;
-      wordCount += lv.items.length;
+      wordCount += items.length;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'vocab-group-btn';
       b.dataset.key = cat.basic;
-      b.innerHTML = `<span class="vg-icon">${cat.icon}</span><span>${cat.topic}</span><span class="vg-count">${lv.items.length}</span>`;
+      b.innerHTML = `<span class="vg-icon">${cat.icon}</span><span>${cat.topic}</span><span class="vg-count">${items.length}</span>`;
       b.addEventListener('click', () => this._showGroup(cat));
       groups.appendChild(b);
     });
@@ -546,12 +547,6 @@ const VocabPreview = {
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) this.close();
     });
-  },
-
-  _cn(cat, item) {
-    // 颜色 orange 与水果 orange 共用 id，按分组给正确释义
-    if (cat.basic === 'colors' && item.id === 'orange') return '橙色';
-    return WORD_CN[item.id] || '';
   },
 
   _pic(item) {
@@ -573,18 +568,19 @@ const VocabPreview = {
       b.classList.toggle('active', b.dataset.key === cat.basic);
     });
     const lv = LEVELS[cat.basic];
+    const items = resolveLevelItems(lv);
     document.getElementById('vocab-group-title').innerHTML =
-      `<span class="vocab-group-icon">${cat.icon}</span> ${cat.topic} <small>${lv.items.length} 个词 · 点卡片发音</small>`;
+      `<span class="vocab-group-icon">${cat.icon}</span> ${cat.topic} <small>${items.length} 个词 · 点卡片发音</small>`;
 
     const grid = document.getElementById('vocab-grid');
     grid.innerHTML = '';
-    lv.items.forEach((item) => {
+    items.forEach((item) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'vocab-card';
       card.innerHTML = `<span class="vocab-pic">${this._pic(item)}</span>` +
         `<span class="vocab-en">${item.label}</span>` +
-        `<span class="vocab-cn">${this._cn(cat, item)}</span>`;
+        `<span class="vocab-cn">${item.cn || ''}</span>`;
       card.addEventListener('click', () => this._speak(item, lv, card));
       grid.appendChild(card);
     });

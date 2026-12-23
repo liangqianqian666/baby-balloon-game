@@ -16,7 +16,7 @@
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测 `python3 -m http.server`（localhost 可用摄像头）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree`（避免共用工作区混改 `main.js`/`index.html`/`style.css`/`ARCHITECT.md`）
+- **并行会话**：各用 worktree 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）
 - 发布：GitHub 开 PR（dev → main）→ Merge → 本地 `git checkout main && git pull && git tag vX.Y.Z && git push --tags`（main 有 Ruleset 禁直推）
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
 - 发布前冒烟：鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
@@ -36,7 +36,7 @@ stats.html          — 简易统计面板
 style.css           — 样式
 js/
   config.js         — 全局常量和配比参数
-  levels.js         — 全部专题词汇数据（唯一源）
+  levels.js         — 扁平词库 WORDS + 受控标签 WORD_TAGS + 选题单 LEVELS（唯一源）
   spaced-rep.js     — 艾宾浩斯间隔重复模块
   balloon.js        — 气球渲染（颜色/图片/文字三种模式）
   hand-cursor.js    — 手部光标
@@ -55,6 +55,7 @@ tools/              — gen-voices.py 语音生成（CosyVoice）、voice-texts.
 - 配色 / 字体 / 描边 / logo 规范 → `~/sisiprojects/ccmamaenglish/docs/BRAND.md`（跨仓唯一来源）
 - 色板 CSS 变量集中在 `style.css :root`；画布内色值与之同步
 - `assets/brand/ccmama-emblem.png` / `ccmama-wordmark.png` 源头在 ccmamaenglish，更新时从那边重新裁取
+- 跨仓归属：家长账号 / 审核后台 / 管理页 → `~/sisiprojects/ccmama-cloud`；孩子端网关 / 对话 → `~/sisiprojects/ccmamaenglish`
 
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`

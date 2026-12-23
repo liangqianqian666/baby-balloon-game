@@ -30,20 +30,40 @@ test('迁移表与 LEVELS 一致（旧 key 已删、目标组存在、MOVED 的 
   vm.runInContext(levelsSrc, ctx);
   vm.runInContext(src, ctx);
   const LEVELS = JSON.parse(vm.runInContext('JSON.stringify(LEVELS)', ctx));
+  const RESOLVED = JSON.parse(vm.runInContext('JSON.stringify(Object.fromEntries(Object.keys(LEVELS).map(k => [k, resolveLevelItems(k)])))', ctx));
   const MERGED = vm.runInContext('LEGACY_LEVEL_KEYS', ctx);
   const MOVED = vm.runInContext('LEGACY_MOVED_ITEMS', ctx);
+  const RENAMED = vm.runInContext('LEGACY_RENAMED_ITEMS', ctx);
   const bad = [];
   for (const [oldKey, newKey] of Object.entries(MERGED)) {
     if (LEVELS[oldKey]) bad.push(`旧 key 仍在 LEVELS: ${oldKey}`);
     if (!LEVELS[newKey]) bad.push(`合并目标不存在: ${newKey}`);
   }
   for (const [newKey, ids] of Object.entries(MOVED)) {
-    const level = LEVELS[newKey];
-    if (!level) { bad.push(`拆分目标不存在: ${newKey}`); continue; }
-    const have = new Set(level.items.map(it => it.id));
+    const items = RESOLVED[newKey];
+    if (!items) { bad.push(`拆分目标不存在: ${newKey}`); continue; }
+    const have = new Set(items.map(it => it.id));
     for (const id of ids) if (!have.has(id)) bad.push(`${newKey} 不含迁移 id: ${id}`);
   }
+  for (const [levelKey, map] of Object.entries(RENAMED)) {
+    const items = RESOLVED[levelKey];
+    if (!items) { bad.push(`改名目标组不存在: ${levelKey}`); continue; }
+    const have = new Set(items.map(it => it.id));
+    for (const [oldId, newId] of Object.entries(map)) {
+      if (have.has(oldId)) bad.push(`${levelKey} 仍含旧 id: ${oldId}`);
+      if (!have.has(newId)) bad.push(`${levelKey} 不含新 id: ${newId}`);
+    }
+  }
   assert.deepStrictEqual(bad, []);
+});
+
+test('colors.orange 进度迁移到 orange_color', () => {
+  const saved = initWith({
+    colors: { orange: { correct: 3, wrong: 1, lastSeen: 40, streak: 2 }, red: { correct: 1, wrong: 0, lastSeen: 10, streak: 1 } },
+  });
+  assert.strictEqual(saved.colors.orange, undefined);
+  assert.deepStrictEqual(saved.colors.orange_color, { correct: 3, wrong: 1, lastSeen: 40, streak: 2 });
+  assert.ok(saved.colors.red);
 });
 test('daily/furniture 进度并入 home 并删除旧 key', () => {
   const saved = initWith({

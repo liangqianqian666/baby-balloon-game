@@ -8,7 +8,8 @@ const root = path.join(__dirname, '..');
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/levels.js'), 'utf8'), ctx);
-const { LEVELS, LEVEL_CATEGORIES, WORD_CN } = vm.runInContext('({ LEVELS, LEVEL_CATEGORIES, WORD_CN })', ctx);
+const { LEVELS, LEVEL_CATEGORIES } = vm.runInContext('({ LEVELS, LEVEL_CATEGORIES })', ctx);
+const resolveLevelItems = vm.runInContext('resolveLevelItems', ctx);
 
 const want = process.argv.slice(2);
 const cats = want.length ? LEVEL_CATEGORIES.filter((c) => want.includes(c.basic)) : LEVEL_CATEGORIES;
@@ -18,13 +19,12 @@ if (unknown.length) {
   process.exit(1);
 }
 
-const card = (it, levelKey) => {
+const card = (it) => {
   let pic;
   if (it.display.startsWith('assets/')) pic = `<img src="${it.display}" loading="lazy">`;
   else if (!it.display) pic = `<span class="balloon" style="background:${it.color}"></span>`;
   else pic = `<span class="emo">${it.display}</span>`;
-  const cn = levelKey === 'colors' && it.id === 'orange' ? '橙色' : (WORD_CN[it.id] || '');
-  return `<div class="card"><div class="pic">${pic}</div><b>${it.label}</b><small>${it.id}</small><div class="cn">${cn}</div></div>`;
+  return `<div class="card"><div class="pic">${pic}</div><b>${it.label}</b><small>${it.id}</small><div class="cn">${it.cn || ''}</div></div>`;
 };
 
 const css = `
@@ -40,8 +40,8 @@ h2{margin:28px 0 8px;text-align:left}h2 small{color:#4a5b7a;font-weight:400}
 .balloon{width:70px;height:82px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;display:inline-block;box-shadow:inset -8px -10px 0 rgba(0,0,0,.08)}`;
 
 const sections = cats.map((cat) => {
-  const lv = LEVELS[cat.basic];
-  return `<h2>${cat.icon} ${cat.topic} <small>(${lv.items.length})</small></h2><div class="grid">${lv.items.map((it) => card(it, cat.basic)).join('')}</div>`;
+  const items = resolveLevelItems(LEVELS[cat.basic]);
+  return `<h2>${cat.icon} ${cat.topic} <small>(${items.length})</small></h2><div class="grid">${items.map(card).join('')}</div>`;
 });
 
 const out = path.join(root, '_preview.html');

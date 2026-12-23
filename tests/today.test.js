@@ -39,8 +39,8 @@ test('全新用户：今日推荐只出新词，来自同一组、数量受限',
   const LEVELS = vm.runInContext('LEVELS', ctx);
   const origin = today.items[0]._levelKey;
   assert.ok(LEVELS[origin]);
-  assert.strictEqual(today.prompt(today.items[0]), `Find the ${today.items[0].id}!`);
-  assert.strictEqual(today.wrongSay(today.items[0], today.items[1]), `That's a ${today.items[0].id}. Find the ${today.items[1].id}!`);
+  assert.strictEqual(today.prompt(today.items[0]), `Find the ${today.items[0].en}!`);
+  assert.strictEqual(today.wrongSay(today.items[0], today.items[1]), `That's a ${today.items[0].en}. Find the ${today.items[1].en}!`);
 });
 
 test('复习池：到期优先（最忘在前），再补最近学过；新词不与复习重复', () => {
@@ -85,22 +85,22 @@ test('今日关卡对象可用于选词/选目标，进度写回原组', () => {
 });
 
 test('今日推荐可能说出的句子全部命中预录 manifest（跨组拼接不缺音频）', () => {
-  const { LEVELS, WORD_CN, splitSentences } = loadGameData();
+  const { LEVELS, resolveLevelItems, splitSentences } = loadGameData();
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/voices/manifest.json'), 'utf8'));
-  const isVoiceSafe = (lv) => lv.wrongSay({ id: 'x' }, { id: 'y' }) === "That's a x. Find the y!";
+  const isVoiceSafe = (lv) => lv.wrongSay({ en: 'x' }, { en: 'y' }) === "That's a x. Find the y!";
   const items = [];
   for (const k of Object.keys(LEVELS)) {
     if (!isVoiceSafe(LEVELS[k])) continue;
-    for (const it of LEVELS[k].items) items.push(it);
+    for (const it of resolveLevelItems(LEVELS[k])) items.push(it);
   }
   assert.ok(items.length > 50);
   const missing = [];
   const ref = items[0];
   for (const it of items) {
     const lines = [
-      `Find the ${it.id}!`,                                   // today.prompt（全词库通用）
-      `No! That's a ${it.id}. Find the ${ref.id}!`,           // today.wrongSay 跨组合
-      `意思是${WORD_CN[it.id]}`,
+      `Find the ${it.en}!`,                                   // today.prompt（全词库通用）
+      `No! That's a ${it.en}. Find the ${ref.en}!`,           // today.wrongSay 跨组合
+      `意思是${it.cn}`,
     ];
     for (const line of lines) {
       for (const s of splitSentences(line)) {

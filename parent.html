@@ -107,8 +107,8 @@
   <button class="back-btn" onclick="location.href='index.html'">← 返回游戏</button>
 
   <script src="js/config.js?v=9"></script>
-  <script src="js/levels.js?v=9"></script>
-  <script src="js/spaced-rep.js?v=10"></script>
+  <script src="js/levels.js?v=10"></script>
+  <script src="js/spaced-rep.js?v=11"></script>
   <script src="js/analytics.js?v=8"></script>
   <script>
     // 恢复当前角色
@@ -180,7 +180,7 @@
         </div>
         <div class="level-detail">
           <div class="vocab-grid">
-            ${level.items.map(item => {
+            ${resolveLevelItems(level).map(item => {
               const status = SpacedRep.getItemStatus(key, item.id);
               const statusLabel = { new: '新', learning: '学', reviewing: '复', mastered: '✓' }[status];
               let imgHtml = '';
@@ -232,7 +232,7 @@
     const newWords = [], hardWords = [], masteredWords = [];
     Object.keys(LEVELS).forEach(key => {
       const level = LEVELS[key];
-      level.items.forEach(item => {
+      resolveLevelItems(level).forEach(item => {
         const status = SpacedRep.getItemStatus(key, item.id);
         const entry = SpacedRep._data[key] && SpacedRep._data[key][item.id];
         if (!entry) return; // 从未见过，跳过

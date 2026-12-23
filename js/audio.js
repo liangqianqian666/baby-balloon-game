@@ -102,16 +102,16 @@ const AudioManager = {
   preloadLevel(level) {
     const texts = new Set();
     const add = (t) => splitSentences(t).forEach(s => texts.add(s));
-    for (const it of level.items) {
+    const items = resolveLevelItems(level);
+    for (const it of items) {
       add(level.prompt(it));
       add(level.correctSay(it));
-      for (const other of level.items) {
+      for (const other of items) {
         if (other === it) continue;
         add(`No! ${level.wrongSay(it, other)}`);
       }
-      add(`Find the ${it.id}!`);
-      const cn = WORD_CN[it.id];
-      if (cn) texts.add(`意思是${cn}`);
+      add(`Find the ${it.en}!`);
+      if (it.cn) texts.add(`意思是${it.cn}`);
     }
     texts.forEach(t => { this._getBuffer(t); });
   },

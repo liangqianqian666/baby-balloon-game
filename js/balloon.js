@@ -17,7 +17,7 @@ function preloadLevelImages(levelOrKey) {
   clearImageCache();
   const level = typeof levelOrKey === 'string' ? LEVELS[levelOrKey] : levelOrKey;
   if (!level) return Promise.resolve();
-  const promises = level.items
+  const promises = resolveLevelItems(level)
     .filter(item => !item.emoji && item.display && item.display.startsWith('assets/'))
     .map(item => new Promise(resolve => {
       const img = preloadImage(item.display);

@@ -7,6 +7,8 @@ const LEGACY_MOVED_ITEMS = {
   community2: ['astronaut', 'artist', 'singer', 'scientist', 'construction worker', 'mechanic', 'dancer', 'hairdresser', 'librarian', 'magician', 'actor', 'engineer', 'athlete'],
   insects: ['butterfly', 'bee', 'ladybug', 'snail'],
 };
+// 词条 id 改名迁移表：词库拆分重名 orange 后，颜色 orange 改为 orange_color
+const LEGACY_RENAMED_ITEMS = { colors: { orange: 'orange_color' } };
 
 const SpacedRep = {
   _data: {},  // { [levelKey]: { [itemId]: { correct, wrong, lastSeen, streak } } }
@@ -31,15 +33,7 @@ const SpacedRep = {
       const oldData = this._data[oldKey];
       if (!oldData) return;
       const target = this._data[LEGACY_LEVEL_KEYS[oldKey]] || (this._data[LEGACY_LEVEL_KEYS[oldKey]] = {});
-      Object.keys(oldData).forEach(id => {
-        const o = oldData[id];
-        const t = target[id];
-        if (!t) { target[id] = o; return; }
-        t.correct += o.correct || 0;
-        t.wrong += o.wrong || 0;
-        t.streak = Math.max(t.streak || 0, o.streak || 0);
-        t.lastSeen = Math.max(t.lastSeen || 0, o.lastSeen || 0);
-      });
+      Object.keys(oldData).forEach(id => this._mergeEntry(target, id, oldData[id]));
       delete this._data[oldKey];
       changed = true;
     });
@@ -56,7 +50,28 @@ const SpacedRep = {
         });
       });
     });
+    Object.keys(LEGACY_RENAMED_ITEMS).forEach(levelKey => {
+      const levelData = this._data[levelKey];
+      if (!levelData) return;
+      Object.keys(LEGACY_RENAMED_ITEMS[levelKey]).forEach(oldId => {
+        const entry = levelData[oldId];
+        if (!entry) return;
+        this._mergeEntry(levelData, LEGACY_RENAMED_ITEMS[levelKey][oldId], entry);
+        delete levelData[oldId];
+        changed = true;
+      });
+    });
     if (changed) this._save();
+  },
+
+  // 合并两个进度条目：累计次数取和，连续正确与最近时间取优
+  _mergeEntry(map, id, entry) {
+    const t = map[id];
+    if (!t) { map[id] = entry; return; }
+    t.correct += entry.correct || 0;
+    t.wrong += entry.wrong || 0;
+    t.streak = Math.max(t.streak || 0, entry.streak || 0);
+    t.lastSeen = Math.max(t.lastSeen || 0, entry.lastSeen || 0);
   },
 
   // 记录一次学习结果
@@ -116,7 +131,7 @@ const SpacedRep = {
   getLevelProgress(levelKey) {
     const level = LEVELS[levelKey];
     if (!level) return null;
-    const items = level.items;
+    const items = resolveLevelItems(level);
     let mastered = 0, learning = 0, reviewing = 0, newCount = 0, reviewDue = 0;
     items.forEach(item => {
       const status = this.getItemStatus(levelKey, item.id);
@@ -142,7 +157,7 @@ const SpacedRep = {
   getDueItems(levelKey) {
     const level = LEVELS[levelKey];
     if (!level) return [];
-    return level.items
+    return resolveLevelItems(level)
       .filter(item => this.isDue(levelKey, item.id))
       .map(item => {
         const entry = this._getEntry(levelKey, item.id);
@@ -177,7 +192,7 @@ const SpacedRep = {
   // 选一个 item（带生词/熟词配比）；levelOrKey 可为关 key 或关卡对象（今日推荐）
   pickWeightedItem(levelOrKey, excludeIds = [], options = {}) {
     const level = typeof levelOrKey === 'string' ? LEVELS[levelOrKey] : levelOrKey;
-    const items = level.items;
+    const items = resolveLevelItems(level);
     const available = items.filter(item => !excludeIds.includes(item.id));
     if (available.length === 0) return items[Math.floor(Math.random() * items.length)];
 
@@ -246,12 +261,12 @@ const SpacedRep = {
   buildTodayLevel() {
     const cfg = CONFIG.today || { reviewMax: 8, newMax: 6 };
     const isVoiceSafe = (lv) => lv && typeof lv.wrongSay === 'function' &&
-      lv.wrongSay({ id: 'x' }, { id: 'y' }) === "That's a x. Find the y!";
+      lv.wrongSay({ en: 'x' }, { en: 'y' }) === "That's a x. Find the y!";
     const keys = Object.keys(LEVELS).filter(k => isVoiceSafe(LEVELS[k]));
 
     const due = [], recent = [];
     keys.forEach(k => {
-      LEVELS[k].items.forEach(item => {
+      resolveLevelItems(LEVELS[k]).forEach(item => {
         const status = this.getItemStatus(k, item.id);
         if (status === 'new') return;
         const entry = this._getEntry(k, item.id);
@@ -268,12 +283,12 @@ const SpacedRep = {
 
     // 新词组：有 new 词的可用组里按关卡遗忘权重选 1 个（保持主题一致），组内取前 newMax 个
     const pickedIds = new Set(reviewPicked.map(x => x.k + ':' + x.item.id));
-    const freshKeys = keys.filter(k => LEVELS[k].items.some(it =>
+    const freshKeys = keys.filter(k => resolveLevelItems(LEVELS[k]).some(it =>
       this.getItemStatus(k, it.id) === 'new' && !pickedIds.has(k + ':' + it.id)));
     let fresh = [];
     if (freshKeys.length) {
       const k = this.pickNextLevel(freshKeys);
-      fresh = LEVELS[k].items
+      fresh = resolveLevelItems(LEVELS[k])
         .filter(it => this.getItemStatus(k, it.id) === 'new' && !pickedIds.has(k + ':' + it.id))
         .slice(0, cfg.newMax)
         .map(item => ({ k, item }));
@@ -288,9 +303,9 @@ const SpacedRep = {
       reviewCount: reviewPicked.length,
       newCount: fresh.length,
       items: picked.map(x => ({ ...x.item, _levelKey: x.k })),
-      prompt: (item) => `Find the ${item.id}!`,
-      correctSay: (item) => item.id,
-      wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
+      prompt: (item) => `Find the ${item.en}!`,
+      correctSay: (item) => item.en,
+      wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
     };
   },
 
