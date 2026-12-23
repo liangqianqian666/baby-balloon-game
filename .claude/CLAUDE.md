@@ -5,6 +5,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
 - **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效）；只放大厅/家长面板/结算，不放幼儿主画面
 - 当前游戏：`games/pop-balloon/`（气球戳单词；手机端大厅卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
+- 界面用语：**大厅** = 根 `index.html` 的游戏卡列表；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
@@ -22,7 +23,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（大厅原型放根目录 `_prototype-*.html`；gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（会话在 worktree 内时先 `ExitWorktree(keep)` 回到主仓再执行；本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；**进入已有 worktree 动手前先 `git log --oneline HEAD..dev`，非空先合/变基 dev**，否则会在根 `index.html` 等公共文件上冲突返工；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（会话在 worktree 内时先 `ExitWorktree(keep)` 回到主仓再执行；本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 改仓库名 / 移目录后：同步改 remote 与 GitHub 仓库名；`rg '<旧名>' ~/sisiprojects -g '!**/.git/**'` 清兄弟仓库引用；`git worktree repair <worktree 路径>` 修 worktree 链接
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
