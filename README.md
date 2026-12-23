@@ -1,34 +1,45 @@
-# baby-balloon-game
+# CCmama 免费游戏
 
-Pop the Balloon! — 幼儿英语体感游戏（摄像头举手戳气球学单词）
+CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习数据只存在你本机浏览器（localStorage），不上传。
 
 ## 在线试玩
 
 👉 https://liangqianqian666.github.io/baby-balloon-game/
 
-> 学习数据只存在你本机浏览器（不上传）；访问量用 [GoatCounter](https://www.goatcounter.com/) 做无 Cookie 统计。
+| 游戏 | 说明 |
+|---|---|
+| 🎈 [Pop the Balloon!](games/balloon-game/) | 摄像头举手 / 鼠标 / 手指戳气球学英语单词（36 专题 · 491 词） |
+
+## 目录结构
+
+```
+index.html          免费游戏大厅（游戏卡片 + CCmama 推广位）
+shared/             跨游戏共享：promo.js 推广位、brand/ 品牌图
+games/balloon-game/ 气球游戏（自包含：页面/JS/资源/工具/测试/文档）
+.github/workflows/  CI（游戏检查）+ GitHub Pages 部署
+```
 
 ## 运行
 
 ```bash
-cd baby-balloon-game
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080>
+浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/balloon-game/>（直开游戏）。
+> 摄像头必须走 localhost / HTTPS。
 
-> 必须走 localhost / HTTPS，否则摄像头权限不可用
+## CCmama 推广位
 
-## 玩法
-
-点 START → 允许摄像头 → 举手戳对应颜色的气球（语音提示颜色）
+`shared/promo.js`：页面放 `<div data-promo="<campaign>"></div>` 即自动挂载；`PROMO_URL` 为空时自动隐藏（占位），`sisilab.cn` 备案放通后改成 `https://sisilab.cn/` 即生效（带 utm 参数 + GoatCounter 点击事件）。
 
 ## 开发与发布流程
 
-- 改：在本地 `dev` 分支开发；改了 JS 把 `index.html` 的 `?v=N` +1
-- 试：`git push staging dev:main` → 预览站（真机内测）<https://liangqianqian666.github.io/baby-balloon-game-dev/>
-- 发：正式仓开 PR `dev → main` 合并（`main` 受保护必须走 PR），合并后自动部署
-- 标：`git checkout main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`
-- 版本号：`Z+1` = 修复/微调；`Y+1` = 新功能/新关卡
+- 详见 `.claude/CLAUDE.md`；游戏架构见 `games/balloon-game/ARCHITECT.md`
+- 改：`dev` 分支；改了游戏 JS/style 把该游戏 `index.html` 对应 `?v=N` +1
+- 试：`git push staging dev:main` → 预览站 <https://liangqianqian666.github.io/baby-balloon-game-dev/>
+- 发：PR `dev → main` 合并后自动部署；`git tag vX.Y.Z && git push --tags`
 
-> 只有 `dev` 合进 `main` 才会改变线上；本地/预览站测试不影响正式站。
+## 许可
+
+- 代码、文档与测试：**MIT**（见 [LICENSE](LICENSE)）
+- CCmama 名称、logo、角色形象等品牌素材：**保留所有权利**，不在 MIT 范围（见 [NOTICE](NOTICE)）

@@ -1,0 +1,17 @@
+CCmama 免费游戏站
+Copyright 2026 liangqianqian666
+
+License
+-------
+本仓库的代码、文档与测试采用 MIT License（见 LICENSE），品牌资产除外（见下）。
+
+Brand assets — all rights reserved
+----------------------------------
+CCmama 名称、CCmama wordmark 与 logo、CCmama 角色形象（包括
+shared/brand/、games/balloon-game/assets/brand/ 下的 ccmama-emblem.png、
+ccmama-wordmark.png 及其源图，源自 ccmamaenglish 项目）为项目作者品牌资产，
+Copyright 2026 Sisi，保留所有权利。
+
+它们不属于上述 MIT 许可范围：可随本仓库原样保留用于个人、非商业的学习与评估；
+商业使用、再分发、修改或用于其他产品/服务/品牌，须事先获得作者书面许可。
+"CCmama" is a project name and mark of the author.

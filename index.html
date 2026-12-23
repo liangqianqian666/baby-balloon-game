@@ -1,29 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pop the Balloon! 🎈</title>
-  <link rel="stylesheet" href="style.css?v=37">
-  <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
-  <script>
-    (function () {
-      function show(msg) {
-        var d = document.createElement('pre');
-        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:10px;background:#fff;color:#c00;font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-all;';
-        d.textContent = 'ERROR: ' + msg;
-        var add = function () { document.body.appendChild(d); };
-        if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
-      }
-      window.addEventListener('error', function (e) {
-        var where = (e.filename || '').split('/').pop();
-        show((e.message || 'script error') + ' @ ' + where + ':' + (e.lineno || 0) + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
-      });
-      window.addEventListener('unhandledrejection', function (e) {
-        show('unhandled promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
-      });
-    })();
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCmama 免费游戏</title>
+<style>
+  :root {
+    --navy: #133a73;
+    --navy-deep: #0f2f5e;
+    --orange: #f5a65b;
+    --orange-deep: #e2873a;
+    --paper: #fffdf8;
+    --cream-line: #e9d6b4;
+    --muted: #4a5b7a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: var(--navy-deep);
+    color: var(--navy);
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; justify-content: center;
+    padding: 32px 18px 48px;
+  }
+  .wrap { width: 100%; max-width: 760px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .emblem { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
+  .title h1 { font-size: 26px; color: #fff; line-height: 1.2; }
+  .title p { font-size: 14px; color: var(--sky, #a7c8f2); margin-top: 4px; }
+  .card {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 22px;
+    padding: 18px 20px; margin-bottom: 14px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+    text-decoration: none; color: inherit;
+  }
+  .card:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  .card .icon { font-size: 52px; line-height: 1; flex: none; }
+  .card .info { flex: 1; min-width: 0; }
+  .card .info h2 { font-size: 19px; }
+  .card .info p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .card .go {
+    flex: none; background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
+    padding: 8px 16px; font-size: 14px; font-weight: 700; color: var(--navy);
+    box-shadow: 0 3px 0 var(--orange-deep);
+  }
+  .promo { margin-top: 18px; }
+  [data-promo]:empty { display: none; }
+  footer { margin-top: 26px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
+  footer a { color: #8da7cf; }
+</style>
   <!-- 访问量统计：GoatCounter（无 Cookie；仅正式站计数，预览站不统计） -->
   <script>
     if (!location.pathname.includes('baby-balloon-game-dev')) {
@@ -36,70 +63,30 @@
   </script>
 </head>
 <body>
-  <!-- 关卡选择界面：深蓝夜空舞台 + CCmama 品牌徽章 -->
-  <div id="level-screen">
-    <div class="level-content">
-      <div class="level-moon" aria-hidden="true"></div>
-      <header class="brand-head">
-        <img class="brand-emblem" src="assets/brand/ccmama-emblem.png" alt="CCmama">
-        <div class="brand-copy">
-          <div class="brand-plate"><img class="brand-wordmark" src="assets/brand/ccmama-wordmark.png" alt="CCmama"></div>
-          <h1 class="brand-title">Pop the Balloon!</h1>
-          <p class="brand-sub">For Luna, my everything · Made by Luna's mama Sisi</p>
-          <p id="device-note" class="brand-note"></p>
-        </div>
-      </header>
-      <div class="brand-bar">
-        <div class="brand-pill">
-          <span class="brand-pill-label">👤 玩家</span>
-          <span id="profile-list"></span>
-        </div>
-        <div class="brand-pill" id="stars-toggle">
-          <span class="brand-pill-label">通关星星</span>
-          <button class="stars-adj-btn" id="stars-minus">−</button>
-          <span id="stars-value">10</span>
-          <button class="stars-adj-btn" id="stars-plus">＋</button>
-        </div>
-        <button class="brand-pill vocab-open-btn" id="vocab-open-btn" type="button">📖 词汇预览</button>
+  <main class="wrap">
+    <header>
+      <img class="emblem" src="shared/brand/ccmama-emblem.png" alt="CCmama">
+      <div class="title">
+        <h1>CCmama 免费游戏</h1>
+        <p>打开就能玩，不用注册 · 学习数据只存在你的浏览器本机</p>
       </div>
-      <h2 class="brand-h2">Pick a Game!</h2>
-      <div id="level-buttons"></div>
-    </div>
-  </div>
+    </header>
 
-  <!-- 游戏画面 -->
-  <canvas id="game-canvas"></canvas>
+    <a class="card" href="games/balloon-game/index.html">
+      <span class="icon" aria-hidden="true">🎈</span>
+      <span class="info">
+        <h2>Pop the Balloon! 戳气球学单词</h2>
+        <p>举手戳对应颜色的气球 · 摄像头 / 鼠标 / 手指都能玩 · 36 个专题 491 个词</p>
+      </span>
+      <span class="go">开始玩 →</span>
+    </a>
 
-  <!-- 星星计数器 -->
-  <div id="score-display">⭐ <span id="score">0</span></div>
+    <div class="promo" data-promo="hub"></div>
 
-  <!-- 游戏中操作按钮 -->
-  <div id="game-buttons">
-    <button id="btn-skip" class="game-icon-btn" title="换一局">🔀</button>
-    <button id="btn-back" class="game-icon-btn" title="返回主页">🏠</button>
-  </div>
-
-  <!-- 当前目标颜色提示 -->
-  <div id="color-hint"></div>
-
-  <!-- 隐藏的 video 用于手部追踪推理 -->
-  <video id="pose-video" autoplay playsinline style="display:none"></video>
-
-  <!-- MediaPipe Hands (手部追踪) -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-
-
-  <script src="js/config.js?v=47"></script>
-  <script src="js/audio.js?v=46"></script>
-  <script src="js/analytics.js?v=45"></script>
-  <script src="js/levels.js?v=51"></script>
-  <script src="js/spaced-rep.js?v=48"></script>
-  <script src="js/balloon.js?v=48"></script>
-  <script src="js/hand-cursor.js?v=46"></script>
-  <script src="js/camera.js?v=45"></script>
-  <script src="js/game.js?v=48"></script>
-  <script src="js/render.js?v=47"></script>
-  <script src="js/main.js?v=49"></script>
+    <footer>
+      学习记录只保存在本机浏览器，不上传、不需要账号 · 代码 MIT 开源（品牌素材除外，见 NOTICE）
+    </footer>
+  </main>
+  <script src="shared/promo.js"></script>
 </body>
 </html>

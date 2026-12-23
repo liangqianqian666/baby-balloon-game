@@ -11,4 +11,7 @@ for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.js$' || 
     exit 1
   fi
 done
-node --test tests/*.test.js >/dev/null 2>&1 || { node --test tests/*.test.js; exit 1; }
+for d in games/*/; do
+  [ -e "$d"tests ] || continue
+  node --test "$d"tests/*.test.js >/dev/null 2>&1 || { node --test "$d"tests/*.test.js; exit 1; }
+done

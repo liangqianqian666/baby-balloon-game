@@ -18,13 +18,15 @@ if (!base) {
   process.exit(0);
 }
 
-const git = (cmd) => execSync(`git ${cmd}`, { encoding: 'utf8' }).trim();
+const git = (cmd) => execSync(`git ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+// 游戏在 monorepo 子目录（games/<game>/）：diff 路径相对当前目录，show 需补仓库前缀
+const prefix = git('rev-parse --show-prefix');
 let changed;
 try {
-  changed = git(`diff --name-only ${base}...HEAD`).split('\n').filter(Boolean);
+  changed = git(`diff --name-only --relative ${base}...HEAD`).split('\n').filter(Boolean);
 } catch (e) {
   try {
-    changed = git(`diff --name-only ${base} HEAD`).split('\n').filter(Boolean);
+    changed = git(`diff --name-only --relative ${base} HEAD`).split('\n').filter(Boolean);
   } catch (e2) {
     console.log(`基准 commit ${base} 不存在，跳过版本检查`);
     process.exit(0);
@@ -32,7 +34,7 @@ try {
 }
 // 本地 commit 前也要能校验：并入暂存区/工作区相对 HEAD 的改动
 try {
-  const dirty = git('diff --name-only HEAD').split('\n').filter(Boolean);
+  const dirty = git('diff --name-only --relative HEAD').split('\n').filter(Boolean);
   changed = [...new Set([...changed, ...dirty])];
 } catch (e) {}
 
@@ -48,9 +50,9 @@ const baseHtml = {};
 for (const f of htmlFiles) {
   headHtml[f] = fs.readFileSync(f, 'utf8');
   try {
-    baseHtml[f] = git(`show ${base}:${f}`);
+    baseHtml[f] = git(`show ${base}:${prefix}${f}`);
   } catch (e) {
-    baseHtml[f] = '';
+    baseHtml[f] = null; // 基准里没有这个页面（新增/路径迁移），无从比较
   }
 }
 const failures = [];
@@ -58,6 +60,7 @@ const failures = [];
 const assets = changed.filter((f) => /^js\/[^/]+\.js$/.test(f) || f === 'style.css');
 for (const asset of assets) {
   for (const f of htmlFiles) {
+    if (baseHtml[f] === null) continue;
     const before = version(baseHtml[f], asset);
     const after = version(headHtml[f], asset);
     if (f === 'index.html') {

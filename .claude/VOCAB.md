@@ -1,6 +1,6 @@
 # VOCAB.md — 新增/修改词汇规范
 
-> 「组内统一画风」的落地流程；改词库前先读这里。
+> 「组内统一画风」的落地流程；改词库前先读这里。以下路径均相对 `games/balloon-game/`（词库 `js/levels.js` 为跨游戏唯一事实源）。
 
 ## 分组
 - 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
@@ -33,7 +33,7 @@
 1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方；依赖 `cwebp` = `brew install webp`，sips/ffmpeg 写不了 WebP），接入 `levels.js` 的 `display`（`.webp` 路径）
 2. 删旧 SVG / 不再引用的资源
 3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
-4. `~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-voices.py` 增量补生成新句语音（新词 ~4 句/词；CosyVoice 有限速会重试）
+4. `~/sisiprojects/ccmamaenglish/.venv/bin/python games/balloon-game/tools/gen-voices.py` 增量补生成新句语音（新词 ~4 句/词；CosyVoice 有限速会重试）
 5. `index.html` 对应 `?v=N` +1；更新 `ARCHITECT.md` / `.claude/CLAUDE.md`（只改结构不写死数字）
 6. 跑 `node --test tests/*.test.js`、`BASE=origin/dev node tools/check-versions.js`、`node tools/check-syntax-compat.js`
 7. 提交（单功能一次 commit，文档同 commit）→ 合入 dev；删临时预览页
