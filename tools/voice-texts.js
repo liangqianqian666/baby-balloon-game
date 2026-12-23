@@ -13,7 +13,7 @@ function loadGameData() {
   vm.runInContext(read('js/levels.js'), ctx);
   vm.runInContext(read('js/config.js'), ctx);
   vm.runInContext(read('js/audio.js'), ctx);
-  return vm.runInContext('({ LEVELS, WORDS, WORD_TAGS, resolveLevelItems, CONFIG, PRAISE_TIERS, splitSentences })', ctx);
+  return vm.runInContext('({ LEVELS, resolveLevelItems, CONFIG, PRAISE_TIERS, splitSentences })', ctx);
 }
 
 function collectTexts() {

@@ -33,15 +33,7 @@ const SpacedRep = {
       const oldData = this._data[oldKey];
       if (!oldData) return;
       const target = this._data[LEGACY_LEVEL_KEYS[oldKey]] || (this._data[LEGACY_LEVEL_KEYS[oldKey]] = {});
-      Object.keys(oldData).forEach(id => {
-        const o = oldData[id];
-        const t = target[id];
-        if (!t) { target[id] = o; return; }
-        t.correct += o.correct || 0;
-        t.wrong += o.wrong || 0;
-        t.streak = Math.max(t.streak || 0, o.streak || 0);
-        t.lastSeen = Math.max(t.lastSeen || 0, o.lastSeen || 0);
-      });
+      Object.keys(oldData).forEach(id => this._mergeEntry(target, id, oldData[id]));
       delete this._data[oldKey];
       changed = true;
     });
@@ -64,21 +56,22 @@ const SpacedRep = {
       Object.keys(LEGACY_RENAMED_ITEMS[levelKey]).forEach(oldId => {
         const entry = levelData[oldId];
         if (!entry) return;
-        const newId = LEGACY_RENAMED_ITEMS[levelKey][oldId];
-        const t = levelData[newId];
-        if (!t) {
-          levelData[newId] = entry;
-        } else {
-          t.correct += entry.correct || 0;
-          t.wrong += entry.wrong || 0;
-          t.streak = Math.max(t.streak || 0, entry.streak || 0);
-          t.lastSeen = Math.max(t.lastSeen || 0, entry.lastSeen || 0);
-        }
+        this._mergeEntry(levelData, LEGACY_RENAMED_ITEMS[levelKey][oldId], entry);
         delete levelData[oldId];
         changed = true;
       });
     });
     if (changed) this._save();
+  },
+
+  // 合并两个进度条目：累计次数取和，连续正确与最近时间取优
+  _mergeEntry(map, id, entry) {
+    const t = map[id];
+    if (!t) { map[id] = entry; return; }
+    t.correct += entry.correct || 0;
+    t.wrong += entry.wrong || 0;
+    t.streak = Math.max(t.streak || 0, entry.streak || 0);
+    t.lastSeen = Math.max(t.lastSeen || 0, entry.lastSeen || 0);
   },
 
   // 记录一次学习结果

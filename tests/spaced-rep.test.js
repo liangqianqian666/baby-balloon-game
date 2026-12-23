@@ -33,7 +33,7 @@ test('迁移表与 LEVELS 一致（旧 key 已删、目标组存在、MOVED 的 
   const RESOLVED = JSON.parse(vm.runInContext('JSON.stringify(Object.fromEntries(Object.keys(LEVELS).map(k => [k, resolveLevelItems(k)])))', ctx));
   const MERGED = vm.runInContext('LEGACY_LEVEL_KEYS', ctx);
   const MOVED = vm.runInContext('LEGACY_MOVED_ITEMS', ctx);
-  const RENAMED = vm.runInContext('JSON.stringify(LEGACY_RENAMED_ITEMS)', ctx) && JSON.parse(vm.runInContext('JSON.stringify(LEGACY_RENAMED_ITEMS)', ctx));
+  const RENAMED = vm.runInContext('LEGACY_RENAMED_ITEMS', ctx);
   const bad = [];
   for (const [oldKey, newKey] of Object.entries(MERGED)) {
     if (LEVELS[oldKey]) bad.push(`旧 key 仍在 LEVELS: ${oldKey}`);

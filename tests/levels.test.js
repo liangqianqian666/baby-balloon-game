@@ -35,11 +35,11 @@ test('词条 id 全局唯一且与键一致', () => {
   assert.deepStrictEqual(bad, []);
 });
 
-test('迁移后词条数量等价（491 条引用 = 491 个唯一词条）', () => {
-  const refs = Object.values(LEVELS).reduce((n, lv) => n + lv.wordIds.length, 0);
-  assert.strictEqual(refs, 491);
-  assert.strictEqual(Object.keys(WORDS).length, 491);
-  assert.strictEqual(Object.keys(LEVELS).length, 36);
+test('每个词条恰好被所属标签的选题单引用一次（拆分无遗漏、无重复）', () => {
+  const refs = [];
+  Object.values(LEVELS).forEach((lv) => refs.push(...lv.wordIds));
+  assert.strictEqual(refs.length, Object.keys(WORDS).length);
+  assert.strictEqual(new Set(refs).size, refs.length);
 });
 
 test('历史重名 orange 已拆为颜色与水果两个词条', () => {

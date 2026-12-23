@@ -1,4 +1,8 @@
 # REFACTORING_TODO.md — 重构台账（已归档）
+## 词库扁平化（2026-12，新台账，见 specs/0001 与 .scratch/shared-vocabulary-bank）
+- [x] Ticket 01：`levels.js` 拆为扁平 `WORDS` + `WORD_TAGS` + 选题单 `LEVELS`（wordIds + 模板）；`WORD_CN` 并入词条 `cn`；`orange` 拆分迁移
+- [ ] Ticket 02–09：见 `.scratch/shared-vocabulary-bank/issues/`
+
 
 > 诊断基准：配置集中化 · GameState 状态机 · 职责分离 · 内存显式销毁。
 > **状态：Task 1–3 已完成（2026-08-03），台账归档**；后续需求请新开台账。

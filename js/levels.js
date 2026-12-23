@@ -1119,7 +1119,7 @@ const LEVEL_CATEGORIES = [
   },
 ];
 
-// 选题单 → 词条对象列表；今日推荐等临时关卡自带 items 时原样返回
+// 今日推荐等临时关卡自带 items，直接用；普通选题单按 wordIds 解析成词条对象
 function resolveLevelItems(levelOrKey) {
   const level = typeof levelOrKey === 'string' ? LEVELS[levelOrKey] : levelOrKey;
   if (!level) return [];
