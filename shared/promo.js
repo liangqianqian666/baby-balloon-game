@@ -36,11 +36,11 @@ const CCmamaPromo = {
       }
       .ccmama-promo strong { font-size: 15px; }
       .ccmama-promo span { font-size: 13px; color: #4a5b7a; }
+      /* 上线前置灰：灰底灰字表示暂时不可用，只显示上线日期 */
       .ccmama-promo .ccmama-promo-cta {
         align-self: flex-start; margin-top: 8px;
-        background: #f5a65b; border: 2px solid #133a73; border-radius: 999px;
-        padding: 6px 14px; font-size: 13px; font-weight: 700; color: #133a73;
-        box-shadow: 0 3px 0 #e2873a;
+        background: #e2e6ee; border: 2px solid #9aa6ba; border-radius: 999px;
+        padding: 6px 14px; font-size: 13px; font-weight: 700; color: #5a6b85;
       }
       .ccmama-promo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(19, 58, 115, .22); }`;
     document.head.appendChild(style);
@@ -61,7 +61,7 @@ const CCmamaPromo = {
       a.href = this.campaignUrl(campaign);
       a.target = '_blank';
       a.rel = 'noopener';
-      a.innerHTML = '<strong>意见反馈</strong><span>陪孩子开口说英语？有反馈或建议，欢迎去 <u>CCmama 英语教练</u> 注册后告诉我们～</span><span class="ccmama-promo-cta">去看看 →</span>';
+      a.innerHTML = '<strong>意见反馈</strong><span>陪孩子开口说英语？有反馈或建议，欢迎去 <u>CCmama 英语教练</u> 注册后告诉我们～</span><span class="ccmama-promo-cta">2027年1月20日上线</span>';
       a.addEventListener('click', () => {
         if (window.goatcounter && window.goatcounter.count) {
           window.goatcounter.count({ path: 'promo-click/' + campaign, title: 'CCmama promo click', event: true });
