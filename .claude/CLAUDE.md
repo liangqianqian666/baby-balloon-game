@@ -3,7 +3,7 @@
 ## 项目概述
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
-- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 隐藏，带 utm + GoatCounter 事件）；只放大厅/家长面板/结算，不放幼儿主画面
+- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效）；只放大厅/家长面板/结算，不放幼儿主画面
 - 当前游戏：`games/pop-balloon/`（气球戳单词）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
@@ -77,7 +77,7 @@ games/sentence-game/
 - **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
-- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，该游戏 `index.html` 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）
+- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，该游戏 `index.html` 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）
 - **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 单测 + 缓存版本检查）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）

@@ -47,3 +47,4 @@ jobs:
             echo "→ $d"
             (cd "$d" && node tools/check-versions.js)
           done
+          node tools/check-shared-versions.js
