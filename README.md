@@ -23,6 +23,7 @@ games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/�
 games/market-game/   迷你点餐 / 超市打包台（自包含：页面/JS/资源/工具/测试/文档/家长页）
 .github/workflows/  CI（游戏检查）+ GitHub Pages 部署
 tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后打 tag）
+tools/ui-smoke.py / tools/difficulty-smoke.py  无头 Chrome UI 冒烟（泡泡枪/经典；三档 × 三游戏 + 付费门 + staging）
 ```
 
 ## 运行
@@ -35,6 +36,8 @@ python3 -m http.server 8080
 > 摄像头必须走 localhost / HTTPS。
 
 全站统一档位 **S1 / S2 / S3**（按本机档案存本机；大厅与三游戏首页共用选择器；`?s=S2` 深链带入；S1/S2 免费、S3 高阶档可试玩 1 局）；详见 `specs/0005-difficulty-tiers.md`。
+
+检查：`node --test tests/*.test.js`（根）+ 各游戏单测 / 语法 / 版本（见 `.claude/CLAUDE.md`）；三档 UI 冒烟 `python3 tools/difficulty-smoke.py`（截图 `/tmp/difficulty-smoke`）。
 
 ## CCmama 推广位
 

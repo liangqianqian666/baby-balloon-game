@@ -176,19 +176,26 @@ class Game {
     const b = new Balloon(pos.x, pos.y, item, radius);
     b.slot = slot;
     b.fadeIn = 0;
+    if (this._pickedFromReflow) b._reflow = true; // 回流词不被干扰项替换覆盖，确保真的再出现
     if (this.preset && this.preset.dwellFrames) b.dwellThreshold = this.preset.dwellFrames;
     this.balloons.push(b);
     return b;
   }
 
-  // 新气球词条：S3 回流队列优先（每次最多 1 个；已在场上的词跳过），否则按当前档词池加权
+  // 新气球词条：S3 回流队列优先（每次最多 1 个；还在场上的词留在队列里等下次），否则按当前档词池加权
   _pickBalloonItem() {
+    this._pickedFromReflow = false;
     if (this.preset && this.preset.reflow && this.reflowQueue.length) {
       const aliveIds = this.balloons.filter(b => !b.popping).map(b => b.item.id);
-      while (this.reflowQueue.length) {
-        const id = this.reflowQueue.shift();
+      for (let i = 0; i < this.reflowQueue.length; i++) {
+        const id = this.reflowQueue[i];
         if (aliveIds.indexOf(id) >= 0) continue;
-        if (WORDS[id]) return WORDS[id];
+        this.reflowQueue.splice(i, 1);
+        if (WORDS[id]) {
+          this._pickedFromReflow = true;
+          return WORDS[id];
+        }
+        break;
       }
     }
     return this._pickNewItem();
@@ -198,7 +205,7 @@ class Game {
   _applyDistractors(target) {
     const mode = this.preset && this.preset.distractorMode;
     if (!mode || !target) return;
-    const others = this.balloons.filter(b => !b.popping && b.item && b.item.id !== target.id);
+    const others = this.balloons.filter(b => !b.popping && b.item && b.item.id !== target.id && !b._reflow);
     if (!others.length) return;
     // 当前专题词池不足时先借同档其他专题的词（allTierItems）
     let pool = this.levelItems.slice();

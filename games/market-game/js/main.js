@@ -45,9 +45,23 @@ function setTrialBadge() {
   badge.hidden = !trial;
 }
 
+// 档位条 / 开始按钮按当前点亮与试玩状态刷新（完成一局或试玩后用）
+function refreshTrack() {
+  if (!hasDifficulty()) return;
+  const tier = Difficulty.current();
+  const track = document.getElementById('tier-track');
+  const startBtn = document.getElementById('btn-start');
+  if (track) Difficulty.mountTrack(track, 'market');
+  if (startBtn) {
+    const acc = Difficulty.access('market', tier);
+    startBtn.textContent = acc === 'locked' ? '试玩已用完 · 去解锁' : (acc === 'trial' ? '试玩这一档 →' : '开始玩 →');
+  }
+}
+
 function renderGame() {
   if (!game) return;
   UI.render(game.snapshot());
+  if (game.state === GameState.IDLE) refreshTrack();
   applyFlash(game.state);
   setTrialBadge();
 }
