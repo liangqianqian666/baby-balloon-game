@@ -587,23 +587,15 @@ function leaveToStart() {
 // 通关后回到开始页（大厅进入的泡泡枪回大厅）；免费/已开通档位玩完一局点亮该档；试玩局不点亮并弹解锁卡
 function startNextLevel() {
   if (typeof Difficulty !== 'undefined') {
-    const tier = Difficulty.current();
-    const acc = Difficulty.access('balloon', tier);
-    if (acc === 'trial') {
-      Difficulty.useTrial('balloon');
+    const r = Difficulty.finishRound('balloon');
+    if (r.trial) {
       homeFlash = '';
       if (shooterEntry) shooterEntry = false; // 试玩结束留在本页展示解锁卡
       leaveToStart();
       Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'trial' });
       return;
     }
-    if (acc === 'free' || acc === 'unlocked') {
-      const res = Difficulty.markDone('balloon');
-      const lv = Difficulty.LEVELS[tier];
-      homeFlash = res.tierComplete
-        ? '完成一局！戳气球的三档闯关全部点亮啦'
-        : `完成一局！${tier} ${lv.name} 这一档已经点亮`;
-    }
+    if (r.flash) homeFlash = r.flash;
   }
   leaveToStart();
 }

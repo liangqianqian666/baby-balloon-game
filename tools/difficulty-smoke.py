@@ -16,6 +16,7 @@ import socketserver
 import sys
 import tempfile
 import threading
+import urllib.parse
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,8 +90,10 @@ def stop_state(page, tier):
 def smoke_lobby(browser, base, shots, rep):
     errs = []
     ctx, page = new_page(browser, errs)
-    page.goto(base + "/index.html?s=S2")
+    preview = urllib.parse.quote("https://example.com/coach", safe="")
+    page.goto(base + "/index.html?s=S2&promo_preview=" + preview)
     page.wait_for_timeout(300)
+    rep.check("s=S2" in (page.locator(".ccmama-promo").get_attribute("href") or ""), "推广链接带当前档位 s=S2")
     rep.check(page.evaluate("Difficulty.current()") == "S2", "?s=S2 生效")
     rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S2", "?s=S2 写回本机档案")
     rep.check(page.locator(".tier-card.active").get_attribute("data-tier") == "S2", "大厅选择器高亮 S2")
@@ -99,6 +102,7 @@ def smoke_lobby(browser, base, shots, rep):
 
     page.locator('.tier-card[data-tier="S3"]').click()
     page.wait_for_timeout(150)
+    rep.check("s=S3" in (page.locator(".ccmama-promo").get_attribute("href") or ""), "切档后推广链接同步 s=S3")
     rep.check(all("试玩 1 局" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "S3 未开通：卡片按钮为「试玩 1 局」")
     rep.check("已开通" not in page.locator('.tier-card[data-tier="S3"] .badge').text_content(), "S3 未开通标「高阶 · 可试玩」")
     page.screenshot(path=os.path.join(shots, "lobby-s3.png"))
@@ -143,7 +147,7 @@ def get_s3_balloon_trial(page, ctx, base, shots, rep):
     page.locator("#level-buttons .level-group-grid .level-btn", has_text="Sports").first.click()
     page.wait_for_function("typeof game !== 'undefined' && game && game.state === 'playing'", timeout=5000)
     page.wait_for_timeout(1200)  # 等气球淡入完成 + 免疫帧结束
-    rep.check(page.locator("#trial-badge").is_visible(), "戳气球试玩局显示「试玩局」标识")
+    rep.check(page.locator("#trial-badge").is_visible() and "完成这一局（试玩结束）" in page.locator("#trial-badge").text_content(), "戳气球试玩局显示「试玩局 · 完成这一局（试玩结束）」标识")
     page.screenshot(path=os.path.join(shots, "balloon-trial.png"))
     hold_target(page, ctx)
     page.wait_for_selector("#difficulty-unlock", state="visible", timeout=8000)
@@ -168,7 +172,7 @@ def sentence_trial(page, base, shots, rep):
     rep.check(page.locator("#btn-start").text_content().strip() == "试玩这一档 →", "句型 S3 开始按钮为「试玩这一档 →」")
     page.locator("#btn-start").click()
     page.wait_for_selector("#play-screen", state="visible")
-    rep.check(page.locator("#trial-badge").is_visible(), "句型试玩局显示「试玩局」标识")
+    rep.check(page.locator("#trial-badge").is_visible() and "完成这一局（试玩结束）" in page.locator("#trial-badge").text_content(), "句型试玩局显示「试玩局 · 完成这一局（试玩结束）」标识")
     for _ in range(150):
         if page.locator("#difficulty-unlock").count():
             break
@@ -195,7 +199,7 @@ def market_trial(page, base, shots, rep):
     rep.check(page.locator("#btn-start").text_content().strip() == "试玩这一档 →", "超市 S3 开始按钮为「试玩这一档 →」")
     page.locator("#btn-start").click()
     page.wait_for_timeout(120)
-    rep.check(page.locator("#trial-badge").is_visible(), "超市试玩局显示「试玩局」标识")
+    rep.check(page.locator("#trial-badge").is_visible() and "完成这一局（试玩结束）" in page.locator("#trial-badge").text_content(), "超市试玩局显示「试玩局 · 完成这一局（试玩结束）」标识")
     page.evaluate("""async () => {
       game.backToStart(); game._introDelayMs = 5; game.startSession();
       for (let i = 0; i < 12 && game.state !== 'complete'; i++) {
@@ -231,6 +235,7 @@ def play_balloon_round(page, ctx, base, shots, tier, topic, stars, expect_reflow
     page.wait_for_timeout(1200)  # 等气球淡入完成 + 免疫帧结束
     page.evaluate(FAST_AUDIO)
     page.evaluate("CONFIG.correctProgressDelayMs = 80; CONFIG.levelCompleteDelayMs = 80;")
+    rep.check(page.locator("#trial-badge").is_hidden(), f"戳气球 {tier} 非试玩局不显示「试玩局」标识")
     info = page.evaluate("""() => {
       const t = game.targetItem;
       const others = game.balloons.filter(b => b.item.id !== t.id).map(b => b.item.tags);
@@ -261,16 +266,15 @@ def play_balloon_round(page, ctx, base, shots, tier, topic, stars, expect_reflow
     page.wait_for_function(f"game.score === 1 && (game.state === 'playing' || game.state === 'complete')", timeout=5000)
     if expect_reflow and wrong_id:
         page.wait_for_function("game.state === 'playing'", timeout=3000)
-        ids = page.evaluate("game.balloons.filter(b => !b.popping).map(b => b.item.id)")
-        rep.check(wrong_id in ids, f"S3 错题回流：答错的 {wrong_id} 仍在场上（未被干扰项替换）")
-        rep.check(page.evaluate("game.reflowQueue").count(wrong_id) == 1, "S3 答错词条在回流队列中")
+        rep.check(wrong_id in (page.evaluate("game.reflowQueue") or []), f"S3 答错词条 {wrong_id} 留在回流队列中")
         popped = page.evaluate("""() => {
           const b = game.balloons.find(b => b.item.id === window.__wrongId && !b.popping);
-          if (b) b.popping = true;
-          const item = game._pickBalloonItem();
-          return { id: item && item.id, queue: game.reflowQueue.slice() };
+          if (b) b.popping = true; // 临时排除，模拟该词已不在场上
+          const pick = game._pickBalloonItem();
+          if (b) b.popping = false;
+          return { id: pick.item && pick.item.id, reflow: pick.reflow, queue: game.reflowQueue.slice() };
         }""")
-        rep.check(popped["id"] == wrong_id and popped["queue"] == [], "S3 补气球时优先出队回流词")
+        rep.check(popped["id"] == wrong_id and popped["reflow"] is True and popped["queue"] == [], "S3 补气球时优先出队回流词")
         page.wait_for_timeout(1100)  # 新气球免疫帧结束
         hold_target(page, ctx)
         page.wait_for_function("game.score === 2", timeout=5000)

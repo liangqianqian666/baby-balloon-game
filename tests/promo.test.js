@@ -53,6 +53,19 @@ test('promo.js：有 Difficulty 时推广链接附当前档位 s=，保留 utm �
   assert.strictEqual(new URL(promo.campaignUrl('s3_unlock')).searchParams.get('s'), 'S3');
 });
 
+test('promo.js：切档后 refresh 同步更新已挂载链接的 s=（不刷页）', () => {
+  const { promo, Difficulty } = load();
+  promo.PROMO_URL = 'https://example.com/coach';
+  Difficulty.set('S1');
+  // 模拟 mount 写入的条目，验证 refresh 重新计算 campaignUrl
+  const el = { href: '' };
+  promo._mounted = [{ el, campaign: 'hub', link: true }];
+  Difficulty.set('S2');
+  promo.refresh();
+  assert.strictEqual(new URL(el.href).searchParams.get('s'), 'S2');
+  assert.strictEqual(new URL(el.href).searchParams.get('utm_campaign'), 'hub');
+});
+
 test('promo.js：无 Difficulty 时行为不变（不带 s=）', () => {
   const { promo } = load({ withDifficulty: false });
   promo.PROMO_URL = 'https://example.com/coach';

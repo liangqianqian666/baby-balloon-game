@@ -45,7 +45,7 @@ games/market-game/
 | game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、`getResult()`、`playAgain()`、`backToStart()`；`preset`（qtyRange/templates/introDelayMs/wrongReflow）按局生效；S3 错题回流 `_applyReflow`（下一单换成点错商品） | `GameState` `CueKind` `Game` |
 | summary.js | 家长页结算摘要格式化（统计 + 每单单复数文案/对错说明） | `summarizeResult` |
 | ui.js | DOM 渲染垫片（只读快照）：气泡/坑位（空坑位用 slot.svg）/结账按钮/反馈/温和提示/完成画面/动画线索；货架按候选池构建 | `UI` |
-| main.js | 初始化（`Difficulty.resolve(?s=)`）、首页档位条 `tier-track` + 当前档说明 + 按档商品池（`?items=` ∩ 档位池）与货架、speaker/preload 接 Game、`onComplete` 透传 + `markDone` 点亮 / 试玩不点亮、事件绑定（重玩/返回；家长入口是静态链接）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
+| main.js | 初始化（`Difficulty.resolve(?s=)`）、首页档位条 `tier-track` + 当前档说明 + 按档商品池（`?items=` ∩ 档位池）与货架、speaker/preload 接 Game、`onComplete` 透传 + `Difficulty.finishRound('market')` 点亮 / 试玩不点亮；回首页 `refreshTrack` 重绘档位条与开始按钮、事件绑定（重玩/返回；家长入口是静态链接）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
 1. 加载：`Difficulty.resolve({search})` 取当前档（`?s=` 写回本机档案）→ 预设 `Difficulty.preset('market', tier)` → 商品池 = `resolveMarketPool(parseItemsParam(search), tierItemIds(preset.itemTiers))` → `UI.init` / `AudioManager.init` → `new Game({ speaker, onChange, onComplete, itemIds, preset })` → 档位条 `Difficulty.mountTrack('market')` + 按商品池构建货架 → 渲染开始画面

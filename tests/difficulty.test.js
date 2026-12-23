@@ -256,6 +256,43 @@ test('试玩按档案隔离，开通不按档案（本机）', () => {
   assert.strictEqual(D.access('balloon', 'S3'), 'unlocked'); // 开通本机共享
 });
 
+test('finishRound：免费/已开通点亮并返回提示文案；试玩 useTrial 不点亮并标记 trial', () => {
+  const { D } = load();
+  D.set('S1');
+  let r = plain(D.finishRound('balloon'));
+  assert.deepStrictEqual(r, { trial: false, changed: true, tierComplete: false, flash: '完成一局！S1 启蒙 这一档已经点亮' });
+  assert.strictEqual(D.journey().S1.balloon, true);
+  D.set('S2');
+  r = plain(D.finishRound('balloon'));
+  assert.strictEqual(r.flash, '完成一局！S2 基础 这一档已经点亮');
+  // S3 未开通：试玩
+  D.set('S3');
+  r = plain(D.finishRound('balloon'));
+  assert.deepStrictEqual(r, { trial: true, changed: false, tierComplete: false, flash: '' });
+  assert.strictEqual(D.journey().S3.balloon, false);
+  assert.strictEqual(D.access('balloon', 'S3'), 'locked');
+  // 开通后 S3 正常点亮并提示三档全亮
+  D.unlock('S3');
+  r = plain(D.finishRound('balloon'));
+  assert.strictEqual(r.trial, false);
+  assert.strictEqual(r.tierComplete, true);
+  assert.strictEqual(r.flash, '完成一局！戳气球的三档闯关全部点亮啦');
+  // 试玩已用再 finishRound：不再 trial，也不点亮
+  const { D: D2 } = load();
+  D2.set('S3');
+  D2.useTrial('market');
+  r = plain(D2.finishRound('market'));
+  assert.deepStrictEqual(r, { trial: false, changed: false, tierComplete: false, flash: '' });
+});
+
+test('startLabel：三态按钮文案', () => {
+  const { D } = load();
+  assert.strictEqual(D.startLabel('free'), '开始玩 →');
+  assert.strictEqual(D.startLabel('unlocked'), '开始玩 →');
+  assert.strictEqual(D.startLabel('trial'), '试玩这一档 →');
+  assert.strictEqual(D.startLabel('locked'), '试玩已用完 · 去解锁');
+});
+
 test('unlockUrl：本地 ?promo_preview= 下带 utm_campaign=s3_unlock&s=S3 与 utm_source/medium', () => {
   const { D } = load({
     hostname: 'localhost',

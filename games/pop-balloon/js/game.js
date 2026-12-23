@@ -171,34 +171,31 @@ class Game {
       if (slot === -1) return null; // 四槽全满不应发生，保底不叠加
     }
     const pos = this._getCirclePosition(slot, this.balloonCount);
-    const item = this._pickBalloonItem();
+    const picked = this._pickBalloonItem();
     const radius = this.inputMode === 'touch' ? CONFIG.balloonRadiusTouch : CONFIG.balloonRadius;
-    const b = new Balloon(pos.x, pos.y, item, radius);
+    const b = new Balloon(pos.x, pos.y, picked.item, radius);
     b.slot = slot;
     b.fadeIn = 0;
-    if (this._pickedFromReflow) b._reflow = true; // 回流词不被干扰项替换覆盖，确保真的再出现
+    if (picked.reflow) b._reflow = true; // 回流词不被干扰项替换覆盖，确保真的再出现
     if (this.preset && this.preset.dwellFrames) b.dwellThreshold = this.preset.dwellFrames;
     this.balloons.push(b);
     return b;
   }
 
   // 新气球词条：S3 回流队列优先（每次最多 1 个；还在场上的词留在队列里等下次），否则按当前档词池加权
+  // 返回 { item, reflow }：reflow=true 表示来自回流队列
   _pickBalloonItem() {
-    this._pickedFromReflow = false;
     if (this.preset && this.preset.reflow && this.reflowQueue.length) {
       const aliveIds = this.balloons.filter(b => !b.popping).map(b => b.item.id);
       for (let i = 0; i < this.reflowQueue.length; i++) {
         const id = this.reflowQueue[i];
         if (aliveIds.indexOf(id) >= 0) continue;
         this.reflowQueue.splice(i, 1);
-        if (WORDS[id]) {
-          this._pickedFromReflow = true;
-          return WORDS[id];
-        }
+        if (WORDS[id]) return { item: WORDS[id], reflow: true };
         break;
       }
     }
-    return this._pickNewItem();
+    return { item: this._pickNewItem(), reflow: false };
   }
 
   // 选定目标后按干扰项策略替换其余气球（不重播动画）：跨类 / 同类 / 形近近音

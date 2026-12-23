@@ -34,7 +34,7 @@ freegame/
 | levels.js | 扁平词库（词条 en/label/cn/tags/媒体）+ 受控标签表 + 选题单（显式 wordIds + prompt/correctSay/wrongSay 模板）+ 专题导航（首页两级分组：`LEVEL_GROUPS` 大类 → `LEVEL_CATEGORIES` 专题；图标均为 `assets/icons/levels/*.svg`）+ 词条分档（`TIER_DEFAULTS` 专题默认档 + `TIER_EXCEPTIONS` 词条例外；`resolveLevelItems(level, tier)` 按档过滤，不传档同历史；`pickDistractors(pool, target, mode, count, rng)` 干扰项三策略 cross/same/similar + 降级） | `WORDS` `WORD_TAGS` `LEVELS` `LEVEL_CATEGORIES` `LEVEL_GROUPS` `resolveLevelItems` `TIER_DEFAULTS` `TIER_EXCEPTIONS` `wordTier` `allTierItems` `pickDistractors` |
 | spaced-rep.js | 记录/掌握度/遗忘权重选题 + 今日推荐混合词池（`buildTodayLevel(tier)` 按档过滤，进度按 item 的 `_levelKey` 写回原组） | `SpacedRep` |
 | shooter.js | 泡泡枪纯逻辑（无 DOM/Canvas）：瞄准角与平滑转向、单发状态机（aiming→flying→landed，锁定）、飞行位置与拖尾、宽容点选气球、三路分类 | `Shooter` |
-| game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式与玩法模式（shooter 炮台/单发/水花/三路结算）、短按提示；`setLevel` 克隆关卡挂 `tier` 并读 `Difficulty.preset('balloon', tier)`；选词/补球/选目标只在当前档词池内；档位旋钮：选定目标后 `_applyDistractors` 替换干扰项、提示帧/中文提示显隐、停留帧、泡泡枪容错倍率、S3 错题回流队列 `reflowQueue`（补球优先出队，回首页清空） | `GameState` `Game` |
+| game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式与玩法模式（shooter 炮台/单发/水花/三路结算）、短按提示；`setLevel` 克隆关卡挂 `tier` 并读 `Difficulty.preset('balloon', tier)`；选词/补球/选目标只在当前档词池内；档位旋钮：选定目标后 `_applyDistractors` 替换干扰项、提示帧/中文提示显隐、停留帧、泡泡枪容错倍率、S3 错题回流队列 `reflowQueue`（补球优先出队、仍在场则留队；回流球 `_reflow` 不被干扰项替换；回首页清空） | `GameState` `Game` |
 | render.js | 纯渲染（品牌场景/星星瓶/气球/特效/水花/泡泡枪飞行泡泡与 SVG 炮台 `assets/icons/ui/cannon-*.svg`/提示文字）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 手掌光标 + 连击光环拖尾 | `HandCursor` |

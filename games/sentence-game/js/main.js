@@ -131,10 +131,8 @@ function finishRound() {
   const built = session ? session.built.slice() : [];
   let settleFlash = '';
   if (hasDifficulty()) {
-    const tier = Difficulty.current();
-    const acc = Difficulty.access('sentence', tier);
-    if (acc === 'trial') {
-      Difficulty.useTrial('sentence');
+    const r = Difficulty.finishRound('sentence');
+    if (r.trial) {
       homeFlash = '';
       session = null;
       UI.show('home');
@@ -142,13 +140,9 @@ function finishRound() {
       Difficulty.showUnlockCard({ gameId: 'sentence', reason: 'trial' });
       return;
     }
-    if (acc === 'free' || acc === 'unlocked') {
-      const res = Difficulty.markDone('sentence');
-      const lv = Difficulty.LEVELS[tier];
-      homeFlash = res.tierComplete
-        ? '完成一局！句型拼图的三档闯关全部点亮啦'
-        : `完成一局！${tier} ${lv.name} 这一档已经点亮`;
-      settleFlash = homeFlash;
+    if (r.flash) {
+      homeFlash = r.flash;
+      settleFlash = r.flash;
     }
   }
   setSettleFlash(settleFlash);
@@ -181,10 +175,7 @@ function refreshHome() {
   const flash = document.getElementById('home-flash');
   if (track) Difficulty.mountTrack(track, 'sentence');
   if (desc) desc.textContent = tierDesc(tier);
-  if (startBtn) {
-    const acc = Difficulty.access('sentence', tier);
-    startBtn.textContent = acc === 'locked' ? '试玩已用完 · 去解锁' : (acc === 'trial' ? '试玩这一档 →' : '开始玩 →');
-  }
+  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('sentence', tier));
   if (modeButtons) modeButtons.style.display = 'none';
   if (startCard) startCard.hidden = false;
   if (flash) { flash.hidden = !homeFlash; flash.textContent = homeFlash || ''; }

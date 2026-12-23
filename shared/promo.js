@@ -51,10 +51,13 @@ const CCmamaPromo = {
     document.head.appendChild(style);
   },
 
+  _mounted: [],
+
   mount() {
     const slots = document.querySelectorAll('[data-promo]');
     if (!slots.length) return;
     this._injectStyle();
+    this._mounted = [];
     slots.forEach((slot) => {
       const campaign = slot.dataset.promo || 'hub';
       const href = this.campaignUrl(campaign);
@@ -75,6 +78,19 @@ const CCmamaPromo = {
         });
       }
       slot.appendChild(el);
+      this._mounted.push({ el: el, campaign: campaign, link: !!href });
+    });
+    // 档位切换后同步推广链接里的 s=（保留 utm）
+    if (typeof Difficulty !== 'undefined' && Difficulty && typeof Difficulty.onChange === 'function') {
+      Difficulty.onChange(() => this.refresh());
+    }
+  },
+
+  refresh() {
+    this._mounted.forEach((entry) => {
+      if (!entry.link) return;
+      const href = this.campaignUrl(entry.campaign);
+      if (href) entry.el.href = href;
     });
   },
 };

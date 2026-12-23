@@ -265,6 +265,34 @@ const Difficulty = {
     return { changed: changed, tierComplete: tierComplete };
   },
 
+  // 一局结束结算：试玩 → useTrial（不点亮）并标记 trial；免费/已开通 → markDone 点亮并给出提示文案
+  finishRound(gameId) {
+    const tier = this.current();
+    const acc = this.access(gameId, tier);
+    if (acc === 'trial') {
+      this.useTrial(gameId);
+      return { trial: true, changed: false, tierComplete: false, flash: '' };
+    }
+    if (acc === 'free' || acc === 'unlocked') {
+      const res = this.markDone(gameId);
+      const lv = this.LEVELS[tier];
+      const names = { balloon: '戳气球', sentence: '句型拼图', market: '迷你超市' };
+      const name = names[gameId] || gameId;
+      const flash = res.tierComplete
+        ? `完成一局！${name}的三档闯关全部点亮啦`
+        : `完成一局！${tier} ${lv.name} 这一档已经点亮`;
+      return { trial: false, changed: res.changed, tierComplete: res.tierComplete, flash: flash };
+    }
+    return { trial: false, changed: false, tierComplete: false, flash: '' };
+  },
+
+  // 游戏首页开始按钮文案（三游戏共用）
+  startLabel(access) {
+    if (access === 'locked') return '试玩已用完 · 去解锁';
+    if (access === 'trial') return '试玩这一档 →';
+    return '开始玩 →';
+  },
+
   // ---- DOM 挂件（大厅选择器 / 游戏首页档位条 / 解锁卡） ----
 
   _injectStyle() {
@@ -317,6 +345,7 @@ const Difficulty = {
       .tier-stats { font-size: 12px; color: #a7c8f2; text-align: center; margin: -6px 0 14px; line-height: 1.5; }
       .tier-desc { font-size: 12.5px; color: #4a5b7a; line-height: 1.6; text-align: center; margin: 0 0 10px; }
       .trial-badge-row { display: flex; justify-content: center; margin-bottom: 8px; }
+      .trial-badge[hidden], .game-trial-badge[hidden], .diff-flash[hidden] { display: none !important; }
       .game-trial-badge { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; box-shadow: 0 2px 0 rgba(19,58,115,.2); }
       .start-card { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
       .start-card .mode-btn { width: 100%; }

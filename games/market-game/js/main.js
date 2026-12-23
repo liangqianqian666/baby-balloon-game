@@ -25,10 +25,6 @@ function computePool(preset) {
   return resolveMarketPool(parseItemsParam(location.search), tierPool);
 }
 
-function upgradePool(pool) {
-  return pool && pool.length ? pool : parseItemsParam(location.search);
-}
-
 function applyFlash(state) {
   const home = document.getElementById('home-flash');
   const complete = document.getElementById('complete-flash');
@@ -52,10 +48,7 @@ function refreshTrack() {
   const track = document.getElementById('tier-track');
   const startBtn = document.getElementById('btn-start');
   if (track) Difficulty.mountTrack(track, 'market');
-  if (startBtn) {
-    const acc = Difficulty.access('market', tier);
-    startBtn.textContent = acc === 'locked' ? '试玩已用完 · 去解锁' : (acc === 'trial' ? '试玩这一档 →' : '开始玩 →');
-  }
+  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('market', tier));
 }
 
 function renderGame() {
@@ -70,21 +63,15 @@ function handleComplete(result) {
   MarketTransport.complete(result);
   if (game) applyFlash(game.state);
   if (!hasDifficulty()) return;
-  const tier = Difficulty.current();
-  const acc = Difficulty.access('market', tier);
-  if (acc === 'trial') {
-    Difficulty.useTrial('market');
+  const r = Difficulty.finishRound('market');
+  if (r.trial) {
     homeFlash = '';
     if (game && game.state === GameState.COMPLETE) game.backToStart();
     Difficulty.showUnlockCard({ gameId: 'market', reason: 'trial' });
     return;
   }
-  if (acc === 'free' || acc === 'unlocked') {
-    const res = Difficulty.markDone('market');
-    const lv = Difficulty.LEVELS[tier];
-    homeFlash = res.tierComplete
-      ? '完成一局！迷你超市的三档闯关全部点亮啦'
-      : `完成一局！${tier} ${lv.name} 这一档已经点亮`;
+  if (r.flash) {
+    homeFlash = r.flash;
     if (game) applyFlash(game.state);
   }
 }
@@ -128,10 +115,7 @@ function refreshHome() {
   const startBtn = document.getElementById('btn-start');
   if (track) Difficulty.mountTrack(track, 'market');
   if (desc) desc.textContent = tierDesc(tier);
-  if (startBtn) {
-    const acc = Difficulty.access('market', tier);
-    startBtn.textContent = acc === 'locked' ? '试玩已用完 · 去解锁' : (acc === 'trial' ? '试玩这一档 →' : '开始玩 →');
-  }
+  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('market', tier));
   buildGame(currentPool, currentPreset);
   renderGame();
   applyFlash(GameState.IDLE);
@@ -179,8 +163,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
     refreshHome();
   } else {
-    const pool = upgradePool(null);
-    buildGame(pool, null);
+    buildGame(parseItemsParam(location.search), null);
     renderGame();
   }
 });
