@@ -5,6 +5,7 @@ let renderer;
 let rafId = null; // 主循环句柄：显式 start/stop，首页不空转
 let inputMode = 'camera'; // 输入模式：camera=桌面挥手/鼠标，touch=移动端手指戳
 let levelScreenView = 'home'; // 选关屏视图：home=开始页，shooter=泡泡枪版选主题页
+let shooterEntry = false; // 从大厅「泡泡枪打气球」卡进入（?shooter=1）：返回/通关回大厅
 
 // 兼容旧代码：LearningTracker 指向 SpacedRep
 const LearningTracker = {
@@ -57,6 +58,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 输入模式：手机/平板手指戳，桌面摄像头挥手（?input= 可覆盖）
   inputMode = detectInputMode();
+  shooterEntry = new URLSearchParams(location.search).get('shooter') === '1';
 
   // 从 localStorage 恢复通关星星数
   const savedStars = localStorage.getItem('starsToWin');
@@ -68,17 +70,17 @@ window.addEventListener('DOMContentLoaded', () => {
   initStarsToggle();
   initKeyboardNav();
   VocabPreview.init();
-  showLevelSelect();
+  showLevelSelect(shooterEntry ? 'shooter' : 'home');
 
-  // 泡泡枪选主题页 → 返回开始页
-  document.getElementById('shooter-back-btn').addEventListener('click', () => showLevelSelect('home'));
+  // 泡泡枪选主题页 → 返回（大厅卡进入回大厅，否则回气球开始页）
+  document.getElementById('shooter-back-btn').addEventListener('click', () => leaveToStart());
 
   // 游戏中按钮
   document.getElementById('btn-back').addEventListener('click', () => {
     // 回首页先进 IDLE：暂停游戏更新，避免画布隐藏后仍持续消耗
     if (game) game.setState(GameState.IDLE);
     stopLoop(); // 渲染循环同步停止
-    showLevelSelect('home');
+    leaveToStart();
   });
   document.getElementById('btn-skip').addEventListener('click', () => {
     // 随机选一个不同的关卡
@@ -505,9 +507,18 @@ function initStarsToggle() {
   }, { passive: false });
 }
 
-// 通关后回到开始页（泡泡枪与经典一致）
-function startNextLevel() {
+// 回上一级：大厅卡进入的泡泡枪回大厅，其他回气球开始页
+function leaveToStart() {
+  if (shooterEntry) {
+    location.href = '../../index.html';
+    return;
+  }
   showLevelSelect('home');
+}
+
+// 通关后回到开始页（大厅进入的泡泡枪回大厅）
+function startNextLevel() {
+  leaveToStart();
 }
 
 // 首页键盘导航

@@ -24,7 +24,7 @@ freegame/
 - **代际守卫 + 定时器驱动推进**：`roundId` 切关自增，过期回调作废；定时器统一 `_setTimeout` 托管，切关/回首页/销毁清空；答对推进由自有定时器驱动（`correctProgressDelayMs`），与 TTS 回调完全解耦；补气球槽位防撞兜底（重叠不可能）
 - **生命周期配对**：init↔destroy（Game.destroy / Camera.stop / Analytics.flush）；rAF `startLoop/stopLoop`；`pagehide` 统一拆除
 - **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、仅首指映射光标（双指不参与操作），命中仍是停留判定；禁页面捏合缩放（touch-action + gesturestart）
-- **双视图选关**：`levelScreenView`（home 开始页 / shooter 泡泡枪版选主题页）— 同一 `#level-screen`，标题/返回/输入提示随视图切换，主题列表、档案、星星、词汇预览共用；开始页触屏多一张「泡泡枪打气球」入口卡
+- **双视图选关**：`levelScreenView`（home 开始页 / shooter 泡泡枪版选主题页）— 同一 `#level-screen`，标题/返回/输入提示随视图切换，主题列表、档案、星星、词汇预览共用；开始页触屏多一张「泡泡枪打气球」入口卡；大厅卡 `?shooter=1` 直达 shooter 视图，返回/通关回大厅（`leaveToStart`）
 - **双玩法模式**：`game.playMode`（classic 经典戳戳 / shooter 泡泡枪）；shooter 仅触屏入口进入，跳过经典停留命中与蓄力，炮台状态（`game.turret`）由 CONFIG.shooter 参数驱动
 
 ## 文件职责表

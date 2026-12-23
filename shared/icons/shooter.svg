@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bubble Shooter!">
+  <g stroke="#133a73" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="17" cy="52" r="6" fill="#fffdf8"/>
+    <circle cx="47" cy="52" r="6" fill="#fffdf8"/>
+    <path d="M10 49 V36 A22 22 0 0 1 54 36 V49 Z" fill="#f5a65b"/>
+    <path d="M27 34 L25 14 H39 L37 34 Z" fill="#a7c8f2"/>
+    <circle cx="32" cy="12" r="5.5" fill="#fbe08a"/>
+    <circle cx="32" cy="38" r="7" fill="#a7c8f2"/>
+    <circle cx="29.5" cy="35.5" r="2" fill="#fffdf8" stroke="none"/>
+    <circle cx="47" cy="13" r="4" fill="#a7c8f2"/>
+    <circle cx="54" cy="6" r="2.2" fill="#fbe08a" stroke="none"/>
+  </g>
+</svg>

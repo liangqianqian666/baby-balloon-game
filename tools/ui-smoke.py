@@ -113,6 +113,29 @@ def smoke_touch(browser, base, shots, rep):
     ctx.close()
 
 
+def smoke_lobby(browser, base, shots, rep):
+    """大厅（触屏 390×844）：泡泡枪卡可见 → 直达泡泡枪选主题页 → 返回回大厅。"""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+    errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto(base + "/index.html")
+    page.wait_for_timeout(300)
+    card = page.locator("#card-shooter")
+    rep.check(card.is_visible(), "大厅触屏显示泡泡枪卡")
+    page.screenshot(path=os.path.join(shots, "lobby.png"))
+    card.click()
+    page.wait_for_selector("#shooter-back-btn", state="visible")
+    page.wait_for_timeout(200)
+    rep.check("shooter=1" in page.url, "大厅卡带 ?shooter=1 进入")
+    rep.check(page.locator("#level-title").text_content() == "泡泡枪打气球", "大厅卡直达泡泡枪版选主题页")
+    page.locator("#shooter-back-btn").click()
+    page.wait_for_selector("#card-shooter")
+    rep.check("pop-balloon" not in page.url, "泡泡枪选主题页返回回大厅")
+    rep.check(not errs, f"大厅流程无页面报错 {errs}")
+    ctx.close()
+
+
 def smoke_ipad(browser, base, shots, rep):
     """1180×820 触屏 iPad 横屏：泡泡枪网格不与炮台重叠。"""
     ctx = browser.new_context(viewport={"width": 1180, "height": 820}, has_touch=True, is_mobile=True)
@@ -133,6 +156,9 @@ def smoke_desktop(browser, base, rep):
     page.goto(base + BALLOON + "?input=camera")
     page.wait_for_timeout(400)
     rep.check(page.locator("#shooter-entry-card").count() == 0, "电脑端隐藏泡泡枪入口卡")
+    page.goto(base + "/index.html")
+    page.wait_for_timeout(300)
+    rep.check(not page.locator("#card-shooter").is_visible(), "电脑端大厅隐藏泡泡枪卡")
     ctx.close()
 
 
@@ -148,6 +174,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, channel="chrome")
             smoke_touch(browser, base, args.shots, rep)
+            smoke_lobby(browser, base, args.shots, rep)
             smoke_ipad(browser, base, args.shots, rep)
             smoke_desktop(browser, base, rep)
             browser.close()
