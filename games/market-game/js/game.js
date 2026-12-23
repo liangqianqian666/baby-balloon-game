@@ -16,13 +16,11 @@ const GameState = {
 };
 
 class Game {
-  constructor(options) {
-    const opts = options || {};
+  constructor() {
     this.state = GameState.IDLE;
     this.order = null;
     this.filled = 0;
     this.checkoutFeedback = [];
-    this._makeOrder = opts.makeOrder || makeOrder;
   }
 
   // 状态机唯一入口：非法转换拦截并返回 false
@@ -35,7 +33,7 @@ class Game {
 
   startSession() {
     if (this.state !== GameState.IDLE) return false;
-    this.order = this._makeOrder();
+    this.order = makeOrder();
     this.filled = 0;
     this.checkoutFeedback = [];
     return this.setState(GameState.ORDER_INTRO);

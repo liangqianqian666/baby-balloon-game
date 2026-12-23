@@ -4,16 +4,10 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-
-const root = path.join(__dirname, '..');
+const { root, loadSources } = require('./load');
 
 function loadData() {
-  const ctx = {};
-  vm.createContext(ctx);
-  for (const f of ['js/config.js', 'js/catalog.js', 'js/orders.js']) {
-    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-  }
-  return ctx;
+  return loadSources(['js/catalog.js', 'js/orders.js']);
 }
 
 test('apple 词条带单复数/冠词/中文释义与存在的 SVG 资源', () => {

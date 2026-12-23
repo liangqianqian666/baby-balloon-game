@@ -1,23 +1,11 @@
 // 游戏状态机单测：在 Node vm 中加载真实源码，只通过公共动作与快照断言外部行为
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-
-const root = path.join(__dirname, '..');
-
-function loadGame() {
-  const ctx = { console };
-  vm.createContext(ctx);
-  for (const f of ['js/config.js', 'js/catalog.js', 'js/orders.js', 'js/game.js']) {
-    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-  }
-  return ctx;
-}
+const { loadSources } = require('./load');
 
 function freshGame() {
-  const ctx = loadGame();
+  const ctx = loadSources(['js/config.js', 'js/catalog.js', 'js/orders.js', 'js/game.js']);
   return vm.runInContext('new Game()', ctx);
 }
 

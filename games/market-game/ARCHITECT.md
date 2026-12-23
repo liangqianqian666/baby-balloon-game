@@ -17,7 +17,7 @@ games/market-game/
 ├── assets/
 │   ├── brand/                    # CCmama 徽章 + 字标（自包含副本）
 │   └── images/                   # items/ 商品 SVG · customers/ 动物顾客 SVG
-├── tests/                        # catalog · game · syntax-compat 数据/状态机/工具守卫单测
+├── tests/                        # catalog · game · syntax-compat · check-versions 单测（load.js 共用 vm 加载器）
 └── SPEC.md / README.md
 ```
 

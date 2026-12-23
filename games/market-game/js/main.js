@@ -44,5 +44,4 @@ window.addEventListener('DOMContentLoaded', () => {
   renderGame();
 });
 
-// 页面退出：清掉挂起的开场定时器
 window.addEventListener('pagehide', clearIntroTimer);
