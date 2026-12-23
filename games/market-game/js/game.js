@@ -1,4 +1,4 @@
-// game.js — 显式状态机与游戏逻辑（纯逻辑，依赖注入：rng / scheduler / speaker）
+// game.js — 显式状态机与游戏逻辑（纯逻辑，依赖注入：rng / scheduler / speaker / onChange）
 
 const GameState = {
   IDLE: 'idle',
@@ -17,6 +17,16 @@ const GameState = {
   },
 };
 
+const CueKind = {
+  WRONG: 'wrong',
+  FULL: 'full',
+  REPLAY: 'replay',
+};
+
+function copyCue(cue) {
+  return cue ? { kind: cue.kind, itemId: cue.itemId, text: cue.text, seq: cue.seq } : null;
+}
+
 class Game {
   constructor(options) {
     const opts = options || {};
@@ -26,6 +36,7 @@ class Game {
       clearTimeout: (id) => clearTimeout(id),
     };
     this._speaker = opts.speaker || { speak: () => {}, stop: () => {} };
+    this._onChange = opts.onChange || null;
     this.state = GameState.IDLE;
     this.orders = [];
     this.orderIndex = 0;
@@ -40,6 +51,21 @@ class Game {
     this._timers = new Set();  // 托管定时器：切单/回首页/销毁统一清空
   }
 
+  _notify() {
+    if (this._onChange) this._onChange();
+  }
+
+  _resetSession() {
+    this.orders = [];
+    this.orderIndex = 0;
+    this.order = null;
+    this.filled = 0;
+    this.wrongTaps = 0;
+    this.checkoutFeedback = [];
+    this.cue = null;
+    this.results = [];
+  }
+
   // 状态机唯一入口：非法转换拦截并返回 false
   setState(next) {
     const allowed = GameState.TRANSITIONS[this.state] || [];
@@ -49,15 +75,9 @@ class Game {
       this.orderId += 1;
       this._clearTimers();
       this._speaker.stop();
-      this.orders = [];
-      this.orderIndex = 0;
-      this.order = null;
-      this.filled = 0;
-      this.wrongTaps = 0;
-      this.checkoutFeedback = [];
-      this.cue = null;
-      this.results = [];
+      this._resetSession();
     }
+    this._notify();
     return true;
   }
 
@@ -119,7 +139,8 @@ class Game {
   tapItem(itemId) {
     if (!this.order) return false;
     if (this.state === GameState.READY) {
-      this._setCue('full', itemId, '');
+      this._setCue(CueKind.FULL, itemId, '');
+      this._notify();
       return false;
     }
     if (this.state !== GameState.PICKING) return false;
@@ -130,24 +151,32 @@ class Game {
       if (!tapped) return false;
       this.wrongTaps += 1;
       const text = PHRASES.wrongHint(tapped);
-      this._setCue('wrong', itemId, text);
+      this._setCue(CueKind.WRONG, itemId, text);
       this._speaker.speak(text);
+      this._notify();
       return false;
     }
     if (this.filled >= line.qty) return false;
     this.filled += 1;
     this.cue = null;
-    if (this.filled === line.qty) this.setState(GameState.READY);
+    if (this.filled === line.qty) {
+      this.setState(GameState.READY);
+    } else {
+      this._notify();
+    }
     return true;
   }
 
   replayOrder() {
     if (!this.order) return false;
-    const s = this.state;
-    if (s !== GameState.ORDER_INTRO && s !== GameState.PICKING && s !== GameState.READY) return false;
+    const state = this.state;
+    if (state !== GameState.ORDER_INTRO && state !== GameState.PICKING && state !== GameState.READY) {
+      return false;
+    }
     const text = orderText(this.order);
-    this._setCue('replay', null, '');
+    this._setCue(CueKind.REPLAY, null, '');
     this._speaker.speak(text);
+    this._notify();
     return true;
   }
 
@@ -155,7 +184,6 @@ class Game {
     if (this.state !== GameState.READY || !this.order) return false;
     const line = this.order.lines[0];
     this.checkoutFeedback = checkoutPhrases(this._rng);
-    if (!this.setState(GameState.CHECKOUT)) return false;
     this.cue = null;
     this.results.push({
       lines: [{ itemId: line.itemId, qty: line.qty }],
@@ -163,6 +191,7 @@ class Game {
       wrongTaps: this.wrongTaps,
       firstTry: this.wrongTaps === 0,
     });
+    if (!this.setState(GameState.CHECKOUT)) return false;
     this._speaker.speak(this.checkoutFeedback.join(' '));
     this._schedule(() => {
       if (this.state === GameState.CHECKOUT) this.nextOrder();
@@ -202,18 +231,14 @@ class Game {
   }
 
   destroy() {
+    if (this.state !== GameState.IDLE) {
+      this.setState(GameState.IDLE);
+      return;
+    }
     this.orderId += 1;
     this._clearTimers();
     this._speaker.stop();
-    this.state = GameState.IDLE; // 拆除出口，不走转换表
-    this.orders = [];
-    this.orderIndex = 0;
-    this.order = null;
-    this.filled = 0;
-    this.wrongTaps = 0;
-    this.checkoutFeedback = [];
-    this.cue = null;
-    this.results = [];
+    this._resetSession();
   }
 
   snapshot() {
@@ -225,7 +250,7 @@ class Game {
       filled: this.filled,
       checkoutFeedback: this.checkoutFeedback.slice(),
       wrongTaps: this.wrongTaps,
-      cue: this.cue ? { kind: this.cue.kind, itemId: this.cue.itemId, text: this.cue.text, seq: this.cue.seq } : null,
+      cue: copyCue(this.cue),
     };
   }
 }

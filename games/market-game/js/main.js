@@ -15,27 +15,29 @@ function renderGame() {
   if (game) UI.render(game.snapshot());
 }
 
+function bindTap(id, action) {
+  document.getElementById(id).addEventListener('click', () => {
+    if (game) action(game);
+  });
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   UI.init();
-  game = new Game();
+  game = new Game({ onChange: renderGame });
   UI.buildShelf((itemId) => {
-    if (!game) return;
-    game.tapItem(itemId);
-    renderGame();
+    if (game) game.tapItem(itemId);
   });
-  document.getElementById('btn-start').addEventListener('click', () => {
-    if (game && game.startSession()) renderGame();
-  });
-  document.getElementById('customer-bubble').addEventListener('click', () => {
-    if (game && game.replayOrder()) renderGame();
-  });
-  document.getElementById('btn-checkout').addEventListener('click', () => {
-    if (game && game.tapCheckout()) renderGame();
+  bindTap('btn-start', (g) => g.startSession());
+  bindTap('customer-bubble', (g) => g.replayOrder());
+  bindTap('btn-checkout', (g) => g.tapCheckout());
+  document.getElementById('customer-bubble').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (game) game.replayOrder();
   });
   renderGame();
 });
 
-// 页面退出：清掉托管定时器、停止语音
 window.addEventListener('pagehide', () => {
   if (game) game.destroy();
 });

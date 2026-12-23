@@ -39,7 +39,6 @@ function orderText(order) {
 }
 
 function checkoutPhrases(rng) {
-  const praises = PHRASES.praise;
-  const praise = praises[Math.floor(rng() * praises.length)];
+  const praise = pickOne(rng, PHRASES.praise);
   return [PHRASES.hereYouAre, PHRASES.thankYou, praise];
 }

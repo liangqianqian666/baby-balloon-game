@@ -4,9 +4,13 @@ const assert = require('node:assert');
 const vm = require('node:vm');
 const { loadSources, clone } = require('./load');
 
-const INTRO_MS = 800;
-const ADVANCE_MS = 1800;
-const PRAISE = ['Great job!', 'Well done!', 'You did it!'];
+const SRC = clone(vm.runInContext(
+  '({ intro: CONFIG.introDelayMs, advance: CONFIG.orderAdvanceDelayMs, praise: PHRASES.praise })',
+  loadSources(['js/config.js', 'js/catalog.js']),
+));
+const INTRO_MS = SRC.intro;
+const ADVANCE_MS = SRC.advance;
+const PRAISE = SRC.praise;
 
 function makeFakeScheduler() {
   let nextId = 1;
@@ -58,7 +62,11 @@ function freshGame(options) {
   ctx.__rng = opts.rng || (() => 0);
   ctx.__scheduler = fake.scheduler;
   ctx.__speaker = speaker;
-  const game = vm.runInContext('new Game({ rng: __rng, scheduler: __scheduler, speaker: __speaker })', ctx);
+  ctx.__onChange = opts.onChange || null;
+  const game = vm.runInContext(
+    'new Game({ rng: __rng, scheduler: __scheduler, speaker: __speaker, onChange: __onChange })',
+    ctx,
+  );
   return { game, fake, speaker };
 }
 
@@ -143,13 +151,18 @@ test('点错商品：不占坑、温和提示、无限重试并记入 wrongTaps'
   );
   assert.strictEqual(speaker.spoken[speaker.spoken.length - 1], "Oh, that's a banana!");
 
+  assert.strictEqual(game.tapItem('banana'), false);
+  snap = snapshotOf(game);
+  assert.strictEqual(snap.filled, 0);
+  assert.strictEqual(snap.wrongTaps, 2);
+
   assert.strictEqual(game.tapItem('apple'), true);
   snap = snapshotOf(game);
   assert.strictEqual(snap.state, 'ready');
   assert.strictEqual(snap.cue, null);
   assert.strictEqual(game.tapCheckout(), true);
   assert.deepStrictEqual(clone(game.getResults()), [
-    { lines: [{ itemId: 'apple', qty: 1 }], template: 'want', wrongTaps: 1, firstTry: false },
+    { lines: [{ itemId: 'apple', qty: 1 }], template: 'want', wrongTaps: 2, firstTry: false },
   ]);
 });
 
@@ -201,9 +214,14 @@ test('点顾客气泡重播当前订单句；空闲/结账时不可重播', () =
 
   game.startSession();
   const text = snapshotOf(game).orderText;
-  fake.advance(INTRO_MS);
   speaker.spoken.length = 0;
 
+  assert.strictEqual(game.replayOrder(), true);
+  assert.deepStrictEqual(speaker.spoken, [text]);
+  assert.strictEqual(snapshotOf(game).cue.kind, 'replay');
+
+  fake.advance(INTRO_MS);
+  speaker.spoken.length = 0;
   assert.strictEqual(game.replayOrder(), true);
   assert.deepStrictEqual(speaker.spoken, [text]);
   assert.strictEqual(snapshotOf(game).cue.kind, 'replay');
@@ -211,6 +229,24 @@ test('点顾客气泡重播当前订单句；空闲/结账时不可重播', () =
   game.tapItem('apple');
   game.tapCheckout();
   assert.strictEqual(game.replayOrder(), false);
+});
+
+test('定时器推进与动作会通知 onChange（UI 重渲染）', () => {
+  let calls = 0;
+  const { game, fake } = freshGame({ onChange: () => { calls += 1; } });
+  game.startSession();
+  calls = 0;
+
+  fake.advance(INTRO_MS);
+  assert.strictEqual(game.state, 'picking');
+  assert.ok(calls >= 1, 'intro 定时器触发后应通知 UI 重渲染');
+
+  game.tapItem('apple');
+  game.tapCheckout();
+  calls = 0;
+  fake.advance(ADVANCE_MS);
+  assert.strictEqual(game.state, 'order_intro');
+  assert.ok(calls >= 1, '推进定时器触发后应通知 UI 重渲染');
 });
 
 test('同一商品需放满 N 个坑位才进入 READY', () => {

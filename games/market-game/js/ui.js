@@ -51,24 +51,25 @@ const UI = {
   _animate(el, className) {
     if (!el) return;
     el.classList.remove(className);
+    // 强制重排，让同名动画可以重新触发
     void el.offsetWidth;
     el.classList.add(className);
   },
 
   _renderCue(cue) {
     const hint = this.els.hintText;
-    if (cue && cue.kind === 'wrong') {
+    if (cue && cue.kind === CueKind.WRONG) {
       hint.hidden = false;
       hint.textContent = cue.text;
-    } else if (!cue || cue.kind !== 'wrong') {
+    } else {
       hint.hidden = true;
       hint.textContent = '';
     }
     if (!cue || cue.seq === this._lastCueSeq) return;
     this._lastCueSeq = cue.seq;
-    if (cue.kind === 'wrong') this._animate(this.shelfButtons[cue.itemId], 'bounce');
-    if (cue.kind === 'full') this._animate(this.shelfButtons[cue.itemId], 'shake');
-    if (cue.kind === 'replay') this._animate(this.els.customerBubble, 'pulse');
+    if (cue.kind === CueKind.WRONG) this._animate(this.shelfButtons[cue.itemId], 'bounce');
+    if (cue.kind === CueKind.FULL) this._animate(this.shelfButtons[cue.itemId], 'shake');
+    if (cue.kind === CueKind.REPLAY) this._animate(this.els.customerBubble, 'pulse');
   },
 
   render(snap) {

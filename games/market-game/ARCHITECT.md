@@ -24,7 +24,7 @@ games/market-game/
 ## 架构模式
 - **分层 + 单向数据流**：数据层（config/catalog/orders）→ 逻辑层（Game 状态机）→ 渲染层（UI 只读快照写 DOM）→ main 胶水；渲染层永不写回状态
 - **显式状态机**：`IDLE → ORDER_INTRO → PICKING → READY → CHECKOUT →（下一单 ORDER_INTRO | COMPLETE）`（任意状态可回 IDLE）；`setState` 按转换表校验，非法转换拦截并返回 false；`orderId` 代际守卫拦截过期回调，托管定时器在切单/回首页/销毁时清空
-- **依赖注入**：`Game` 接收 `rng` / `scheduler` / `speaker`（默认浏览器/全局实现）；测试注入假定时器与假语音断言「该说什么/被停止」，无真实等待
+- **依赖注入**：`Game` 接收 `rng` / `scheduler` / `speaker` / `onChange`；`scheduler` 默认全局定时器，`speaker` 默认静音占位（ticket 04 接入预录语音），`onChange` 驱动 main 重渲染；测试注入假定时器与假语音断言「该说什么/被停止」，无真实等待
 - **可测纯逻辑**：catalog/orders/game 顶层不碰 DOM；测试在 Node `vm` 里加载真实源码，经公共动作/快照断言
 - **真机兜底**：首页自带启动错误层；iOS 禁用语法由 `tools/check-syntax-compat.js`（+ pre-commit 守卫测试）守护；资源引用带 `?v=N`
 
@@ -36,7 +36,7 @@ games/market-game/
 | orders.js | 订单生成（`lines` 形状，随机源可注入、相邻不同商品）、订单句生成、结账短语 | `generateOrder` `generateSession` `orderText` `checkoutPhrases` |
 | game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、结果统计 | `GameState` `Game` |
 | ui.js | DOM 渲染垫片（只读快照）：气泡/坑位/结账按钮/反馈/温和提示/完成画面/动画线索 | `UI` |
-| main.js | 初始化、事件绑定（开始/货架/气泡重播/结账）、防缩放、`pagehide` 销毁 | — |
+| main.js | 初始化、事件绑定（开始/货架/气泡重播/结账）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → `UI.init` → `new Game()` → 构建 8 商品货架 → 渲染初始快照（开始画面）
