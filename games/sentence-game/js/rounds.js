@@ -25,10 +25,24 @@ function buildItem(templateId, rng) {
   const tpl = TEMPLATES[templateId];
   const options = {};
   Object.keys(tpl.slots).forEach((key) => {
-    const domain = SLOT_DOMAINS[tpl.slots[key].domain] || [];
-    options[key] = sampleDistinct(domain, CONFIG.optionsPerSlot, rng);
+    const slot = tpl.slots[key];
+    if (slot.pairedBy) { options[key] = []; return; } // 运行时按上游已选值从配对表抽
+    let pool = SLOT_DOMAINS[slot.domain] || [];
+    if (slot.pairWith) pool = pool.filter((id) => (COLOR_FRUIT_PAIRS[id] || []).length > 0);
+    options[key] = sampleDistinct(pool, CONFIG.optionsPerSlot, rng);
   });
   return { templateId, options };
+}
+
+// 某槽位的候选词块：普通槽位用题目预抽的；pairedBy 槽位按上游已选值从配对表抽样
+function slotOptionsFor(item, picks, slotKey, rng) {
+  const tpl = TEMPLATES[item.templateId];
+  const slot = tpl.slots[slotKey];
+  if (slot && slot.pairedBy) {
+    const allowed = COLOR_FRUIT_PAIRS[(picks || {})[slot.pairedBy]] || [];
+    return sampleDistinct(allowed, CONFIG.optionsPerSlot, rng);
+  }
+  return (item.options && item.options[slotKey]) || [];
 }
 
 function sameOptions(a, b) {

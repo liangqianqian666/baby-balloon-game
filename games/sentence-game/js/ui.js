@@ -44,7 +44,6 @@ const UI = {
 
   // 渲染当前句：骨架 + 已填槽位；未填满时渲染当前槽位的候选词块
   renderPlay(session, handlers) {
-    const item = SentenceSession.current(session);
     const built = SentenceSession.sentence(session);
     const complete = SentenceSession.complete(session);
     this.els.progress.textContent = `${session.index + 1} / ${session.items.length}`;
@@ -79,7 +78,7 @@ const UI = {
     this.els.options.textContent = '';
     const slotKey = SentenceSession.currentSlot(session);
     if (!slotKey) return;
-    const ids = (item.options && item.options[slotKey]) || [];
+    const ids = SentenceSession.slotOptions(session, slotKey);
     ids.forEach((id) => {
       const tile = this.buildTile(id);
       tile.addEventListener('click', () => handlers.onPick(id));

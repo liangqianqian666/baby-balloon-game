@@ -4,9 +4,11 @@ const SentenceSession = {
   create(mode, rng) {
     return {
       mode,
+      rng,
       items: buildRound(mode, rng),
       index: 0,
       picks: {},   // 当前题已填的槽位：{ [slotKey]: wordId }
+      derived: {}, // 依赖上游槽位的候选（如选定颜色后的水果），选定后抽样一次缓存
       built: [],   // 本局拼完的句子文本（按完成先后）
     };
   },
@@ -36,6 +38,7 @@ const SentenceSession = {
     const key = this.currentSlot(session);
     if (!key) return null;
     session.picks[key] = wordId;
+    session.derived = {};
     return key;
   },
 
@@ -47,6 +50,17 @@ const SentenceSession = {
     const at = keys.indexOf(key);
     if (at < 0) return;
     keys.slice(at).forEach((k) => { delete session.picks[k]; });
+    session.derived = {};
+  },
+
+  // 当前槽位的候选词块（配对槽位按上游已选值抽样，缓存一次保证渲染稳定）
+  slotOptions(session, slotKey) {
+    const item = this.current(session);
+    if (!item) return [];
+    if (!session.derived[slotKey]) {
+      session.derived[slotKey] = slotOptionsFor(item, session.picks, slotKey, session.rng);
+    }
+    return session.derived[slotKey];
   },
 
   // 当前句子（未填满时 parts 仍可渲染，text 不可用于朗读）
@@ -61,6 +75,7 @@ const SentenceSession = {
     session.built.push(this.sentence(session).text);
     session.index += 1;
     session.picks = {};
+    session.derived = {};
     return session.index >= session.items.length;
   },
 };

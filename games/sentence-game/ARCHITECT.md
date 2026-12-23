@@ -29,9 +29,9 @@ games/sentence-game/
 | 文件 | 职责 | 全局导出 |
 |---|---|---|
 | config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
-| words.js | 词库快照（词条 + 槽位域；补 plural / article / 色块字段） | `WORDS` `SLOT_DOMAINS` |
-| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `buildSentence` `enumerateSentences` `possibleSentences` |
-| rounds.js | 一局出题抽样 | `buildRound`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions`） |
+| words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段） | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` |
+| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `comboAllowed` `buildSentence` `enumerateSentences` `possibleSentences` |
+| rounds.js | 一局出题抽样 + 配对槽位候选 | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions`） |
 | state.js | 会话状态转换 | `SentenceSession` |
 | audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
 | ui.js | DOM 渲染与事件 | `UI` |

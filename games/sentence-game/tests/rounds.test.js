@@ -27,6 +27,7 @@ function seededRng(seed) {
 const ctx = loadGame();
 const DOMAINS = JSON.parse(vm.runInContext('JSON.stringify(SLOT_DOMAINS)', ctx));
 const TEMPLATES = JSON.parse(vm.runInContext('JSON.stringify(TEMPLATES)', ctx));
+const PAIRS = JSON.parse(vm.runInContext('JSON.stringify(COLOR_FRUIT_PAIRS)', ctx));
 
 function buildRound(mode, seed) {
   ctx.__rng = seededRng(seed);
@@ -80,18 +81,57 @@ test('相邻两题的候选集合不重复', () => {
   }
 });
 
-test('难度 2：want2 两槽各 3 个不重复候选（数字域 / 水果域）', () => {
-  const round = buildRound(2, 7);
-  assert.strictEqual(round.length, 6);
-  round.forEach((item) => {
-    assert.strictEqual(item.templateId, 'want2');
-    assert.strictEqual(item.options.num.length, 3);
-    assert.strictEqual(new Set(item.options.num).size, 3);
-    assert.strictEqual(item.options.n.length, 3);
-    assert.strictEqual(new Set(item.options.n).size, 3);
-    item.options.num.forEach((id) => assert.ok(DOMAINS.numbers.includes(id), id));
-    item.options.n.forEach((id) => assert.ok(DOMAINS.fruits.includes(id), id));
-  });
+test('难度 2：每局混合 want2 与 see_color2，候选符合各自域', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const round = buildRound(2, seed);
+    assert.strictEqual(round.length, 6);
+    const present = new Set(round.map((it) => it.templateId));
+    assert.ok(present.has('want2'), `seed ${seed}`);
+    assert.ok(present.has('see_color2'), `seed ${seed}`);
+    for (let i = 1; i < round.length; i++) {
+      assert.notStrictEqual(round[i].templateId, round[i - 1].templateId, `seed ${seed} item ${i}`);
+    }
+    round.forEach((item) => {
+      if (item.templateId === 'want2') {
+        assert.strictEqual(item.options.num.length, 3);
+        assert.strictEqual(new Set(item.options.num).size, 3);
+        item.options.num.forEach((id) => assert.ok(DOMAINS.numbers.includes(id), id));
+        assert.strictEqual(item.options.n.length, 3);
+        assert.strictEqual(new Set(item.options.n).size, 3);
+        item.options.n.forEach((id) => assert.ok(DOMAINS.fruits.includes(id), id));
+      } else {
+        assert.strictEqual(item.templateId, 'see_color2');
+        assert.strictEqual(item.options.c.length, 3);
+        assert.strictEqual(new Set(item.options.c).size, 3);
+        item.options.c.forEach((id) => {
+          assert.ok(DOMAINS.colors.includes(id), id);
+          assert.ok(PAIRS[id] && PAIRS[id].length, `${id} 应有配对`);
+        });
+        assert.deepStrictEqual(item.options.n, []);
+      }
+    });
+  }
+});
+
+test('slotOptionsFor：pairedBy 槽位按已选颜色从配对表抽样（最多 3 个，不越表）', () => {
+  const item = { templateId: 'see_color2', options: { c: ['red', 'yellow', 'purple'], n: [] } };
+  ctx.__item = item;
+  const opt = (picks, slot, seed) => {
+    ctx.__rng = seededRng(seed);
+    ctx.__picks = picks;
+    return JSON.parse(vm.runInContext(`JSON.stringify(slotOptionsFor(__item, __picks, '${slot}', __rng))`, ctx));
+  };
+  const red1 = opt({ c: 'red' }, 'n', 5);
+  const red2 = opt({ c: 'red' }, 'n', 5);
+  assert.deepStrictEqual(red1, red2); // 同种子可复现
+  assert.strictEqual(red1.length, 3);
+  red1.forEach((id) => assert.ok(PAIRS.red.includes(id)));
+  const yellow = opt({ c: 'yellow' }, 'n', 5);
+  assert.strictEqual(yellow.length, 3);
+  yellow.forEach((id) => assert.ok(PAIRS.yellow.includes(id)));
+  assert.deepStrictEqual(opt({ c: 'purple' }, 'n', 5), ['grape']);
+  assert.deepStrictEqual(opt({ c: 'pink' }, 'n', 5), ['peach']);
+  assert.deepStrictEqual(opt({}, 'c', 5), ['red', 'yellow', 'purple']);
 });
 
 test('没有对应模式模板时抛错', () => {

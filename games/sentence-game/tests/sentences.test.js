@@ -104,6 +104,50 @@ test('want2 两槽按顺序填：先数字槽 num、再水果槽 n', () => {
   assert.strictEqual(r.parts[3].text, null);
 });
 
+test('COLOR_FRUIT_PAIRS：只含域内词条，共 20 对现实配色', () => {
+  const pairs = run(ctx, 'COLOR_FRUIT_PAIRS');
+  const colors = run(ctx, 'SLOT_DOMAINS.colors');
+  const fruits = run(ctx, 'SLOT_DOMAINS.fruits');
+  let total = 0;
+  Object.keys(pairs).forEach((c) => {
+    assert.ok(colors.includes(c), `${c} 不是颜色词条`);
+    assert.ok(pairs[c].length > 0, `${c} 无配对`);
+    pairs[c].forEach((f) => {
+      assert.ok(fruits.includes(f), `${f} 不是水果词条`);
+      total++;
+    });
+  });
+  assert.strictEqual(total, 20);
+});
+
+test('see_color2：冠词按颜色首字母，只允许表内配对', () => {
+  const text = (picks) => run(ctx, `buildSentence('see_color2', ${JSON.stringify(picks)})`).text;
+  assert.strictEqual(text({ c: 'red', n: 'apple' }), 'I see a red apple.');
+  assert.strictEqual(text({ c: 'orange_color', n: 'mango' }), 'I see an orange mango.');
+  assert.strictEqual(text({ c: 'brown', n: 'coconut' }), 'I see a brown coconut.');
+  assert.throws(() => vm.runInContext(`buildSentence('see_color2', { c: 'red', n: 'banana' })`, ctx));
+  assert.throws(() => vm.runInContext(`buildSentence('see_color2', { c: 'white', n: 'apple' })`, ctx));
+});
+
+test('enumerateSentences(see_color2) = 20 句', () => {
+  const all = run(ctx, `enumerateSentences('see_color2')`);
+  assert.strictEqual(all.length, 20);
+  assert.strictEqual(new Set(all).size, 20);
+  assert.ok(all.includes('I see a red apple.'));
+  assert.ok(all.includes('I see an orange orange.'));
+  assert.ok(all.includes('I see a green watermelon.'));
+});
+
+test('possibleSentences(see_color2)：按颜色候选展开合法配对', () => {
+  const sentences = run(ctx, `possibleSentences({ templateId: 'see_color2', options: { c: ['red', 'purple'], n: [] } })`);
+  assert.deepStrictEqual(sentences.sort(), [
+    'I see a purple grape.',
+    'I see a red apple.',
+    'I see a red cherry.',
+    'I see a red strawberry.',
+  ].sort());
+});
+
 test('模板引用的槽位域都存在', () => {
   const templates = run(ctx, 'TEMPLATES');
   const domains = run(ctx, 'SLOT_DOMAINS');

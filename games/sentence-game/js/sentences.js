@@ -34,7 +34,30 @@ const TEMPLATES = {
       n: { domain: 'fruits', form: 'counted', countBy: 'num' },
     },
   },
+  see_color2: {
+    mode: 2,
+    parts: ['I see ', { slot: 'c' }, ' ', { slot: 'n' }, '.'],
+    slots: {
+      c: { domain: 'colors', form: 'indefinite', pairWith: 'n' },
+      n: { domain: 'fruits', form: 'bare', pairedBy: 'c' },
+    },
+  },
 };
+
+// 槽位之间的现实约束：pairWith 槽位按 COLOR_FRUIT_PAIRS 限定依赖槽位的可选词条（未填满不判定）
+function comboAllowed(tid, picks) {
+  const tpl = templateFor(tid);
+  const keys = Object.keys(tpl.slots);
+  for (let i = 0; i < keys.length; i++) {
+    const slot = tpl.slots[keys[i]];
+    if (!slot.pairWith) continue;
+    const a = picks[keys[i]];
+    const b = picks[slot.pairWith];
+    if (!a || !b) continue;
+    if ((COLOR_FRUIT_PAIRS[a] || []).indexOf(b) < 0) return false;
+  }
+  return true;
+}
 
 function templateFor(tid) {
   const tpl = TEMPLATES[tid];
@@ -66,6 +89,8 @@ function buildSentence(tid, picks) {
     if (slot.countBy) ctx.countWord = resolved[slot.countBy];
     return { slot: p.slot, wordId: word.id, text: SLOT_FORMS[slot.form](word, ctx) };
   });
+  const allFilled = Object.keys(tpl.slots).every((k) => !!resolved[k]);
+  if (allFilled && !comboAllowed(tid, chosen)) throw new Error('invalid combination: ' + tid);
   return { parts, text: parts.map((p) => p.text || '').join('') };
 }
 
@@ -87,7 +112,9 @@ function cartesian(keys, lists) {
 }
 
 function sentencesFromLists(tid, lists) {
-  return cartesian(slotKeys(tid), lists).map((p) => buildSentence(tid, p).text);
+  return cartesian(slotKeys(tid), lists)
+    .filter((p) => comboAllowed(tid, p))
+    .map((p) => buildSentence(tid, p).text);
 }
 
 // 枚举一个句型模板的全部合法句子（语音预录清单的唯一来源）
@@ -99,6 +126,21 @@ function enumerateSentences(tid) {
 }
 
 // 该题候选词块所有可能拼出的句子：用于预载音频
+// pairedBy 槽位在题目里没有静态候选，按上游槽位各候选项在配对表里的并集展开
 function possibleSentences(item) {
-  return sentencesFromLists(item.templateId, item.options || {});
+  const tpl = templateFor(item.templateId);
+  const lists = {};
+  Object.keys(tpl.slots).forEach((key) => {
+    const slot = tpl.slots[key];
+    if (slot.pairedBy) {
+      const union = [];
+      ((item.options && item.options[slot.pairedBy]) || []).forEach((base) => {
+        (COLOR_FRUIT_PAIRS[base] || []).forEach((id) => { if (union.indexOf(id) < 0) union.push(id); });
+      });
+      lists[key] = union;
+    } else {
+      lists[key] = (item.options && item.options[key]) || [];
+    }
+  });
+  return sentencesFromLists(item.templateId, lists);
 }
