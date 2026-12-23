@@ -56,7 +56,7 @@ SLOT_DOMAINS = { pets, fruits, colors, numbers /* 1–30 + 100 */ }
 COLOR_FRUIT_PAIRS = { red:[apple,strawberry,cherry], yellow:[banana,lemon,pineapple,mango,pear],
   green:[apple,watermelon,kiwi,avocado,pear], orange:[orange,mango], pink:[peach],
   purple:[grape], blue:[blueberry], brown:[coconut,kiwi] }            // 20 对
-TEMPLATES[id] = { mode, parts:[文本|{slot}], slots:{ [k]:{ domain, form, pairWith?, pairedBy? } } }
+TEMPLATES[id] = { mode, parts:[文本|{slot}], slots:{ [k]:{ domain, form, countBy?, pairWith?, pairedBy? } } }
 SLOT_FORMS = { indefinite: a/an+en, plural: plural, bare: en, counted: one→en 其余→plural }
 ```
 - **语法**：`see_color` 冠词看颜色首字母（`an orange mango`）；`counted` 由数字定单复数；`?words=` 只认快照内词条。

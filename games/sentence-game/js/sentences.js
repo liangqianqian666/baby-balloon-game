@@ -5,7 +5,7 @@ const SLOT_FORMS = {
   indefinite: (w) => `${w.article} ${w.en}`,   // a cat / an apple
   plural: (w) => w.plural,                     // apples
   bare: (w) => w.en,                           // red
-  counted: (w, ctx) => (ctx && ctx.countWord && ctx.countWord.en === 'one' ? w.en : w.plural), // one apple / two apples
+  counted: (w, ctx) => (ctx.countWord && ctx.countWord.id === 'one' ? w.en : w.plural), // one apple / two apples
 };
 
 // 句型模板：parts 里的字符串原样拼接，{ slot } 处替换为对应槽位的渲染文本

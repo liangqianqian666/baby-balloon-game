@@ -33,11 +33,8 @@ const CUSTOM_NUMBERS = {
   'one hundred': { en: 'one hundred', cn: '100', display: '100' },
 };
 
-// 槽位域 → 词库里对应的受控标签（数字 1–10 在 numbers、11–20 在 numbers2）
+// 与域不同名的词库标签例外（数字 11–20 在 numbers2）；其余域默认同名
 const DOMAIN_TAGS = {
-  pets: ['pets'],
-  fruits: ['fruits'],
-  colors: ['colors'],
   numbers: ['numbers', 'numbers2'],
 };
 

@@ -45,5 +45,5 @@ games/sentence-game/
 
 ## 数据流
 - 出题：`buildRound(mode, rng)` → `{ templateId, options: { [slotKey]: [wordId×3] } }` × 6
-- 句子：`buildSentence(templateId, picks)` → `{ text, parts }`；语音收集同源 `enumerateSentences`
+- 句子：`buildSentence(templateId, picks)` → `{ text, parts }`；槽位形态可跨槽取值（`countBy` → `counted` 看数字槽定单复数）；语音收集同源 `enumerateSentences`
 - 语音：句子/单词 → `manifest.json` 查文件 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis
