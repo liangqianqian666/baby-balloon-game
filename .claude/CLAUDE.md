@@ -35,7 +35,7 @@ stats.html          — 简易统计面板
 style.css           — 样式
 js/
   config.js         — 全局常量和配比参数
-  levels.js         — 14个专题词汇数据
+  levels.js         — 20个专题词汇数据
   spaced-rep.js     — 艾宾浩斯间隔重复模块
   balloon.js        — 气球渲染（颜色/图片/文字三种模式）
   hand-cursor.js    — 手部光标

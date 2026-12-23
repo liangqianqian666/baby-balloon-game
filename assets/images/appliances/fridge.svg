@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Body -->
+  <rect x="52" y="22" width="96" height="156" rx="10" fill="#E3F0FF"/>
+  <rect x="52" y="22" width="96" height="156" rx="10" fill="none" stroke="#A7C8F2" stroke-width="4"/>
+  <!-- Split line -->
+  <rect x="52" y="92" width="96" height="5" fill="#A7C8F2"/>
+  <!-- Handles -->
+  <rect x="60" y="52" width="7" height="32" rx="3" fill="#5B7AA8"/>
+  <rect x="60" y="104" width="7" height="40" rx="3" fill="#5B7AA8"/>
+  <!-- Magnets -->
+  <circle cx="122" cy="56" r="8" fill="#FF6B6B"/>
+  <rect x="110" y="110" width="18" height="18" rx="3" fill="#FFD700"/>
+  <circle cx="126" cy="140" r="7" fill="#44CC44"/>
+  <!-- Feet -->
+  <rect x="60" y="178" width="14" height="8" rx="2" fill="#5B7AA8"/>
+  <rect x="126" y="178" width="14" height="8" rx="2" fill="#5B7AA8"/>
+</svg>
