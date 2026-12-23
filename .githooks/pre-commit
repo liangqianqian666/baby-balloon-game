@@ -18,5 +18,8 @@ run_tests() {
 }
 for d in games/*/; do
   [ -e "$d"tests ] || continue
+  if [ -f "${d}tools/check-syntax-compat.js" ]; then
+    (cd "$d" && node tools/check-syntax-compat.js >/dev/null) || { (cd "$d" && node tools/check-syntax-compat.js); exit 1; }
+  fi
   run_tests "$d"tests/*.test.js >/dev/null 2>&1 || { run_tests "$d"tests/*.test.js; exit 1; }
 done

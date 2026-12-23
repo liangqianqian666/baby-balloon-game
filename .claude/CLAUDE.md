@@ -21,7 +21,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../baby-balloon-game-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../baby-balloon-game-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
 - 发布前冒烟：大厅进游戏 → 鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
@@ -76,9 +76,10 @@ games/sentence-game/
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
 - **版本缓存**：每次改动游戏 JS 文件 / style.css 后，该游戏 `index.html` 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地 `cd games/balloon-game && BASE=origin/main node tools/check-versions.js`）
-- **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + 跑单测）
+- **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 跑单测）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
+- **UI 冒烟**：起本地服务后按 390×844 用 Playwright（系统 Chrome、**headless**）自动走流程；要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）

@@ -32,7 +32,7 @@ games/sentence-game/
 |---|---|---|
 | config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
 | words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段）+ `?words=` 解析 | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` `parseWords` |
-| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `pairValues` `comboAllowed` `buildSentence` `optionPools` `enumerateSentences` `possibleSentences` |
+| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `pairValues` `comboAllowed` `buildSentence` `cartesian` `sentencesFromLists` `optionPools` `enumerateSentences` `possibleSentences` |
 | rounds.js | 一局出题抽样 + 配对槽位候选 + 优先词加权 | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions` `templateSequence` `slotPool` `preferredForSlot` `takeWithPriority` `templateMatchesPreferred`） |
 | state.js | 会话状态转换（含 heard/used 记录） | `SentenceSession` |
 | progress.js | 本机档案 + 轻进度存储（注入 storage） | `Progress` |
