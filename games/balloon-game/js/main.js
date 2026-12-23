@@ -115,22 +115,62 @@ function showLevelSelect() {
     return btn;
   }
 
-  // 今日推荐：每次回首页重算（到期/最近复习词 + 一组新词）
+  // 今日推荐：每次回首页重算（跨组到期复习词 + 1 个推荐组的新词）
+  // 说明卡写清「复习几个 / 新词几个来自哪组」+ 新词预览，让人看得懂在推荐什么
   const today = SpacedRep.buildTodayLevel();
   if (today) {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'level-btn today-btn';
-    const sub = [];
-    if (today.reviewCount) sub.push(`复习 ${today.reviewCount}`);
-    if (today.newCount) sub.push(`新词 ${today.newCount}`);
-    btn.innerHTML = `<span class="level-icon">🌟</span><span class="level-name">今日推荐</span><span class="today-sub">${sub.join(' · ')}</span>`;
+
+    const catOf = (key) => LEVEL_CATEGORIES.find(c => c.basic === key);
+    const reviewItems = today.items.slice(0, today.reviewCount);
+    const newItems = today.items.slice(today.reviewCount);
+    const reviewGroups = [...new Set(reviewItems.map(it => (catOf(it._levelKey) || {}).topic).filter(Boolean))];
+    const newGroups = [...new Set(newItems.map(it => it._levelKey).filter(Boolean))];
+
+    const parts = [];
+    if (today.reviewCount) {
+      const names = reviewGroups.slice(0, 3).join('、') + (reviewGroups.length > 3 ? ' 等' : '');
+      parts.push(`先复习 <b>${today.reviewCount}</b> 个快忘的词（来自 ${names}）`);
+    }
+    if (today.newCount) {
+      const names = newGroups.map(k => {
+        const c = catOf(k);
+        return c ? `${c.icon} ${c.topic}` : '';
+      }).filter(Boolean).join('、');
+      parts.push(`${today.reviewCount ? '再' : ''}学 <b>${today.newCount}</b> 个新词（来自 ${names}）`);
+    }
+    const preview = (newItems.length ? newItems : reviewItems)
+      .map(it => `<span class="today-word">${VocabPreview._pic(it)}${it.en}</span>`)
+      .join('');
+
+    btn.innerHTML = `<span class="today-head">🌟 今日推荐</span>` +
+      `<span class="today-desc">${parts.join('，')}</span>` +
+      `<span class="today-words">${preview}</span>`;
     btn.onclick = () => startGame(SpacedRep.buildTodayLevel() || today);
     container.appendChild(btn);
   }
 
-  LEVEL_CATEGORIES.forEach(cat => {
-    if (!LEVELS[cat.basic]) return;
-    container.appendChild(makeBtn(cat.basic, cat.icon, cat.topic));
+  // 整页按大类分区：大类标题一行 + 该大类的子类卡片一排（全部铺开）
+  LEVEL_GROUPS.forEach(group => {
+    const cats = group.topics
+      .map(key => LEVEL_CATEGORIES.find(c => c.basic === key))
+      .filter(cat => cat && LEVELS[cat.basic]);
+    if (!cats.length) return;
+
+    const section = document.createElement('section');
+    section.className = 'level-group';
+    const head = document.createElement('div');
+    head.className = 'level-group-head';
+    head.innerHTML = `<span class="level-group-title">${group.icon} ${group.topic}</span>` +
+      `<span class="level-group-sub">${group.nameEn} · ${cats.length} 组</span>`;
+    const grid = document.createElement('div');
+    grid.className = 'level-group-grid';
+    cats.forEach(cat => grid.appendChild(makeBtn(cat.basic, cat.icon, cat.topic)));
+    section.appendChild(head);
+    section.appendChild(grid);
+    container.appendChild(section);
   });
 }
 
@@ -415,9 +455,9 @@ function initKeyboardNav() {
     else if (zone === 'levels') highlightLevel(levelIndex);
   }
 
-  // 估算一行有几个按钮（根据容器宽度和按钮宽度）
+  // 估算一行有几个按钮（首页按大类分区，同一套 grid 列宽：取第一个分区网格的行位置）
   function getCols() {
-    const btns = getLevelBtns();
+    const btns = Array.from(document.querySelectorAll('#level-buttons .level-group-grid .level-btn'));
     if (btns.length < 2) return 1;
     const firstTop = btns[0].offsetTop;
     for (let i = 1; i < btns.length; i++) {
@@ -526,19 +566,28 @@ const VocabPreview = {
     const groups = document.getElementById('vocab-groups');
     let groupCount = 0;
     let wordCount = 0;
-    LEVEL_CATEGORIES.forEach((cat) => {
-      const lv = LEVELS[cat.basic];
-      if (!lv) return;
-      const items = resolveLevelItems(lv);
-      groupCount++;
-      wordCount += items.length;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'vocab-group-btn';
-      b.dataset.key = cat.basic;
-      b.innerHTML = `<span class="vg-icon">${cat.icon}</span><span>${cat.topic}</span><span class="vg-count">${items.length}</span>`;
-      b.addEventListener('click', () => this._showGroup(cat));
-      groups.appendChild(b);
+    // 按首页同一套两级分组排：大类小标题 + 该大类下的专题
+    const catByKey = new Map(LEVEL_CATEGORIES.map((c) => [c.basic, c]));
+    LEVEL_GROUPS.forEach((g) => {
+      const cats = g.topics.map((k) => catByKey.get(k)).filter((cat) => cat && LEVELS[cat.basic]);
+      if (!cats.length) return;
+      const head = document.createElement('div');
+      head.className = 'vg-head';
+      head.textContent = `${g.icon} ${g.topic}`;
+      groups.appendChild(head);
+      cats.forEach((cat) => {
+        const lv = LEVELS[cat.basic];
+        const items = resolveLevelItems(lv);
+        groupCount++;
+        wordCount += items.length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vocab-group-btn';
+        b.dataset.key = cat.basic;
+        b.innerHTML = `<span class="vg-icon">${cat.icon}</span><span>${cat.topic}</span><span class="vg-count">${items.length}</span>`;
+        b.addEventListener('click', () => this._showGroup(cat));
+        groups.appendChild(b);
+      });
     });
     document.getElementById('vocab-summary').textContent =
       `${groupCount} 组 · ${wordCount} 词 · 点卡片听发音`;
