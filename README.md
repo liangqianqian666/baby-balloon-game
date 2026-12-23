@@ -17,6 +17,7 @@ index.html          免费游戏大厅（游戏卡片 + CCmama 推广位）
 shared/             跨游戏共享：promo.js 推广位、brand/ 品牌图
 games/balloon-game/ 气球游戏（自包含：页面/JS/资源/工具/测试/文档）
 .github/workflows/  CI（游戏检查）+ GitHub Pages 部署
+tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后打 tag）
 ```
 
 ## 运行
@@ -37,7 +38,7 @@ python3 -m http.server 8080
 - 详见 `.claude/CLAUDE.md`；游戏架构见 `games/balloon-game/ARCHITECT.md`
 - 改：`dev` 分支；改了游戏 JS/style 把该游戏 `index.html` 对应 `?v=N` +1
 - 试：`git push staging dev:main` → 预览站 <https://liangqianqian666.github.io/baby-balloon-game-dev/>
-- 发：PR `dev → main` 合并后自动部署；`git tag vX.Y.Z && git push --tags`
+- 发：PR `dev → main` 合并后自动部署；`tools/release.sh vX.Y.Z` 打 tag（含 fetch/push 重试与 main 一致性校验）
 
 ## 许可
 

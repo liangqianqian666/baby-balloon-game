@@ -1,0 +1,67 @@
+// check-versions.js 回归：monorepo 子目录 + BASE 中不存在的页面不误报
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const script = path.join(__dirname, '..', 'tools', 'check-versions.js');
+
+function git(cwd, args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+function makeRepo() {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'cv-test-'));
+  const dir = path.join(repo, 'games', 'g');
+  fs.mkdirSync(path.join(dir, 'js'), { recursive: true });
+  git(repo, ['init', '-q']);
+  git(repo, ['config', 'user.email', 't@example.com']);
+  git(repo, ['config', 'user.name', 't']);
+  fs.writeFileSync(path.join(dir, 'index.html'), '<script src="js/a.js?v=1"></script>\n');
+  fs.writeFileSync(path.join(dir, 'js', 'a.js'), '1;\n');
+  git(repo, ['add', '.']);
+  git(repo, ['commit', '-qm', 'base']);
+  return { repo, dir, base: git(repo, ['rev-parse', 'HEAD']) };
+}
+
+function run(dir, base) {
+  try {
+    const out = execFileSync('node', [script], {
+      cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, BASE: base },
+    });
+    return { code: 0, out };
+  } catch (e) {
+    return { code: e.status, out: String(e.stderr || e.stdout || '') };
+  }
+}
+
+test('子目录游戏：改了 js 并递增 index.html 的 ?v 通过', () => {
+  const { dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'a.js'), '2;\n');
+  fs.writeFileSync(path.join(dir, 'index.html'), '<script src="js/a.js?v=2"></script>\n');
+  const r = run(dir, base);
+  assert.strictEqual(r.code, 0, r.out);
+  assert.match(r.out, /版本检查通过/);
+});
+
+test('子目录游戏：改了 js 没递增 ?v 失败', () => {
+  const { dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'a.js'), '2;\n');
+  const r = run(dir, base);
+  assert.notStrictEqual(r.code, 0);
+  assert.match(r.out, /js\/a\.js\?v 未递增/);
+});
+
+test('BASE 中不存在的新页面不误报', () => {
+  const { repo, dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'a.js'), '2;\n');
+  fs.writeFileSync(path.join(dir, 'index.html'), '<script src="js/a.js?v=2"></script>\n');
+  fs.writeFileSync(path.join(dir, 'new.html'), '<script src="js/a.js?v=1"></script>\n');
+  git(repo, ['add', '.']);
+  git(repo, ['commit', '-qm', 'add page']);
+  const r = run(dir, base);
+  assert.strictEqual(r.code, 0, r.out);
+});

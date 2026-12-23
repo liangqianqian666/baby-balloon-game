@@ -77,15 +77,19 @@ async def synth_with_retry(text, session, sem) -> tuple[bytes, int]:
 
 
 async def encode_mp3(pcm: bytes, sample_rate: int, out: Path) -> None:
+    # 先写临时文件再原子替换：生成时测试可能并发读 phrases/，半写文件会误报
+    tmp = out.with_name(out.name + ".tmp")
     proc = await asyncio.create_subprocess_exec(
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "s16le", "-ar", str(sample_rate), "-ac", "1", "-i", "pipe:0",
-        "-ac", "1", "-ar", str(OUT_SAMPLE_RATE), "-b:a", OUT_BITRATE, str(out),
+        "-ac", "1", "-ar", str(OUT_SAMPLE_RATE), "-b:a", OUT_BITRATE, "-f", "mp3", str(tmp),
         stdin=asyncio.subprocess.PIPE,
     )
     _, err = await proc.communicate(pcm)
     if proc.returncode != 0:
+        tmp.unlink(missing_ok=True)
         raise RuntimeError(f"ffmpeg 失败 ({out.name}): {err.decode(errors='replace')}")
+    tmp.replace(out)
 
 
 async def main() -> None:
