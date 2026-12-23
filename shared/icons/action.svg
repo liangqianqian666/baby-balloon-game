@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Action Stage!">
+  <g stroke="#133a73" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="6" y="9" width="52" height="46" rx="11" fill="#fffdf8"/>
+    <path d="M7 20 V14 a5 5 0 0 1 5-5 h13 v2 c0 4 -3 7 -7 7 z" fill="#f5a65b"/>
+    <path d="M57 20 V14 a5 5 0 0 0-5-5 h-13 v2 c0 4 3 7 7 7 z" fill="#f5a65b"/>
+    <circle cx="32" cy="27" r="7" fill="#a7c8f2"/>
+    <path d="M32 34 v11 M32 38 l-6 -4 M32 38 l6 -4 M32 45 l-5 6 M32 45 l5 6" fill="none" stroke-width="3"/>
+    <path d="M14 51 H50" fill="none" stroke-width="3"/>
+    <path d="M15 15 l2 -3 M49 15 l-2 -3" fill="none" stroke-width="2"/>
+  </g>
+</svg>

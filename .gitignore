@@ -17,3 +17,6 @@ _prototype*.html
 
 # 本地 issue tracker（.scratch/ 不入库）
 .scratch/
+
+# 生成姿势图原始 PNG（本地保留；入库的是裁好的 webp）
+games/action-stage/assets/images/_raw/

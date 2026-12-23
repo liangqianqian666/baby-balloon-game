@@ -245,7 +245,7 @@ def play_balloon_round(page, ctx, base, shots, tier, topic, stars, expect_reflow
     page.locator(f'#tier-track .stop[data-tier="{tier}"]').click()
     page.wait_for_timeout(200)
     stats = page.locator("#tier-stats").text_content()
-    counts = {"S1": "23 个专题 · 166 个词", "S2": "28 个专题 · 148 个词", "S3": "25 个专题 · 177 个词"}
+    counts = {"S1": "23 个专题 · 166 个词", "S2": "28 个专题 · 147 个词", "S3": "25 个专题 · 177 个词"}
     rep.check(counts[tier] in stats, f"戳气球 {tier} 统计：{counts[tier]}")
     rep.check(page.locator("#level-buttons .level-group-grid .level-btn").count() == int(counts[tier].split(" ")[0]), f"戳气球 {tier} 专题卡数量与统计一致")
     page.screenshot(path=os.path.join(shots, f"balloon-home-{tier.lower()}.png"))

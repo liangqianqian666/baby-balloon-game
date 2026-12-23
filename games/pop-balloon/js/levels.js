@@ -190,7 +190,6 @@ const WORDS = {
   'police car': { id: 'police car', en: 'police car', label: 'POLICE CAR', cn: '警车', tags: ['vehicles'], display: 'assets/images/vehicles/police_car.svg', color: '#4488FF', lightColor: '#88BBFF' },
   firefighter: { id: 'firefighter', en: 'firefighter', label: 'FIREFIGHTER', cn: '消防员', tags: ['community'], display: 'assets/images/community/firefighter.webp', color: '#FF4444', lightColor: '#FF8888' },
   doctor: { id: 'doctor', en: 'doctor', label: 'DOCTOR', cn: '医生', tags: ['community'], display: 'assets/images/community/doctor.webp', color: '#87CEEB', lightColor: '#B0E0FF' },
-  teacher: { id: 'teacher', en: 'teacher', label: 'TEACHER', cn: '老师', tags: ['community'], display: 'assets/images/community/teacher.webp', color: '#44CC44', lightColor: '#88EE88' },
   police: { id: 'police', en: 'police', label: 'POLICE', cn: '警察', tags: ['community'], display: 'assets/images/community/police.webp', color: '#4488FF', lightColor: '#88BBFF' },
   chef: { id: 'chef', en: 'chef', label: 'CHEF', cn: '厨师', tags: ['community'], display: 'assets/images/community/chef.webp', color: '#F5F5F5', lightColor: '#FFFFFF' },
   farmer: { id: 'farmer', en: 'farmer', label: 'FARMER', cn: '农民', tags: ['community'], display: 'assets/images/community/farmer.webp', color: '#44CC44', lightColor: '#88EE88' },
@@ -711,7 +710,7 @@ const LEVELS = {
   community: {
     name: 'Helpers',
     icon: 'assets/icons/levels/community.svg',
-    wordIds: ['firefighter', 'doctor', 'teacher', 'police', 'chef', 'farmer', 'pilot', 'nurse', 'dentist', 'vet', 'mail carrier', 'bus driver'],
+    wordIds: ['firefighter', 'doctor', 'police', 'chef', 'farmer', 'pilot', 'nurse', 'dentist', 'vet', 'mail carrier', 'bus driver'],
     prompt: (item) => `Find the ${item.en}!`,
     correctSay: (item) => item.en,
     wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
@@ -1161,7 +1160,7 @@ const LEVEL_GROUPS = [
 ];
 
 // 词条分档：36 个受控专题各有一个默认档 + 个别词条例外（有效档 = 例外 || 专题默认 || S2）
-// 提案见 specs/0005-difficulty-tiers.md（S1 166 词·23 专题 / S2 148·28 / S3 177·25）
+// 提案见 specs/0005-difficulty-tiers.md（S1 166 词·23 专题 / S2 147·28 / S3 177·25）
 const TIER_DEFAULTS = {
   colors: 'S1', shapes: 'S1', numbers: 'S1', numbers2: 'S2',
   pets: 'S1', farm: 'S2', grassland: 'S2', forest: 'S2', sea: 'S2', insects: 'S2',

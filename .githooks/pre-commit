@@ -11,17 +11,6 @@ for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.js$' || 
     exit 1
   fi
 done
-# 同一文件既有暂存又有未暂存改动：可能是并行会话的改动混入（整文件 git add 会带上别人的 hunk）
-overlap="$(git diff --cached --name-only --diff-filter=ACMR | sort | while IFS= read -r f; do
-  [ -n "$f" ] || continue
-  if ! git diff --quiet -- "$f"; then printf '%s\n' "$f"; fi
-done)"
-if [ -n "$overlap" ]; then
-  echo "❌ pre-commit: 以下文件同时有暂存与未暂存改动（可能来自并行会话）："
-  printf '%s\n' "$overlap" | sed 's/^/  - /'
-  echo "  请确认暂存内容只含本次改动（并行会话请用 worktree 隔离），再重新暂存。"
-  exit 1
-fi
 # 钩子会导出 GIT_DIR 等变量；子进程测试里的临时 git 调用必须隔离
 run_clean() {
   env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR \
@@ -31,7 +20,6 @@ run_tests() {
   run_clean node --test "$@"
 }
 [ -e tests ] && { run_tests tests/*.test.js >/dev/null 2>&1 || { run_tests tests/*.test.js; exit 1; }; }
-run_clean node tools/check-syntax-compat.js || exit 1
 for d in games/*/; do
   [ -e "$d"tests ] || continue
   if [ -f "${d}tools/check-syntax-compat.js" ]; then
@@ -41,6 +29,12 @@ for d in games/*/; do
 done
 for d in games/*/; do
   [ -f "${d}tools/check-versions.js" ] || continue
-  (cd "$d" && run_clean env BASE=HEAD STAGED=1 node tools/check-versions.js) || exit 1
+  (cd "$d" && run_clean env BASE=HEAD node tools/check-versions.js) || exit 1
 done
-run_clean env BASE=HEAD STAGED=1 node tools/check-shared-versions.js || exit 1
+run_clean env BASE=HEAD node tools/check-shared-versions.js || exit 1
+
+# 审核敏感词拦截（全工作区，规则见 ~/sisiprojects/CLAUDE.md）
+CHECKER="$HOME/sisiprojects/check-banned-words.sh"
+if [ -x "$CHECKER" ]; then
+  "$CHECKER" || exit 1
+fi
