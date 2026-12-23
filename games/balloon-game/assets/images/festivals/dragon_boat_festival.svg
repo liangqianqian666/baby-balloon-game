@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="dragon boat festival">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 130 C20 118 24 102 38 96 C36 108 40 120 48 126 Z" fill="#7bc47f"/>
+    <path d="M142 140 C146 122 140 106 146 92 C152 80 166 76 176 82 C184 88 184 100 176 104 C182 110 180 120 170 122 C160 124 154 132 154 140 Z" fill="#7bc47f"/>
+    <path d="M154 78 L146 56 L166 68 Z" fill="#fbe08a"/>
+    <path d="M22 124 C34 158 70 172 100 172 C128 172 158 162 170 132 C148 142 124 144 100 144 C76 144 50 138 22 124 Z" fill="#e05a4f"/>
+    <circle cx="162" cy="94" r="6" fill="#fffdf8" stroke-width="4"/>
+    <circle cx="164" cy="94" r="3" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

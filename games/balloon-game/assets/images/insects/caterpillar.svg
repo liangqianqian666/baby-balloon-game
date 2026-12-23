@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="caterpillar">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M38 88 Q30 66 20 60 M50 86 Q48 60 60 50" fill="none" stroke-width="5"/>
+    <path d="M82 139 L82 152 M112 139 L112 152 M142 139 L142 152" fill="none" stroke-width="5"/>
+    <circle cx="166" cy="104" r="16" fill="#7bc47f"/>
+    <circle cx="140" cy="122" r="21" fill="#3f9a5a"/>
+    <circle cx="112" cy="122" r="21" fill="#7bc47f"/>
+    <circle cx="84" cy="122" r="21" fill="#3f9a5a"/>
+    <circle cx="48" cy="104" r="26" fill="#7bc47f"/>
+    <circle cx="40" cy="98" r="6" fill="#133a73" stroke="none"/>
+    <circle cx="30" cy="114" r="6" fill="#ffb0d0" stroke="none"/>
+    <path d="M26 112 Q34 120 44 114" fill="none" stroke-width="4"/>
+  </g>
+</svg>

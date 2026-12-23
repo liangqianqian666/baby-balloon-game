@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cow">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="44" cy="90" rx="17" ry="11" transform="rotate(-20 44 90)" fill="#ffffff"/>
+    <ellipse cx="156" cy="90" rx="17" ry="11" transform="rotate(20 156 90)" fill="#ffffff"/>
+    <ellipse cx="100" cy="106" rx="56" ry="52" fill="#ffffff"/>
+    <path d="M62 70 Q50 42 68 30 Q80 46 84 68 Z" fill="#fbe08a"/>
+    <path d="M138 70 Q150 42 132 30 Q120 46 116 68 Z" fill="#fbe08a"/>
+    <path d="M66 78 C74 52 112 48 132 64 C126 84 108 96 88 96 C76 96 68 88 66 78 Z" fill="#133a73" stroke="none"/>
+    <ellipse cx="100" cy="138" rx="38" ry="24" fill="#ffb0d0"/>
+    <ellipse cx="88" cy="138" rx="5" ry="7" fill="#133a73" stroke="none"/>
+    <ellipse cx="112" cy="138" rx="5" ry="7" fill="#133a73" stroke="none"/>
+    <path d="M92 150 Q100 156 108 150" fill="none" stroke-width="4"/>
+    <circle cx="78" cy="108" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="122" cy="108" r="5" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

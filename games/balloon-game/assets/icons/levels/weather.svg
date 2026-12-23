@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Weather">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="23" r="8.5" fill="#fbe08a"/>
+    <path d="M23 8 v4 M9 23 h4 M12 12 l3 3 M34 12 l-3 3 M12 34 l3 -3" fill="none" stroke="#e2873a" stroke-width="2.2"/>
+    <path d="M19 44 C13 44 10 39 12 34 C13 30 17 28 21 29 C23 22 33 20 38 25 C42 22 49 24 50 30 C55 32 56 39 52 42 C50 44 48 44 46 44 Z" fill="#fffdf8"/>
+  </g>
+</svg>

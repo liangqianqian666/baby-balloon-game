@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="lobster">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M92 44 C80 34 70 27 58 23" fill="none" stroke-width="5"/>
+    <path d="M108 44 C120 34 130 27 142 23" fill="none" stroke-width="5"/>
+    <path d="M76 104 C68 110 62 116 56 124 M80 118 C72 124 66 130 62 138 M124 104 C132 110 138 116 144 124 M120 118 C128 124 134 130 138 138" fill="none" stroke-width="16"/>
+    <path d="M76 104 C68 110 62 116 56 124 M80 118 C72 124 66 130 62 138 M124 104 C132 110 138 116 144 124 M120 118 C128 124 134 130 138 138" fill="none" stroke="#e05a4f" stroke-width="6"/>
+    <path d="M74 148 C60 154 52 166 56 178 C72 174 88 168 100 160 C112 168 128 174 144 178 C148 166 140 154 126 148 Z" fill="#e05a4f"/>
+    <ellipse cx="100" cy="142" rx="24" ry="12" fill="#e05a4f"/>
+    <path d="M72 96 C72 58 84 38 100 38 C116 38 128 58 128 96 C128 118 116 130 100 130 C84 130 72 118 72 96 Z" fill="#e05a4f"/>
+    <path d="M80 84 C66 80 56 74 48 66 M120 84 C134 80 144 74 152 66" fill="none" stroke-width="14"/>
+    <path d="M80 84 C66 80 56 74 48 66 M120 84 C134 80 144 74 152 66" fill="none" stroke="#e05a4f" stroke-width="6"/>
+    <path d="M48 68 C34 64 22 54 24 40 C36 42 48 52 52 64 Z" fill="#e05a4f"/>
+    <path d="M48 70 C36 74 28 84 32 96 C42 90 50 82 54 72 Z" fill="#e05a4f"/>
+    <path d="M152 68 C166 64 178 54 176 40 C164 42 152 52 148 64 Z" fill="#e05a4f"/>
+    <path d="M152 70 C164 74 172 84 168 96 C158 90 150 82 146 72 Z" fill="#e05a4f"/>
+    <circle cx="88" cy="62" r="6" fill="#133a73" stroke="none"/>
+    <circle cx="90" cy="60" r="2.5" fill="#ffffff" stroke="none"/>
+    <circle cx="112" cy="62" r="6" fill="#133a73" stroke="none"/>
+    <circle cx="114" cy="60" r="2.5" fill="#ffffff" stroke="none"/>
+    <path d="M88 80 Q100 90 112 80" fill="none" stroke="#133a73" stroke-width="5"/>
+  </g>
+</svg>

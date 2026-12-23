@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Farm">
+  <circle cx="32" cy="32" r="29" fill="#fff3c9" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="28" y="18" width="14" height="14" rx="3" fill="#a7c8f2"/>
+    <rect x="21" y="21" width="4" height="9" rx="2" fill="#133a73"/>
+    <rect x="16" y="28" width="27" height="12" rx="4" fill="#f5a65b"/>
+    <rect x="18" y="31" width="11" height="3" rx="1.5" fill="#fbe08a" stroke="none"/>
+    <circle cx="22" cy="43" r="7.5" fill="#133a73"/>
+    <circle cx="22" cy="43" r="2.8" fill="#fff3c9" stroke="none"/>
+    <circle cx="43" cy="45" r="5" fill="#133a73"/>
+    <circle cx="43" cy="45" r="1.8" fill="#fff3c9" stroke="none"/>
+  </g>
+</svg>

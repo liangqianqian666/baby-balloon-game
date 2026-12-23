@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="badminton">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74 88 L114 150" fill="none" stroke-width="18"/>
+    <path d="M74 88 L114 150" fill="none" stroke="#b9793f" stroke-width="10"/>
+    <g transform="rotate(-30 68 78)">
+      <ellipse cx="68" cy="78" rx="34" ry="44" fill="#fffdf8"/>
+      <path d="M46 50 V106 M68 42 V114 M90 50 V106" fill="none" stroke="#a7c8f2" stroke-width="3"/>
+      <path d="M38 64 H98 M36 78 H100 M38 92 H98" fill="none" stroke="#a7c8f2" stroke-width="3"/>
+    </g>
+    <path d="M130 116 L152 44 L186 62 L154 136 Z" fill="#fffdf8"/>
+    <path d="M140 112 L165 58 M147 122 L176 68" fill="none" stroke="#a7c8f2" stroke-width="3"/>
+    <circle cx="140" cy="128" r="14" fill="#f5a65b"/>
+  </g>
+</svg>

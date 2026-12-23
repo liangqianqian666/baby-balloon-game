@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="trophy">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60 58 C30 54 30 100 66 104" fill="none" stroke-width="16"/>
+    <path d="M60 58 C30 54 30 100 66 104" fill="none" stroke="#f2b73d" stroke-width="8"/>
+    <path d="M140 58 C170 54 170 100 134 104" fill="none" stroke-width="16"/>
+    <path d="M140 58 C170 54 170 100 134 104" fill="none" stroke="#f2b73d" stroke-width="8"/>
+    <path d="M56 40 H144 V82 C144 112 124 128 100 134 C76 128 56 112 56 82 Z" fill="#f2b73d"/>
+    <path d="M70 56 V80" fill="none" stroke="#fff3c9" stroke-width="6"/>
+    <polygon points="100,67 104.4,77.9 116.2,78.7 107.1,86.3 109.9,97.5 100,91.5 90.1,97.5 92.9,86.3 83.8,78.7 95.6,77.9" fill="#fff3c9" stroke="none"/>
+    <rect x="89" y="131" width="22" height="20" fill="#e2873a"/>
+    <path d="M74 150 H126 L136 176 H64 Z" fill="#b9793f"/>
+    <rect x="87" y="157" width="26" height="10" rx="4" fill="#fbe08a"/>
+  </g>
+</svg>

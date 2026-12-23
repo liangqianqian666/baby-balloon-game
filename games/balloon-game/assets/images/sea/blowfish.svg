@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="blowfish">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150.9 93.2 L174 104 L150.9 114.8 Z M149.5 120.1 L164 141 L138.6 138.8 Z M134.8 142.6 L137 168 L116.1 153.5 Z M110.8 154.9 L100 178 L89.2 154.9 Z M83.9 153.5 L63 168 L65.2 142.6 Z M61.4 138.8 L36 141 L50.5 120.1 Z M49.1 114.8 L26 104 L49.1 93.2 Z M50.5 87.9 L36 67 L61.4 69.2 Z M65.2 65.4 L63 40 L83.9 54.5 Z M89.2 53.1 L100 30 L110.8 53.1 Z M116.1 54.5 L137 40 L134.8 65.4 Z M138.6 69.2 L164 67 L149.5 87.9 Z" fill="#f2b73d"/>
+    <circle cx="100" cy="104" r="52" fill="#fbe08a"/>
+    <circle cx="82" cy="96" r="10" fill="#ffffff" stroke-width="5"/>
+    <circle cx="82" cy="97" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="84" cy="95" r="2" fill="#ffffff" stroke="none"/>
+    <circle cx="118" cy="96" r="10" fill="#ffffff" stroke-width="5"/>
+    <circle cx="118" cy="97" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="120" cy="95" r="2" fill="#ffffff" stroke="none"/>
+    <ellipse cx="100" cy="122" rx="10" ry="7" fill="#ffb0d0" stroke-width="4.5"/>
+  </g>
+</svg>

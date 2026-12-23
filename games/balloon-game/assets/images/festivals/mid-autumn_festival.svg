@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="mid-autumn festival">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M166 24 C138 30 134 64 158 70 C146 58 150 40 166 24 Z" fill="#fbe08a"/>
+    <circle cx="92" cy="108" r="58" fill="#e2873a"/>
+    <circle cx="92" cy="108" r="42" fill="#f5a65b"/>
+    <path d="M92 82 L108 108 L92 134 L76 108 Z" fill="#fbe08a"/>
+    <circle cx="70" cy="86" r="5" fill="#b9793f" stroke="none"/>
+    <circle cx="114" cy="86" r="5" fill="#b9793f" stroke="none"/>
+    <circle cx="70" cy="130" r="5" fill="#b9793f" stroke="none"/>
+    <circle cx="114" cy="130" r="5" fill="#b9793f" stroke="none"/>
+  </g>
+</svg>

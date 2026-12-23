@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="camel">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="60" y="142" width="14" height="42" rx="7" fill="#e7b877"/>
+    <rect x="86" y="142" width="14" height="42" rx="7" fill="#e7b877"/>
+    <rect x="126" y="142" width="14" height="42" rx="7" fill="#e7b877"/>
+    <rect x="150" y="142" width="14" height="42" rx="7" fill="#e7b877"/>
+    <path d="M160 112 Q178 118 174 136" fill="none"/>
+    <path d="M62 66 C58 82 56 98 60 112 L88 112 C84 96 84 78 78 64 Z" fill="#e7b877"/>
+    <path d="M54 150 L54 112 C54 100 62 96 70 96 C72 68 98 62 106 88 C112 66 138 64 144 92 C154 90 162 98 162 112 L162 150 Z" fill="#e7b877"/>
+    <ellipse cx="50" cy="54" rx="24" ry="17" fill="#e7b877"/>
+    <ellipse cx="64" cy="38" rx="7" ry="11" transform="rotate(20 64 38)" fill="#e7b877"/>
+    <ellipse cx="34" cy="58" rx="12" ry="11" fill="#fff3c9"/>
+    <circle cx="48" cy="50" r="4.5" fill="#133a73" stroke="none"/>
+    <circle cx="28" cy="56" r="2.5" fill="#133a73" stroke="none"/>
+    <path d="M26 64 Q34 68 42 64" fill="none" stroke-width="4.5"/>
+  </g>
+</svg>

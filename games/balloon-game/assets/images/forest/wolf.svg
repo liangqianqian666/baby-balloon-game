@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="wolf">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 70 L48 20 L90 44 Z" fill="#9fb0c4"/>
+    <path d="M56 56 L58 34 L78 46 Z" fill="#e3f0ff" stroke="none"/>
+    <path d="M154 70 L152 20 L110 44 Z" fill="#9fb0c4"/>
+    <path d="M144 56 L142 34 L122 46 Z" fill="#e3f0ff" stroke="none"/>
+    <path d="M100 44 C124 44 148 58 154 84 L164 102 C158 132 132 160 100 160 C68 160 42 132 36 102 L46 84 C52 58 76 44 100 44 Z" fill="#9fb0c4"/>
+    <circle cx="78" cy="96" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="122" cy="96" r="5" fill="#133a73" stroke="none"/>
+    <path d="M100 108 C116 108 128 118 134 132 C124 150 114 160 100 160 C86 160 76 150 66 132 C72 118 84 108 100 108 Z" fill="#e3f0ff"/>
+    <path d="M90 124 Q100 118 110 124 Q108 138 100 140 Q92 138 90 124 Z" fill="#133a73" stroke="none"/>
+    <path d="M100 140 Q100 150 88 148 M100 140 Q100 150 112 148" fill="none" stroke-width="5"/>
+    <path d="M89 150 L93 160 L97 151 Z" fill="#ffffff" stroke-width="4"/>
+    <path d="M111 150 L107 160 L103 151 Z" fill="#ffffff" stroke-width="4"/>
+  </g>
+</svg>

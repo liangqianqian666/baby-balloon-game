@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="truck">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="22" y="50" width="88" height="84" rx="10" fill="#f5a65b"/>
+    <rect x="34" y="66" width="64" height="12" rx="6" fill="#fbe08a"/>
+    <path d="M110 74 L134 74 C140 74 144 78 148 84 L160 104 C166 108 170 114 170 122 L170 126 C170 130 166 134 162 134 L110 134 Z" fill="#5b9bef"/>
+    <path d="M132 84 L146 84 L158 102 L132 102 Z" fill="#e3f0ff"/>
+    <circle cx="58" cy="138" r="22" fill="#133a73"/>
+    <circle cx="58" cy="138" r="9" fill="#fffdf8"/>
+    <circle cx="142" cy="138" r="22" fill="#133a73"/>
+    <circle cx="142" cy="138" r="9" fill="#fffdf8"/>
+  </g>
+</svg>

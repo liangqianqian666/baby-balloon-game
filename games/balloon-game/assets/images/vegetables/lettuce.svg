@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="lettuce">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 48 C120 40 144 46 152 64 C170 74 172 100 160 118 C168 138 152 160 130 158 C120 172 94 174 82 162 C60 168 40 150 44 128 C30 112 36 84 54 74 C58 54 78 42 100 48 Z" fill="#7bc47f"/>
+    <path d="M100 68 C120 62 136 76 134 96 C144 108 136 128 118 128 C112 146 88 148 80 132 C62 132 54 112 66 98 C64 78 82 66 100 68 Z" fill="#a6dd86"/>
+    <path d="M100 92 Q98 112 100 132" fill="none" stroke="#3f9a5a" stroke-width="4"/>
+  </g>
+</svg>

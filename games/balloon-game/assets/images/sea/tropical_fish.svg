@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="tropical fish">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 100 C40 84 32 76 20 74 C24 88 24 112 20 126 C32 124 40 116 46 100 Z" fill="#f2b73d"/>
+    <path d="M78 54 C88 34 112 30 128 40 C116 46 108 54 106 60 Z" fill="#f2b73d"/>
+    <path d="M84 146 C94 164 116 168 130 158 C118 152 110 144 108 140 Z" fill="#f2b73d"/>
+    <path d="M46 100 C46 70 74 50 108 50 C136 50 156 68 164 92 C166 96 168 100 168 104 C156 132 134 150 106 150 C74 150 46 130 46 100 Z" fill="#f5a65b"/>
+    <path d="M90 64 Q96 100 90 138" fill="none" stroke="#fffdf8" stroke-width="14"/>
+    <path d="M122 66 Q128 100 122 134" fill="none" stroke="#ffb0d0" stroke-width="14"/>
+    <circle cx="146" cy="86" r="9" fill="#fffdf8" stroke-width="4"/>
+    <circle cx="148" cy="86" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="149.5" cy="84.5" r="2" fill="#ffffff" stroke="none"/>
+    <path d="M146 106 Q154 112 162 106" fill="none" stroke="#133a73" stroke-width="4.5"/>
+    <circle cx="166" cy="58" r="8" fill="#e3f0ff" stroke-width="4"/>
+    <circle cx="178" cy="36" r="5" fill="#e3f0ff" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cold day">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74 54 A16 16 0 0 1 106 54 V129.5 A26 26 0 1 1 74 129.5 Z" fill="#fffdf8"/>
+    <rect x="83" y="88" width="14" height="54" rx="7" fill="#e05a4f" stroke="none"/>
+    <circle cx="90" cy="150" r="14" fill="#e05a4f" stroke="none"/>
+    <path d="M146 52 V96" fill="none" stroke="#5b9bef" stroke-width="5"/>
+    <path d="M129 63 L163 85" fill="none" stroke="#5b9bef" stroke-width="5"/>
+    <path d="M129 85 L163 63" fill="none" stroke="#5b9bef" stroke-width="5"/>
+  </g>
+</svg>

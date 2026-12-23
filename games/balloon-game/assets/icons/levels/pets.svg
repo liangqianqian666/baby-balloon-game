@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pets">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 27 L17 13 L29 20 Z" fill="#f5a65b"/>
+    <path d="M45 27 L47 13 L35 20 Z" fill="#f5a65b"/>
+    <path d="M20 22.5 L18.8 16.5 L24.5 20 Z" fill="#ffb0d0" stroke="none"/>
+    <path d="M44 22.5 L45.2 16.5 L39.5 20 Z" fill="#ffb0d0" stroke="none"/>
+    <ellipse cx="32" cy="35" rx="16" ry="13.5" fill="#f5a65b"/>
+    <circle cx="26" cy="33" r="2" fill="#133a73" stroke="none"/>
+    <circle cx="38" cy="33" r="2" fill="#133a73" stroke="none"/>
+    <path d="M30 36.5 H34 L32 39 Z" fill="#ffb0d0" stroke-width="1.4"/>
+    <path d="M32 39 q-3 4 -6 1 M32 39 q3 4 6 1" fill="none" stroke-width="1.8"/>
+    <path d="M15 33 h5 M16.5 38 l4.5 1 M49 33 h-5 M47.5 38 l-4.5 1" fill="none" stroke-width="1.6"/>
+  </g>
+</svg>

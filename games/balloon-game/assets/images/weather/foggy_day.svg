@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="foggy day">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 -26)">
+      <path d="M56 124 C40 124 32 110 38 96 C42 84 56 80 66 86 C70 62 96 48 120 58 C132 62 140 72 142 84 C160 82 172 96 168 112 C166 122 156 124 148 124 Z" fill="#ffffff"/>
+    </g>
+    <path d="M44 120 H156" fill="none"/>
+    <path d="M60 146 H140" fill="none"/>
+    <path d="M40 172 H160" fill="none"/>
+  </g>
+</svg>

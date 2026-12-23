@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="martial arts">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M68 46 L100 38 L132 46 L154 98 L130 112 L126 166 H74 L70 112 L46 98 Z" fill="#fffdf8"/>
+    <path d="M90 46 L100 66 L110 46 Z" fill="#ffd9b8"/>
+    <path d="M82 50 L104 110 M118 50 L100 82" fill="none" stroke-width="5"/>
+    <rect x="70" y="118" width="60" height="16" rx="5" fill="#e05a4f"/>
+    <polygon points="92,130 88,154 100,148 98,130" fill="#e05a4f"/>
+    <polygon points="108,130 112,154 100,148 102,130" fill="#e05a4f"/>
+    <circle cx="100" cy="126" r="9" fill="#e05a4f"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="beans">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 114 C64 70 132 54 168 66 C164 118 122 148 74 146 C52 146 36 134 30 114 Z" fill="#7bc47f"/>
+    <path d="M52 114 C78 84 128 72 152 78 C144 112 112 132 78 130 C64 130 56 124 52 114 Z" fill="#a6dd86" stroke="none"/>
+    <ellipse cx="84" cy="110" rx="15" ry="11" fill="#b9793f"/>
+    <ellipse cx="112" cy="101" rx="15" ry="11" fill="#b9793f"/>
+    <ellipse cx="138" cy="93" rx="13" ry="10" fill="#b9793f"/>
+  </g>
+</svg>

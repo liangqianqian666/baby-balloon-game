@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="gloves">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(50 0)">
+      <path d="M26 78 Q48 74 50 94 Q52 114 28 112 Z" fill="#f5a65b"/>
+      <path d="M-28 62 Q-28 36 0 36 Q28 36 28 62 V116 Q28 138 0 138 Q-28 138 -28 116 Z" fill="#f5a65b"/>
+      <rect x="-28" y="130" width="56" height="28" rx="10" fill="#fbe08a"/>
+    </g>
+    <g transform="translate(150 0) scale(-1 1)">
+      <path d="M26 78 Q48 74 50 94 Q52 114 28 112 Z" fill="#f5a65b"/>
+      <path d="M-28 62 Q-28 36 0 36 Q28 36 28 62 V116 Q28 138 0 138 Q-28 138 -28 116 Z" fill="#f5a65b"/>
+      <rect x="-28" y="130" width="56" height="28" rx="10" fill="#fbe08a"/>
+    </g>
+  </g>
+</svg>

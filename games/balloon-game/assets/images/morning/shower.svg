@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="shower">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="34" y="28" width="70" height="16" rx="8" fill="#a7c8f2"/>
+    <rect x="92" y="36" width="16" height="32" rx="8" fill="#a7c8f2"/>
+    <path d="M72 66 H128 L146 94 H54 Z" fill="#a7c8f2"/>
+    <g transform="translate(64 116)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+    <g transform="translate(88 116)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+    <g transform="translate(112 116)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+    <g transform="translate(136 116)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+    <g transform="translate(76 148)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+    <g transform="translate(100 148)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+    <g transform="translate(124 148)">
+      <path d="M0 -14 C5 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -5 -6 0 -14 Z" fill="#5b9bef"/>
+    </g>
+  </g>
+</svg>

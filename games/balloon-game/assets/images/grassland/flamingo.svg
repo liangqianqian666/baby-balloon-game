@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="flamingo">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M96 150 L96 178 L112 178" fill="none"/>
+    <path d="M112 146 L118 160 L102 162" fill="none"/>
+    <path d="M54 118 Q36 108 30 118 Q40 130 56 132 Z" fill="#ffb0d0"/>
+    <ellipse cx="96" cy="124" rx="46" ry="30" transform="rotate(-12 96 124)" fill="#ffb0d0"/>
+    <path d="M70 118 Q92 104 116 112 Q108 132 88 136 Q74 132 70 118 Z" fill="#ffb0d0"/>
+    <path d="M128 108 C150 98 146 76 128 68 C112 60 114 46 130 44" fill="none" stroke-width="26"/>
+    <path d="M128 108 C150 98 146 76 128 68 C112 60 114 46 130 44" fill="none" stroke="#ffb0d0" stroke-width="15"/>
+    <circle cx="136" cy="42" r="16" fill="#ffb0d0"/>
+    <path d="M148 34 Q170 36 174 52 Q158 56 148 48 Z" fill="#f5a65b"/>
+    <path d="M166 44 Q174 48 174 54 Q164 56 160 52 Z" fill="#133a73" stroke="none"/>
+    <circle cx="141" cy="39" r="4.5" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="halloween">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M94 62 C92 46 96 34 108 28 C110 40 110 50 104 62 Z" fill="#3f9a5a"/>
+    <path d="M100 56 C120 44 156 54 160 96 C164 138 140 166 100 166 C60 166 36 138 40 96 C44 54 80 44 100 56 Z" fill="#f5a65b"/>
+    <path d="M72 64 C56 90 58 136 80 160" fill="none" stroke-width="5"/>
+    <path d="M128 64 C144 90 142 136 120 160" fill="none" stroke-width="5"/>
+    <path d="M70 88 L92 88 L81 68 Z" fill="#133a73" stroke="none"/>
+    <path d="M108 88 L130 88 L119 68 Z" fill="#133a73" stroke="none"/>
+    <path d="M100 98 L108 110 L92 110 Z" fill="#133a73" stroke="none"/>
+    <path d="M62 126 L76 138 L88 126 L100 138 L112 126 L124 138 L138 126 Q130 156 100 156 Q70 156 62 126 Z" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

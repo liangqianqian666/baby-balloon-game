@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sports">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 17 H14 V21 C14 27 17 30 22 31" fill="none" stroke-width="2.4"/>
+    <path d="M44 17 H50 V21 C50 27 47 30 42 31" fill="none" stroke-width="2.4"/>
+    <path d="M20 14 H44 V25 C44 34 38 39 32 39 C26 39 20 34 20 25 Z" fill="#fbe08a"/>
+    <rect x="29.5" y="39" width="5" height="7" rx="1.5" fill="#f5a65b"/>
+    <rect x="21" y="46" width="22" height="6" rx="2.5" fill="#f5a65b"/>
+    <path d="M32 20 l2.4 4.6 5 .7 -3.6 3.5 .9 5 -4.7 -2.5 -4.7 2.5 .9 -5 -3.6 -3.5 5 -.7 Z" fill="#e2873a" stroke="none"/>
+  </g>
+</svg>

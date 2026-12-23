@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bedroom">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="44" y="158" width="16" height="14" rx="5" fill="#8b5a2b"/>
+    <rect x="142" y="158" width="16" height="14" rx="5" fill="#8b5a2b"/>
+    <rect x="26" y="62" width="30" height="104" rx="12" fill="#b9793f"/>
+    <rect x="34" y="122" width="136" height="42" rx="12" fill="#8b5a2b"/>
+    <rect x="42" y="100" width="120" height="30" rx="10" fill="#fffdf8"/>
+    <rect x="100" y="96" width="70" height="48" rx="12" fill="#5b9bef"/>
+    <rect x="52" y="82" width="44" height="30" rx="12" fill="#e3f0ff"/>
+    <rect x="160" y="100" width="16" height="66" rx="8" fill="#b9793f"/>
+    <path d="M112 108 H158" fill="none" stroke="#a7c8f2" stroke-width="5"/>
+  </g>
+</svg>

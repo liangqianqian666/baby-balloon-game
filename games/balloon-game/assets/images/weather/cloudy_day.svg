@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cloudy day">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(6 18)">
+      <path d="M56 124 C40 124 32 110 38 96 C42 84 56 80 66 86 C70 62 96 48 120 58 C132 62 140 72 142 84 C160 82 172 96 168 112 C166 122 156 124 148 124 Z" fill="#ffffff"/>
+    </g>
+    <g transform="translate(-80 -64)">
+      <path d="M124 154 C112 154 106 144 112 134 C112 122 126 116 136 122 C142 108 162 108 168 120 C182 120 184 134 176 144 C178 150 172 156 164 154 Z" fill="#e3f0ff"/>
+    </g>
+  </g>
+</svg>

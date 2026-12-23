@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Grassland">
+  <circle cx="32" cy="32" r="29" fill="#fff3c9" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="23" r="5" fill="#fbe08a"/>
+    <circle cx="41" cy="23" r="5" fill="#fbe08a"/>
+    <circle cx="32" cy="33" r="18" fill="#e2873a"/>
+    <circle cx="32" cy="34" r="11.5" fill="#fbe08a"/>
+    <circle cx="28" cy="32" r="1.8" fill="#133a73" stroke="none"/>
+    <circle cx="36" cy="32" r="1.8" fill="#133a73" stroke="none"/>
+    <path d="M30 35.5 H34 L32 38 Z" fill="#e2873a" stroke-width="1.4"/>
+    <path d="M32 38 q-3 3.5 -5.5 1 M32 38 q3 3.5 5.5 1" fill="none" stroke-width="1.8"/>
+  </g>
+</svg>
