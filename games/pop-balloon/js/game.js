@@ -29,6 +29,9 @@ class Game {
     this.time = 0;
     this.confetti = [];
     this.balloonCount = CONFIG.balloonCount;
+    this.tier = null;      // 当前档位（无 Difficulty 层时为 null）
+    this.preset = null;    // 本档旋钮（Difficulty.preset('balloon', tier)，按局生效）
+    this.reflowQueue = []; // S3 错题回流队列：答错词条优先补球
     this.streak = 0;
     this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
     this.playMode = 'classic'; // 玩法模式：classic=经典戳戳，shooter=泡泡枪（startGame 时覆盖）
@@ -78,6 +81,7 @@ class Game {
       this._clearTimers();
       AudioManager.stopSpeech();
       this._speaking = false;
+      this.reflowQueue = [];
     }
   }
 
@@ -167,13 +171,55 @@ class Game {
       if (slot === -1) return null; // 四槽全满不应发生，保底不叠加
     }
     const pos = this._getCirclePosition(slot, this.balloonCount);
-    const item = this._pickNewItem();
+    const item = this._pickBalloonItem();
     const radius = this.inputMode === 'touch' ? CONFIG.balloonRadiusTouch : CONFIG.balloonRadius;
     const b = new Balloon(pos.x, pos.y, item, radius);
     b.slot = slot;
     b.fadeIn = 0;
+    if (this.preset && this.preset.dwellFrames) b.dwellThreshold = this.preset.dwellFrames;
     this.balloons.push(b);
     return b;
+  }
+
+  // 新气球词条：S3 回流队列优先（每次最多 1 个；已在场上的词跳过），否则按当前档词池加权
+  _pickBalloonItem() {
+    if (this.preset && this.preset.reflow && this.reflowQueue.length) {
+      const aliveIds = this.balloons.filter(b => !b.popping).map(b => b.item.id);
+      while (this.reflowQueue.length) {
+        const id = this.reflowQueue.shift();
+        if (aliveIds.indexOf(id) >= 0) continue;
+        if (WORDS[id]) return WORDS[id];
+      }
+    }
+    return this._pickNewItem();
+  }
+
+  // 选定目标后按干扰项策略替换其余气球（不重播动画）：跨类 / 同类 / 形近近音
+  _applyDistractors(target) {
+    const mode = this.preset && this.preset.distractorMode;
+    if (!mode || !target) return;
+    const others = this.balloons.filter(b => !b.popping && b.item && b.item.id !== target.id);
+    if (!others.length) return;
+    // 当前专题词池不足时先借同档其他专题的词（allTierItems）
+    let pool = this.levelItems.slice();
+    if (this.tier && typeof allTierItems === 'function') pool = pool.concat(allTierItems(this.tier));
+    const picks = pickDistractors(pool, target, mode, others.length, Math.random);
+    const used = {};
+    used[target.id] = true;
+    picks.forEach((w) => { used[w.id] = true; });
+    const next = picks.slice();
+    for (let i = 0; i < pool.length && next.length < others.length; i++) {
+      const w = pool[i];
+      if (!w || !w.id || used[w.id]) continue;
+      used[w.id] = true;
+      next.push(w);
+    }
+    others.forEach((b, i) => {
+      const w = next[i];
+      if (!w || w.id === b.item.id) return;
+      b.item = w;
+      if (typeof b._resolveDisplay === 'function') b._resolveDisplay();
+    });
   }
 
   // 设置关卡并开始；levelKeyOrLevel 可为关 key 或关卡对象（今日推荐）
@@ -190,6 +236,9 @@ class Game {
     // 当前档位（无 Difficulty 层时为 null，行为同历史）：克隆关卡对象挂 tier，词池只在当前档内取
     const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
     this.tier = tier;
+    this.preset = tier ? Difficulty.preset('balloon', tier) : null;
+    this.reflowQueue = [];
+    this.balloonCount = this.preset ? this.preset.balloonCount : CONFIG.balloonCount;
     if (tier) {
       this.level = Object.assign({}, level, { key: key, tier: tier });
     } else {
@@ -222,6 +271,8 @@ class Game {
     if (aliveItems.length === 0) return;
 
     this.targetItem = SpacedRep.pickTarget(this.level, aliveItems);
+    if (!this.targetItem) return;
+    this._applyDistractors(this.targetItem); // 按本档策略把非目标气球换成干扰项
     this.setState(GameState.PLAYING);
     this.hintTimer = 0;
     this.hintLevel = 0;
@@ -301,16 +352,18 @@ class Game {
     // 泡泡枪模式：单发推进（瞄准→飞行→落地结算）与待机轻摆
     if (this.playMode === 'shooter') this._updateShooter();
 
-    // 找不到提示计时
+    // 找不到提示计时（S1 2s/5s、S2 4s/8s、S3 6s/10s；无档位层用 CONFIG）
     if (this.state === GameState.PLAYING) {
       this.hintTimer++;
-      // ~4s → 轻提示：正确气球开始闪烁 + 中文提示
-      if (this.hintTimer === CONFIG.hint.lightFrames && this.hintLevel < 1) {
+      const lightFrames = this.preset ? this.preset.hintLightFrames : CONFIG.hint.lightFrames;
+      const strongFrames = this.preset ? this.preset.hintStrongFrames : CONFIG.hint.strongFrames;
+      // 轻提示：正确气球开始闪烁 + 提示文字（中文提示是否播报看 showCnHint）
+      if (this.hintTimer === lightFrames && this.hintLevel < 1) {
         this.hintLevel = 1;
         this._showChineseHint();
       }
-      // ~8s → 强提示：正确气球高亮箭头指向
-      if (this.hintTimer === CONFIG.hint.strongFrames && this.hintLevel < 2) {
+      // 强提示：正确气球高亮箭头指向
+      if (this.hintTimer === strongFrames && this.hintLevel < 2) {
         this.hintLevel = 2;
         AudioManager.speakGeneric('Here!');
       }
@@ -434,6 +487,11 @@ class Game {
     const wrongKey = balloon.item._levelKey || this.levelKey;
     LearningTracker.record(wrongKey, balloon.item.id, false);
     Analytics.track('wrong', { level: wrongKey, item: balloon.item.id, target: this.targetItem.id });
+    // S3 错题回流：答错的词条入队，之后补气球时优先再出一次
+    if (this.preset && this.preset.reflow) {
+      const id = balloon.item.id;
+      if (this.reflowQueue.indexOf(id) < 0) this.reflowQueue.push(id);
+    }
     AudioManager.playWrong();
     this._speaking = true;
     const round = this.roundId;
@@ -470,7 +528,8 @@ class Game {
   requestFire(x, y) {
     if (!this.canShooterFire()) return false;
     const s = CONFIG.shooter;
-    const balloon = Shooter.pickBalloon(this.balloons, x, y, s.tapHitFactor);
+    const factor = (this.preset && this.preset.shooterTapHitFactor) || s.tapHitFactor;
+    const balloon = Shooter.pickBalloon(this.balloons, x, y, factor);
     const dest = balloon ? { x: balloon.x, y: balloon.y } : { x, y };
     this.shot = Shooter.newShot({
       angle: this.turret.angle,
@@ -591,8 +650,9 @@ class Game {
   _showChineseHint() {
     const en = this.targetItem.en;
     const cn = this.targetItem.cn;
+    const showCn = !(this.preset && this.preset.showCnHint === false);
     UI.setHintHTML(`${this.targetItem.label}<br><span class="hint-sub">Find the ${en}!</span>`);
-    if (cn) {
+    if (cn && showCn) {
       AudioManager.speakHint(en, cn);
     } else {
       AudioManager.speakGeneric(`Find the ${en}!`);

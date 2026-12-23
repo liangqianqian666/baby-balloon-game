@@ -1229,6 +1229,82 @@ function allTierItems(tier) {
   return Object.keys(WORDS).map((id) => WORDS[id]).filter((w) => wordTier(w) === tier);
 }
 
+// 词条编辑距离（形近干扰用；词长 ≤ 12，O(nm) 足够）
+function _editDistance(a, b) {
+  const m = a.length;
+  const n = b.length;
+  let prev = [];
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+function _shuffle(list, rng) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function _similarScore(target, w) {
+  const a = String(target.en || '').toLowerCase();
+  const b = String(w.en || '').toLowerCase();
+  const sameTag = (target.tags || []).some((t) => (w.tags || []).indexOf(t) >= 0);
+  const sameTail = a.length >= 3 && b.length >= 3 && a.slice(-2) === b.slice(-2);
+  let score = sameTag ? 0 : 100;   // 同标签优先
+  if (!sameTail) score += 20;      // 同韵尾（近音）次之
+  score += _editDistance(a, b);    // 编辑距离越近（形近）越前
+  return score;
+}
+
+// 干扰项选择纯函数（rng 可注入）：
+//   cross   优先不同标签 → 不足退回任意词
+//   same    优先同标签 → 不足退回任意词
+//   similar 同标签 / 同韵尾 / 编辑距离最近排序 → 不足自然减少
+// 返回去重、不含 target 的数组，最多 count 个；pool 不改动
+function pickDistractors(pool, target, mode, count, rng) {
+  const rnd = typeof rng === 'function' ? rng : Math.random;
+  const want = Math.max(0, count | 0);
+  if (!target || !Array.isArray(pool) || !want) return [];
+  const seen = {};
+  if (target.id) seen[target.id] = true;
+  const cands = [];
+  pool.forEach((w) => {
+    if (!w || !w.id || seen[w.id]) return;
+    seen[w.id] = true;
+    cands.push(w);
+  });
+  const targetTags = target.tags || [];
+  const sharedTag = (w) => (w.tags || []).some((t) => targetTags.indexOf(t) >= 0);
+  let ranked;
+  if (mode === 'cross') {
+    const diff = cands.filter((w) => !sharedTag(w));
+    const same = cands.filter(sharedTag);
+    ranked = _shuffle(diff, rnd).concat(_shuffle(same, rnd));
+  } else if (mode === 'same') {
+    const same = cands.filter(sharedTag);
+    const diff = cands.filter((w) => !sharedTag(w));
+    ranked = _shuffle(same, rnd).concat(_shuffle(diff, rnd));
+  } else {
+    // similar：先按 rng 打散做稳定排序的同分随机，再按相似分升序
+    ranked = _shuffle(cands, rnd).map((w, i) => ({ w, i, score: _similarScore(target, w) }));
+    ranked.sort((x, y) => (x.score - y.score) || (x.i - y.i));
+    ranked = ranked.map((x) => x.w);
+  }
+  return ranked.slice(0, Math.min(want, ranked.length));
+}
+
 // 今日推荐等临时关卡自带 items，直接用；普通选题单按 wordIds 解析成词条对象
 // 传 tier（或 level.tier）时只保留该档词条；未传档时行为与历史完全一致
 function resolveLevelItems(levelOrKey, tier) {
