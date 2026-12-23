@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="strawberry">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 62 C112 46 138 46 146 66 C154 86 146 124 120 152 C110 162 104 166 100 166 C96 166 90 162 80 152 C54 124 46 86 54 66 C62 46 88 46 100 62 Z" fill="#e05a4f"/>
+    <path d="M100 64 C88 48 68 44 52 52 C62 64 82 70 100 68 Z" fill="#7bc47f"/>
+    <path d="M100 64 C112 48 132 44 148 52 C138 64 118 70 100 68 Z" fill="#7bc47f"/>
+    <path d="M100 62 C98 48 100 38 106 30" fill="none" stroke="#3f9a5a" stroke-width="7"/>
+    <ellipse cx="74" cy="88" rx="4" ry="5" fill="#fbe08a" stroke="none"/>
+    <ellipse cx="100" cy="82" rx="4" ry="5" fill="#fbe08a" stroke="none"/>
+    <ellipse cx="126" cy="88" rx="4" ry="5" fill="#fbe08a" stroke="none"/>
+    <ellipse cx="84" cy="114" rx="4" ry="5" fill="#fbe08a" stroke="none"/>
+    <ellipse cx="116" cy="114" rx="4" ry="5" fill="#fbe08a" stroke="none"/>
+    <ellipse cx="100" cy="140" rx="4" ry="5" fill="#fbe08a" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="kiwi">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="104" r="62" fill="#8b5a2b"/>
+    <circle cx="100" cy="104" r="54" fill="#7bc47f"/>
+    <ellipse cx="100" cy="104" rx="17" ry="21" fill="#fffdf8" stroke="none"/>
+    <circle cx="134" cy="104" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="124" cy="128" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="100" cy="138" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="76" cy="128" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="66" cy="104" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="76" cy="80" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="100" cy="70" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="124" cy="80" r="4" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

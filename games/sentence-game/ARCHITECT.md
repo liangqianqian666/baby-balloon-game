@@ -17,7 +17,7 @@ games/sentence-game/
 │   ├── ui.js                   # UI DOM 渲染与事件
 │   └── main.js                 # 入口胶水：点按流程编排 + 计时器
 ├── tools/                      # voice-texts.js · gen-voices.py · check-syntax-compat.js · check-versions.js
-└── assets/                     # voices/manifest.json + phrases/*.mp3 · brand/ CCmama 徽章+字标
+└── assets/                     # voices/manifest.json + phrases/*.mp3 · images/ 词条 SVG（拷自气球）· brand/ CCmama 徽章+字标
 ```
 
 ## 架构模式
