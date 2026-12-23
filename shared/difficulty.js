@@ -317,6 +317,7 @@ const Difficulty = {
       .tier-stats { font-size: 12px; color: #a7c8f2; text-align: center; margin: -6px 0 14px; line-height: 1.5; }
       .tier-desc { font-size: 12.5px; color: #4a5b7a; line-height: 1.6; text-align: center; margin: 0 0 10px; }
       .trial-badge-row { display: flex; justify-content: center; margin-bottom: 8px; }
+      .game-trial-badge { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; box-shadow: 0 2px 0 rgba(19,58,115,.2); }
       .start-card { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
       .start-card .mode-btn { width: 100%; }
       .diff-flash { background: #dff3e6; border: 2px solid #2f8f5b; color: #1f6b43; border-radius: 14px;

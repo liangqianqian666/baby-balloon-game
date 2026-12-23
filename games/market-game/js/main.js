@@ -60,8 +60,9 @@ function handleComplete(result) {
   const acc = Difficulty.access('market', tier);
   if (acc === 'trial') {
     Difficulty.useTrial('market');
-    homeFlash = 'S3 试玩局完成！这个游戏的 S3 试玩已经用完啦';
+    homeFlash = '';
     if (game && game.state === GameState.COMPLETE) game.backToStart();
+    Difficulty.showUnlockCard({ gameId: 'market', reason: 'trial' });
     return;
   }
   if (acc === 'free' || acc === 'unlocked') {
@@ -134,6 +135,13 @@ window.addEventListener('DOMContentLoaded', () => {
   if (hasDifficulty()) Difficulty.resolve({ search: location.search });
 
   bindTap('btn-start', (g) => {
+    if (hasDifficulty()) {
+      const acc = Difficulty.access('market', Difficulty.current());
+      if (acc === 'locked') {
+        Difficulty.showUnlockCard({ gameId: 'market', reason: 'used' });
+        return;
+      }
+    }
     homeFlash = '';
     g.startSession();
   });

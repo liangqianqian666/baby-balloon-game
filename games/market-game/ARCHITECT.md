@@ -53,7 +53,7 @@ games/market-game/
 3. 点选：点对 → `tapItem()` 填坑位（数量由本档 `preset.qtyRange` 决定：1–2 / 1–3 / 1–5），填满自动转 `READY`；点错 → 不占坑、`wrongTaps+1`、播 `Oh, that's a/an X!`、温和提示；满篮再点 → 忽略 + 抖动线索
 4. 重播：点顾客气泡 → `replayOrder()` 重播当前订单句并给气泡脉冲线索
 5. 结账：点结账 → `tapCheckout()` 进入 `CHECKOUT`，依次播 `Here you are!` → `Thank you!` → 表扬（`splitSentences` 按句拼接），记录本单 `wrongTaps`/`firstTry`；`CONFIG.orderAdvanceDelayMs` 后 `nextOrder()`
-6. 下一单：`CHECKOUT → ORDER_INTRO`（S3 `_applyReflow` 先把本单点错商品换进下一单；第 5 单后 `→ COMPLETE`，调 `onComplete(getResult())`：写 `market-last-result` + 派发 `CustomEvent` + iframe `postMessage`（免费/已开通档 `Difficulty.markDone('market')` 点亮当前档，试玩局 `useTrial` 不点亮）；显示结算 overlay：Play Again → `playAgain()`、Back → `backToStart()`、小「家长」入口 `parent.html`，不自动跳转）
+6. 下一单：`CHECKOUT → ORDER_INTRO`（S3 `_applyReflow` 先把本单点错商品换进下一单；第 5 单后 `→ COMPLETE`，调 `onComplete(getResult())`：写 `market-last-result` + 派发 `CustomEvent` + iframe `postMessage`（免费/已开通档 `Difficulty.markDone('market')` 点亮当前档，试玩局 `useTrial` 不点亮并弹解锁卡；试玩已用点开始也进解锁卡）；显示结算 overlay：Play Again → `playAgain()`、Back → `backToStart()`、小「家长」入口 `parent.html`，不自动跳转）
 7. 家长页：加载 config/catalog/transport/summary + 共享 `shared/promo.js` → 读 `MarketTransport.RESULT_KEY`（= `market-last-result`）→ `summarizeResult()` 渲染最近一局摘要/空态；再玩（`index.html`）/返回大厅（`../../index.html`）入口；`data-promo="market_parent"` 在 `PROMO_URL` 为空时自动隐藏；无记录友好兜底
 8. 拆除：`pagehide` → `game.destroy()` 清定时器、停语音（`AudioManager.stopSpeech`）、回 `IDLE`
 

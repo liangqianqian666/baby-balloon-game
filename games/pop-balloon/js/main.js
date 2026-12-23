@@ -167,8 +167,17 @@ function showLevelSelect(view) {
 
   const container = document.getElementById('level-buttons');
   container.innerHTML = '';
+  const badge = document.getElementById('trial-badge');
+  if (badge) badge.hidden = true;
 
-  const startSelected = (levelOrKey) => startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
+  // S3 未开通且试玩已用：点专题/开始直接进解锁卡（不绕门）
+  const startSelected = (levelOrKey) => {
+    if (tier && Difficulty.access('balloon', tier) === 'locked') {
+      Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'used' });
+      return;
+    }
+    startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
+  };
 
   function makeBtn(key, icon, name) {
     const level = LEVELS[key];
@@ -351,6 +360,10 @@ async function startGame(levelKeyOrLevel, mode) {
   const playMode = mode === 'shooter' ? 'shooter' : 'classic';
   homeFlash = '';
   const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
+  const trialBadge = document.getElementById('trial-badge');
+  if (trialBadge) {
+    trialBadge.hidden = !(tier && Difficulty.access('balloon', tier) === 'trial');
+  }
   // 预载只针对当前档词池（临时关卡自带已过滤 items）
   const levelView = (tier && typeof levelKeyOrLevel === 'string')
     ? Object.assign({}, level, { key: levelKeyOrLevel, tier: tier })
@@ -571,11 +584,19 @@ function leaveToStart() {
   showLevelSelect('home');
 }
 
-// 通关后回到开始页（大厅进入的泡泡枪回大厅）；免费/已开通档位玩完一局点亮该档
+// 通关后回到开始页（大厅进入的泡泡枪回大厅）；免费/已开通档位玩完一局点亮该档；试玩局不点亮并弹解锁卡
 function startNextLevel() {
   if (typeof Difficulty !== 'undefined') {
     const tier = Difficulty.current();
     const acc = Difficulty.access('balloon', tier);
+    if (acc === 'trial') {
+      Difficulty.useTrial('balloon');
+      homeFlash = '';
+      if (shooterEntry) shooterEntry = false; // 试玩结束留在本页展示解锁卡
+      leaveToStart();
+      Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'trial' });
+      return;
+    }
     if (acc === 'free' || acc === 'unlocked') {
       const res = Difficulty.markDone('balloon');
       const lv = Difficulty.LEVELS[tier];

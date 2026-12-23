@@ -199,21 +199,47 @@
       document.getElementById('card-shooter').style.display = 'none';
     }
   </script>
-  <script src="shared/difficulty.js?v=4"></script>
+  <script src="shared/difficulty.js?v=5"></script>
   <script>
-    // 全站档位：?s=S2 带入并写回；选择器与游戏卡状态随档位/开通状态刷新
+    // 全站档位：?s=S2 带入并写回；选择器与游戏卡按钮态随档位/试玩/开通状态刷新
     Difficulty.resolve({ search: location.search });
     (function () {
       const picker = document.getElementById('tier-picker');
+      const cards = () => Array.prototype.slice.call(document.querySelectorAll('.card[data-game]'));
       function refresh() {
         Difficulty.mountPicker(picker);
+        const tier = Difficulty.current();
+        cards().forEach((card) => {
+          const go = card.querySelector('.go');
+          if (!go) return;
+          const acc = Difficulty.access(card.dataset.game, tier);
+          if (acc === 'free' || acc === 'unlocked') {
+            go.textContent = '开始玩 →';
+            go.className = 'go';
+          } else if (acc === 'trial') {
+            go.textContent = '试玩 1 局';
+            go.className = 'go trial';
+          } else {
+            go.textContent = '需解锁';
+            go.className = 'go locked';
+          }
+        });
       }
       document.addEventListener('DOMContentLoaded', () => {
         refresh();
         Difficulty.onChange(refresh);
+        cards().forEach((card) => {
+          card.addEventListener('click', (e) => {
+            const gameId = card.dataset.game;
+            if (Difficulty.access(gameId, Difficulty.current()) === 'locked') {
+              e.preventDefault();
+              Difficulty.showUnlockCard({ gameId: gameId, reason: 'used' });
+            }
+          });
+        });
       });
     })();
   </script>
-  <script src="shared/promo.js?v=4"></script>
+  <script src="shared/promo.js?v=5"></script>
 </body>
 </html>

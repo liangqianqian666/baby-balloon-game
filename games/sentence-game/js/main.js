@@ -135,10 +135,11 @@ function finishRound() {
     const acc = Difficulty.access('sentence', tier);
     if (acc === 'trial') {
       Difficulty.useTrial('sentence');
-      homeFlash = 'S3 试玩局完成！这个游戏的 S3 试玩已经用完啦';
+      homeFlash = '';
       session = null;
       UI.show('home');
       refreshHome();
+      Difficulty.showUnlockCard({ gameId: 'sentence', reason: 'trial' });
       return;
     }
     if (acc === 'free' || acc === 'unlocked') {
@@ -224,7 +225,10 @@ function goHome() {
 function startFromHome() {
   if (hasDifficulty()) {
     const acc = Difficulty.access('sentence', Difficulty.current());
-    if (acc === 'locked') return; // 试玩已用：解锁卡由门控流程接管
+    if (acc === 'locked') {
+      Difficulty.showUnlockCard({ gameId: 'sentence', reason: 'used' });
+      return;
+    }
   }
   startRound();
 }

@@ -19,6 +19,10 @@ const CCmamaPromo = {
     url.searchParams.set('utm_source', 'free_games');
     url.searchParams.set('utm_medium', 'promo');
     url.searchParams.set('utm_campaign', campaign || 'hub');
+    // 全站档位存在时附当前档位 s=，教练端可接续同一水平（保留 utm）
+    if (typeof Difficulty !== 'undefined' && Difficulty && typeof Difficulty.current === 'function') {
+      url.searchParams.set('s', Difficulty.current());
+    }
     return url.toString();
   },
 

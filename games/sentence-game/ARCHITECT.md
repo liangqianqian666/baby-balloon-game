@@ -44,7 +44,7 @@ games/sentence-game/
 1. 加载 → `parseWords(?words=)` + `Difficulty.resolve({search})`（`?s=` 写回本机档案）→ `UI.init` → `AudioManager.init` → `refreshProfiles`（档案）→ 首页：档位条 `Difficulty.mountTrack('sentence')` + 按当前档开始卡（S1 1 槽 2 候选 / S2 2 槽 3 候选 / S3 2 槽 4 候选 + 隐藏英文）；无 Difficulty 时退回原 `renderModes`
 2. 开局 `startRound()` → 读 `Difficulty.preset('sentence', tier)`（modes/optionsPerSlot/showWordLabel）→ `SentenceSession.create(mode, rng, preferred, options)` → `preloadRound` → 渲染首句（试玩局显示「试玩局」标识）
 3. 点词块 `pickWord` → 读单词 → 填槽（记 heard）；填满 → 读整句，读完回调后 2s → `advanceRound`（记 used）
-4. 6 句完 → `finishRound` → `Progress.recordRound` + 免费/已开通档 `Difficulty.markDone('sentence')` 点亮当前档（结算层/首页绿色提示；三档全亮提示通关，不自动切档）；试玩局 `useTrial` 不点亮；点已填槽 `tapSlot` 换词；🏠 `goHome`
+4. 6 句完 → `finishRound` → `Progress.recordRound` + 免费/已开通档 `Difficulty.markDone('sentence')` 点亮当前档（结算层/首页绿色提示；三档全亮提示通关，不自动切档）；试玩局 `useTrial` 不点亮并弹解锁卡（`Difficulty.showUnlockCard`，试玩已用再点开始也进解锁卡）；点已填槽 `tapSlot` 换词；🏠 `goHome`
 
 ## 数据流
 - 出题：`buildRound(mode, rng, preferred, { optionsPerSlot })` → `{ templateId, options: { [slotKey]: [wordId×N] } }` × 6（N 按档 2/3/4，缺省 3）；`preferred` 来自 `parseWords(?words=)`，优先句型排前并占对应槽位候选（`pairedBy` 槽位运行时同样优先）；空/无效时与不传一致；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
