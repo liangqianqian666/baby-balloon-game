@@ -301,23 +301,33 @@ const Difficulty = {
     const style = document.createElement('style');
     style.id = 'difficulty-style';
     style.textContent = `
-      .tier-picker { background: var(--paper, #fffdf8); border: 3px solid var(--navy, #133a73); border-radius: 26px;
-        padding: 18px 20px 14px; box-shadow: 0 8px 0 rgba(0,0,0,.22); margin-bottom: 22px; color: var(--navy, #133a73); }
-      .tier-picker-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-      .tier-picker-head h2 { font-size: 18px; font-weight: 800; }
-      .tier-picker-head span { font-size: 12.5px; color: var(--muted, #4a5b7a); }
-      .tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-      .tier-card { border: 2px solid var(--navy, #133a73); background: #fff; border-radius: 16px; padding: 10px 6px 9px;
-        font-family: inherit; color: var(--navy, #133a73); cursor: pointer; text-align: center;
-        box-shadow: 0 3px 0 rgba(19,58,115,.18); }
-      .tier-card b { display: block; font-size: 14.5px; }
-      .tier-card small { display: block; font-size: 11.5px; color: var(--muted, #4a5b7a); margin-top: 2px; font-weight: 600; }
-      .tier-card .badge { display: inline-block; margin-top: 6px; font-size: 10.5px; font-weight: 800; border-radius: 999px;
-        padding: 2px 8px; border: 1.5px solid var(--navy, #133a73); background: #dff3e6; color: #1f6b43; }
+      .tier-picker { margin-bottom: 14px; color: #fff; }
+      .tier-picker-bar { display: flex; align-items: center; gap: 8px; width: 100%;
+        background: rgba(255,255,255,.10); border: 1.5px solid rgba(255,255,255,.30);
+        border-radius: 999px; padding: 6px 6px 6px 14px; cursor: pointer; font-family: inherit;
+        color: #fff; text-align: left; }
+      .tier-picker-label { font-size: 11.5px; font-weight: 800; color: #a7c8f2; white-space: nowrap; }
+      .tier-picker-cur { margin-left: auto; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis; }
+      .tier-picker-cur small { font-weight: 700; color: #a7c8f2; font-size: 11px; }
+      .tier-picker-arrow { width: 26px; height: 26px; flex: none; border-radius: 50%;
+        background: var(--orange, #f5a65b); color: var(--navy, #133a73);
+        display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+      .tier-panel { display: none; margin-top: 6px; background: rgba(255,255,255,.10);
+        border: 1.5px solid rgba(255,255,255,.30); border-radius: 14px; padding: 6px; }
+      .tier-panel.open { display: block; }
+      .tier-picker-head { padding: 2px 8px 5px; font-size: 11px; color: #a7c8f2; }
+      .tier-card { width: 100%; display: flex; align-items: baseline; gap: 8px; border: none; background: transparent;
+        color: #fff; font-family: inherit; padding: 8px 10px; border-radius: 10px; cursor: pointer; text-align: left; }
+      .tier-card b { font-size: 13px; font-weight: 800; min-width: 62px; }
+      .tier-card small { font-size: 11px; color: #a7c8f2; font-weight: 600; }
+      .tier-card .badge { margin-left: auto; font-size: 9.5px; font-weight: 800; border-radius: 999px;
+        padding: 1px 7px; border: 1px solid var(--navy, #133a73); background: #dff3e6; color: #1f6b43; line-height: 1.4; }
       .tier-card .badge.paid { background: #fff3c9; color: var(--navy, #133a73); }
       .tier-card .badge.unlocked { background: var(--orange, #f5a65b); color: var(--navy, #133a73); }
-      .tier-card.active { background: var(--orange, #f5a65b); box-shadow: 0 3px 0 var(--orange-deep, #e2873a); }
-      .tier-note { margin-top: 10px; font-size: 12.5px; color: var(--muted, #4a5b7a); text-align: center; }
+      .tier-card.active { background: var(--orange, #f5a65b); color: var(--navy, #133a73); }
+      .tier-card.active small { color: var(--navy, #133a73); }
+      .tier-note { margin-top: 6px; font-size: 11px; color: #8da7cf; text-align: center; line-height: 1.45; }
 
       .tier-track { position: relative; border: 2.5px solid var(--navy, #133a73); border-radius: 18px;
         background:
@@ -378,7 +388,7 @@ const Difficulty = {
     document.head.appendChild(style);
   },
 
-  // 大厅顶部 S1/S2/S3 选择器（显示当前档案名；S3 标 高阶·可试玩 / 已开通）
+  // 大厅顶部档位选择器（方案 C 折叠胶囊：默认一行显示当前档，点开三选一）
   mountPicker(el) {
     if (!el || !el.ownerDocument) return;
     this._injectStyle();
@@ -390,18 +400,34 @@ const Difficulty = {
     const wrap = doc.createElement('div');
     wrap.className = 'tier-picker';
 
+    const bar = doc.createElement('button');
+    bar.type = 'button';
+    bar.className = 'tier-picker-bar';
+    bar.setAttribute('aria-expanded', 'false');
+    const label = doc.createElement('span');
+    label.className = 'tier-picker-label';
+    label.textContent = '孩子的水平 · ' + profile;
+    const cur = doc.createElement('span');
+    cur.className = 'tier-picker-cur';
+    cur.appendChild(doc.createTextNode(tier + ' ' + L.name + ' · ' + L.age + ' '));
+    const curStatus = doc.createElement('small');
+    curStatus.textContent = '· ' + this._shortStatus(tier);
+    cur.appendChild(curStatus);
+    const arrow = doc.createElement('span');
+    arrow.className = 'tier-picker-arrow';
+    arrow.textContent = '▾';
+    bar.appendChild(label);
+    bar.appendChild(cur);
+    bar.appendChild(arrow);
+    wrap.appendChild(bar);
+
+    const panel = doc.createElement('div');
+    panel.className = 'tier-panel';
     const head = doc.createElement('div');
     head.className = 'tier-picker-head';
-    const h2 = doc.createElement('h2');
-    h2.textContent = '先选孩子的水平';
-    const who = doc.createElement('span');
-    who.textContent = '玩家：' + profile + ' · 随时可改';
-    head.appendChild(h2);
-    head.appendChild(who);
-    wrap.appendChild(head);
+    head.textContent = '玩家：' + profile + ' · 随时可改';
+    panel.appendChild(head);
 
-    const row = doc.createElement('div');
-    row.className = 'tier-row';
     this.TIERS.forEach((k) => {
       const lv = this.LEVELS[k];
       const b = doc.createElement('button');
@@ -425,18 +451,33 @@ const Difficulty = {
       b.appendChild(age);
       b.appendChild(badge);
       b.addEventListener('click', () => { this.set(k); });
-      row.appendChild(b);
+      panel.appendChild(b);
     });
-    wrap.appendChild(row);
+    wrap.appendChild(panel);
 
     const note = doc.createElement('div');
     note.className = 'tier-note';
     let status = '免费';
-    if (L.paid) status = this._unlocked(tier) ? '已开通（高阶档）' : '高阶档 · 每个游戏可试玩 1 局';
-    note.textContent = tier + ' ' + L.name + ' · ' + L.age + ' · 蓝思 ' + L.lexile + ' · ' + L.cefr + ' · 教练 ' + L.coachLevels + ' · ' + status;
+    if (L.paid) status = this._unlocked(tier) ? '已开通' : '高阶档 · 每个游戏可试玩 1 局';
+    note.textContent = tier + ' ' + L.name + ' · ' + L.age + ' · 蓝思 ' + L.lexile + ' · 教练 ' + L.coachLevels + ' · ' + status;
     wrap.appendChild(note);
 
+    bar.addEventListener('click', () => {
+      const open = !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      note.style.display = open ? 'none' : '';
+      arrow.textContent = open ? '▴' : '▾';
+      bar.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
     el.appendChild(wrap);
+  },
+
+  _shortStatus(tier) {
+    const L = this.LEVELS[tier];
+    if (!L.paid) return '免费';
+    if (this._unlocked(tier)) return '已开通';
+    return this.access('balloon', tier) === 'locked' ? '试玩已用 · 去解锁' : '可试玩';
   },
 
   // 游戏首页顶部紧凑档位条（S1/S2/S3 三站 + 点亮/高阶状态；点站切档，试玩已用直接进解锁卡）

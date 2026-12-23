@@ -76,6 +76,16 @@ def hold_target(page, ctx):
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
 
+def pick_lobby_tier(page, tier):
+    """大厅折叠胶囊选择器：展开面板后点档位（方案 C）。"""
+    panel = page.locator("#tier-picker .tier-panel")
+    if not panel.is_visible():
+        page.locator("#tier-picker .tier-picker-bar").click()
+        page.wait_for_timeout(120)
+    page.locator(f'#tier-picker .tier-card[data-tier="{tier}"]').click()
+    page.wait_for_timeout(150)
+
+
 def stop_state(page, tier):
     return page.evaluate(
         """(t) => {
@@ -100,15 +110,13 @@ def smoke_lobby(browser, base, shots, rep):
     rep.check(all("开始玩" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "免费档卡片按钮为「开始玩 →」")
     page.screenshot(path=os.path.join(shots, "lobby-s2.png"))
 
-    page.locator('.tier-card[data-tier="S3"]').click()
-    page.wait_for_timeout(150)
+    pick_lobby_tier(page, "S3")
     rep.check("s=S3" in (page.locator(".ccmama-promo").get_attribute("href") or ""), "切档后推广链接同步 s=S3")
     rep.check(all("试玩 1 局" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "S3 未开通：卡片按钮为「试玩 1 局」")
     rep.check("已开通" not in page.locator('.tier-card[data-tier="S3"] .badge').text_content(), "S3 未开通标「高阶 · 可试玩」")
     page.screenshot(path=os.path.join(shots, "lobby-s3.png"))
 
-    page.locator('.tier-card[data-tier="S1"]').click()
-    page.wait_for_timeout(150)
+    pick_lobby_tier(page, "S1")
     page.screenshot(path=os.path.join(shots, "lobby-s1.png"))
     page.goto(base + "/index.html")
     page.wait_for_timeout(300)
@@ -122,8 +130,7 @@ def smoke_lobby(browser, base, shots, rep):
     page2.evaluate("localStorage.clear()")
     page2.reload()
     page2.wait_for_timeout(250)
-    page2.locator('.tier-card[data-tier="S2"]').click()
-    page2.wait_for_timeout(150)
+    pick_lobby_tier(page2, "S2")
     page2.reload()
     page2.wait_for_timeout(250)
     rep.check(page2.evaluate("Difficulty.current()") == "S2", "大厅切 S2 后刷新仍记住")
@@ -395,8 +402,7 @@ def smoke_gate_and_rounds(browser, base, shots, rep):
     # 三游戏试玩均用完：大厅卡片「需解锁」，点击直接进解锁卡；开通
     page.goto(base + "/index.html")
     page.wait_for_timeout(300)
-    page.locator('.tier-card[data-tier="S3"]').click()
-    page.wait_for_timeout(150)
+    pick_lobby_tier(page, "S3")
     rep.check(all("需解锁" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "试玩已用：大厅卡片按钮为「需解锁」")
     page.screenshot(path=os.path.join(shots, "lobby-locked.png"))
     url_before = page.url
@@ -452,8 +458,7 @@ def smoke_staging(browser, staging_base, rep):
     page.evaluate("localStorage.clear()")
     page.goto(staging_base + "/index.html")
     page.wait_for_timeout(300)
-    page.locator('.tier-card[data-tier="S2"]').click()
-    page.wait_for_timeout(150)
+    pick_lobby_tier(page, "S2")
     keys = page.evaluate("Object.keys(localStorage)")
     rep.check("stag:freegame-tier-Luna" in keys and "freegame-tier-Luna" not in keys, "staging 大厅档位写 stag: 前缀")
     rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S2", "staging 档位值 S2（经 stag: 包装读回）")
