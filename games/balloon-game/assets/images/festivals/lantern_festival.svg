@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="lantern festival">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="94" rx="62" ry="52" fill="#e05a4f"/>
+    <path d="M100 42 C80 62 80 126 100 146" fill="none" stroke-width="4"/>
+    <path d="M100 42 C120 62 120 126 100 146" fill="none" stroke-width="4"/>
+    <circle cx="100" cy="94" r="16" fill="#fbe08a"/>
+    <rect x="78" y="28" width="44" height="16" rx="6" fill="#f2b73d"/>
+    <rect x="78" y="144" width="44" height="16" rx="6" fill="#f2b73d"/>
+    <path d="M90 160 L110 160 L114 184 L86 184 Z" fill="#f2b73d"/>
+  </g>
+</svg>

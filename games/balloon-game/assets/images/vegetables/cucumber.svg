@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cucumber">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M126 52 C142 46 156 58 154 76 C152 88 146 96 138 106 L98 152 C86 166 66 168 54 154 C42 140 44 120 56 108 L104 62 C112 56 118 54 126 52 Z" fill="#7bc47f"/>
+    <path d="M82 134 L124 86" fill="none" stroke="#cfe8b8" stroke-width="8"/>
+    <circle cx="76" cy="112" r="4" fill="#3f9a5a" stroke="none"/>
+    <circle cx="104" cy="96" r="4" fill="#3f9a5a" stroke="none"/>
+    <circle cx="98" cy="128" r="4" fill="#3f9a5a" stroke="none"/>
+    <circle cx="128" cy="108" r="4" fill="#3f9a5a" stroke="none"/>
+    <path d="M148 60 Q158 50 166 44" fill="none" stroke="#3f9a5a" stroke-width="7"/>
+  </g>
+</svg>

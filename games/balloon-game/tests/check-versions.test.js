@@ -8,8 +8,16 @@ const { execFileSync } = require('node:child_process');
 
 const script = path.join(__dirname, '..', 'tools', 'check-versions.js');
 
+// pre-commit 钩子会导出 GIT_DIR 等变量；泄露给临时仓的 git 会写坏父仓
+const cleanEnv = {};
+for (const k of Object.keys(process.env)) {
+  if (!k.startsWith('GIT_')) cleanEnv[k] = process.env[k];
+}
+
 function git(cwd, args) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  return execFileSync('git', args, {
+    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: cleanEnv,
+  }).trim();
 }
 
 function makeRepo() {
@@ -30,7 +38,7 @@ function run(dir, base) {
   try {
     const out = execFileSync('node', [script], {
       cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, BASE: base },
+      env: { ...cleanEnv, BASE: base },
     });
     return { code: 0, out };
   } catch (e) {

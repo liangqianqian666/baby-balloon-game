@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="hair dryer">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M54 76 L28 68 Q22 67 22 74 V108 Q22 115 28 114 L54 106 Z" fill="#e2873a"/>
+    <rect x="48" y="62" width="116" height="64" rx="32" fill="#f5a65b"/>
+    <circle cx="130" cy="94" r="11" fill="#fffdf8" stroke-width="5"/>
+    <path d="M112 100 H130" fill="none" stroke="#fbe08a" stroke-width="6"/>
+    <path d="M112 118 H142 L144 156 Q144 172 128 172 H122 Q108 172 108 158 Z" fill="#f5a65b"/>
+    <path d="M112 138 H140" fill="none" stroke="#e2873a" stroke-width="6"/>
+    <path d="M120 84 Q118 94 122 104" fill="none" stroke="#fbe08a" stroke-width="6"/>
+  </g>
+</svg>

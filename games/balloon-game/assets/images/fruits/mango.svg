@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="mango">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 104 C44 78 68 56 104 52 C142 48 170 70 170 100 C170 134 142 158 104 162 C70 166 50 142 48 104 Z" fill="#f5a65b"/>
+    <path d="M64 106 Q68 76 100 66" fill="none" stroke="#fbe08a" stroke-width="8"/>
+    <path d="M150 58 C156 46 164 40 172 38" fill="none" stroke="#8b5a2b" stroke-width="8"/>
+    <path d="M148 60 C152 40 166 30 178 34 C176 52 164 64 148 60 Z" fill="#3f9a5a"/>
+  </g>
+</svg>

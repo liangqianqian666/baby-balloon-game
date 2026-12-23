@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="sunny day">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M84 48 V36" fill="none"/>
+    <path d="M116 62 L125 53" fill="none"/>
+    <path d="M130 94 H142" fill="none"/>
+    <path d="M116 126 L125 135" fill="none"/>
+    <path d="M84 140 V152" fill="none"/>
+    <path d="M52 126 L43 135" fill="none"/>
+    <path d="M38 94 H26" fill="none"/>
+    <path d="M52 62 L43 53" fill="none"/>
+    <circle cx="84" cy="94" r="38" fill="#f2b73d"/>
+    <path d="M124 154 C112 154 106 144 112 134 C112 122 126 116 136 122 C142 108 162 108 168 120 C182 120 184 134 176 144 C178 150 172 156 164 154 Z" fill="#ffffff"/>
+  </g>
+</svg>

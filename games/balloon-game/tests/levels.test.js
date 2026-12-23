@@ -17,9 +17,6 @@ const RESOLVED = JSON.parse(
   vm.runInContext('JSON.stringify(Object.fromEntries(Object.keys(LEVELS).map(k => [k, resolveLevelItems(k)])))', ctx)
 );
 
-// 待换画风/实拍图的专题允许暂时 emoji+svg 混排
-const STYLE_PENDING = new Set(['clothing', 'home', 'vehicles', 'school', 'appliances', 'family', 'insects', 'weather']);
-
 const kindOf = (it) => {
   const d = it.display || '';
   if (!d) return 'color';
@@ -106,6 +103,20 @@ test('LEVEL_GROUPS 按顺序恰好分区 LEVEL_CATEGORIES（无遗漏、无重�
   assert.deepStrictEqual(flat, LEVEL_CATEGORIES.map((c) => c.basic));
 });
 
+test('专题 / 大类 / 选题单图标统一为品牌 SVG 且资源存在', () => {
+  const icons = [
+    ...LEVEL_CATEGORIES.map((c) => [c.basic, c.icon]),
+    ...LEVEL_GROUPS.map((g) => [g.id, g.icon]),
+    ...Object.entries(LEVELS).map(([k, lv]) => [k, lv.icon]),
+  ];
+  const bad = [];
+  icons.forEach(([name, icon]) => {
+    if (!/^assets\/icons\/levels\/[a-z0-9]+\.svg$/.test(icon || '')) bad.push(`${name}: ${icon}`);
+    else if (!fs.existsSync(path.join(root, icon))) bad.push(`${name}: 缺 ${icon}`);
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
 test('选题单显式引用存在的词条 id，且词条带该专题标签', () => {
   const bad = [];
   const referenced = new Set();
@@ -134,14 +145,21 @@ test('resolveLevelItems：按 wordIds 顺序解析；临时关卡自带 items �
   assert.deepStrictEqual(temp, [{ id: 'x' }]);
 });
 
-test('每个专题组内画风单一（emoji / svg / photo 不混排）', () => {
+test('每个专题组内画风单一（svg / photo 不混排）', () => {
   const mixed = [];
   for (const k of Object.keys(LEVELS)) {
-    if (STYLE_PENDING.has(k)) continue;
     const kinds = new Set(RESOLVED[k].map(kindOf));
     if (kinds.size > 1) mixed.push(`${k}: ${[...kinds].join('+')}`);
   }
   assert.deepStrictEqual(mixed, []);
+});
+
+test('词条图片统一为实拍或品牌 SVG，不使用 emoji', () => {
+  const bad = [];
+  Object.values(WORDS).forEach((w) => {
+    if (kindOf(w) === 'emoji') bad.push(`${w.id}: ${w.display}`);
+  });
+  assert.deepStrictEqual(bad, []);
 });
 
 test('同组内 display 不重复（空 display 除外）', () => {

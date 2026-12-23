@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="turkey">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 156 C40 148 24 88 44 46 C58 60 68 58 74 34 C86 54 92 56 100 30 C108 56 114 54 126 34 C132 58 142 60 156 46 C176 88 160 148 100 156 Z" fill="#b9793f"/>
+    <path d="M100 146 C64 140 52 98 62 70 C70 80 78 76 82 58 C90 74 94 74 100 54 C106 74 110 74 118 58 C122 76 130 80 138 70 C148 98 136 140 100 146 Z" fill="#f5a65b"/>
+    <path d="M86 166 L86 180 M86 180 L73 186 M86 180 L99 186" fill="none" stroke-width="5"/>
+    <path d="M114 166 L114 180 M114 180 L101 186 M114 180 L127 186" fill="none" stroke-width="5"/>
+    <ellipse cx="100" cy="136" rx="42" ry="32" fill="#8b5a2b"/>
+    <ellipse cx="100" cy="130" rx="8" ry="12" fill="#e05a4f"/>
+    <circle cx="100" cy="98" r="24" fill="#e2873a"/>
+    <circle cx="91" cy="94" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="109" cy="94" r="4" fill="#133a73" stroke="none"/>
+    <path d="M90 100 L110 100 L100 120 Z" fill="#f2b73d"/>
+  </g>
+</svg>

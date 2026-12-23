@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="skiing">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M58 34 L98 116" fill="none" stroke-width="14"/>
+    <path d="M58 34 L98 116" fill="none" stroke="#f2b73d" stroke-width="7"/>
+    <path d="M142 34 L104 116" fill="none" stroke-width="14"/>
+    <path d="M142 34 L104 116" fill="none" stroke="#f2b73d" stroke-width="7"/>
+    <circle cx="95" cy="108" r="8" fill="#e05a4f"/>
+    <circle cx="107" cy="108" r="8" fill="#e05a4f"/>
+    <path d="M34 118 H150 C164 118 174 112 178 100 C186 118 174 138 150 138 H34 Z" fill="#e05a4f"/>
+    <path d="M34 146 H150 C164 146 174 140 178 128 C186 146 174 166 150 166 H34 Z" fill="#5b9bef"/>
+  </g>
+</svg>

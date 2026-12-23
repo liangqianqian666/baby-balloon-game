@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="tennis">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="100" r="68" fill="#c6de6a"/>
+    <path d="M58 48 C90 78 90 122 58 152" fill="none" stroke="#fffdf8" stroke-width="7"/>
+    <path d="M142 48 C110 78 110 122 142 152" fill="none" stroke="#fffdf8" stroke-width="7"/>
+  </g>
+</svg>

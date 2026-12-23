@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="new year">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 40 L46 72 M30 56 L62 56 M35 45 L57 67 M57 45 L35 67" fill="none" stroke-width="9"/>
+    <path d="M46 40 L46 72 M30 56 L62 56 M35 45 L57 67 M57 45 L35 67" fill="none" stroke="#e05a4f" stroke-width="4"/>
+    <path d="M154 38 L154 70 M138 54 L170 54 M143 43 L165 65 M165 43 L143 65" fill="none" stroke-width="9"/>
+    <path d="M154 38 L154 70 M138 54 L170 54 M143 43 L165 65 M165 43 L143 65" fill="none" stroke="#5b9bef" stroke-width="4"/>
+    <path d="M100 62 L100 146 M62 104 L138 104 M72 76 L128 132 M128 76 L72 132" fill="none" stroke-width="12"/>
+    <path d="M100 62 L100 146 M62 104 L138 104 M72 76 L128 132 M128 76 L72 132" fill="none" stroke="#f5a65b" stroke-width="5"/>
+    <circle cx="100" cy="104" r="12" fill="#e05a4f"/>
+  </g>
+</svg>

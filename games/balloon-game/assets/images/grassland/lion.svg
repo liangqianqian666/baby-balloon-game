@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="lion">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="62" cy="46" r="16" fill="#f5a65b"/>
+    <circle cx="62" cy="46" r="8" fill="#ffb0d0" stroke="none"/>
+    <circle cx="138" cy="46" r="16" fill="#f5a65b"/>
+    <circle cx="138" cy="46" r="8" fill="#ffb0d0" stroke="none"/>
+    <circle cx="100" cy="100" r="72" fill="#e2873a"/>
+    <circle cx="100" cy="100" r="56" fill="#f5a65b"/>
+    <circle cx="100" cy="104" r="42" fill="#fff3c9"/>
+    <circle cx="82" cy="94" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="118" cy="94" r="5" fill="#133a73" stroke="none"/>
+    <path d="M100 108 L88 98 Q100 92 112 98 Z" fill="#133a73" stroke="none"/>
+    <path d="M100 110 Q100 124 86 124 M100 110 Q100 124 114 124" fill="none" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="kangaroo">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M76 132 C50 134 26 148 28 170 C46 172 68 160 86 146 Z" fill="#b9793f"/>
+    <ellipse cx="106" cy="118" rx="38" ry="44" fill="#b9793f"/>
+    <path d="M98 152 Q132 148 166 164 Q174 174 162 180 L104 180 Q94 170 98 152 Z" fill="#b9793f"/>
+    <path d="M98 120 Q112 140 124 122" fill="none" stroke-width="5"/>
+    <ellipse cx="118" cy="30" rx="9" ry="20" transform="rotate(-18 118 30)" fill="#b9793f"/>
+    <ellipse cx="146" cy="30" rx="9" ry="20" transform="rotate(18 146 30)" fill="#b9793f"/>
+    <ellipse cx="118" cy="31" rx="4" ry="11" transform="rotate(-18 118 31)" fill="#ffb0d0" stroke="none"/>
+    <ellipse cx="146" cy="31" rx="4" ry="11" transform="rotate(18 146 31)" fill="#ffb0d0" stroke="none"/>
+    <ellipse cx="132" cy="64" rx="27" ry="26" fill="#b9793f"/>
+    <circle cx="123" cy="62" r="4.5" fill="#133a73" stroke="none"/>
+    <circle cx="141" cy="62" r="4.5" fill="#133a73" stroke="none"/>
+    <ellipse cx="132" cy="78" rx="14" ry="10" fill="#fff3c9"/>
+    <path d="M132 73 Q127 68 122 73 Q127 79 132 73 Q137 68 142 73 Q137 79 132 73 Z" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

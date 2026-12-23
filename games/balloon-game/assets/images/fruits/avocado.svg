@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="avocado">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 30 C120 30 132 50 138 74 C148 98 154 124 146 144 C138 162 118 172 100 172 C82 172 62 162 54 144 C46 124 52 98 62 74 C68 50 80 30 100 30 Z" fill="#3f9a5a"/>
+    <path d="M100 40 C118 40 126 58 131 78 C140 100 146 124 139 141 C132 156 116 164 100 164 C84 164 68 156 61 141 C54 124 60 100 69 78 C74 58 82 40 100 40 Z" fill="#cfe8a8"/>
+    <circle cx="100" cy="122" r="25" fill="#b9793f"/>
+    <path d="M88 112 Q86 126 96 138" fill="none" stroke="#e2873a" stroke-width="5"/>
+  </g>
+</svg>

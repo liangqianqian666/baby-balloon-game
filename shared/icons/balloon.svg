@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pop the Balloon!">
+  <g stroke="#133a73" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 51 C30 54 34 56 32 58 C30 60 33 61 32 62" fill="none"/>
+    <path d="M32 7 C21 7 13 16 13 27 C13 37 22 44 32 50 C42 44 51 37 51 27 C51 16 43 7 32 7 Z" fill="#f5a65b"/>
+    <path d="M18 25 C18 18 23 13 29 12" fill="none" stroke="#fffdf8" stroke-width="3"/>
+    <path d="M29 50 H35 L32 55 Z" fill="#e2873a"/>
+  </g>
+</svg>

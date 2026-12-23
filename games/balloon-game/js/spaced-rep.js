@@ -299,7 +299,7 @@ const SpacedRep = {
     return {
       key: '__today__',
       name: '今日推荐',
-      icon: '🌟',
+      icon: 'assets/icons/ui/star.svg',
       reviewCount: reviewPicked.length,
       newCount: fresh.length,
       items: picked.map(x => ({ ...x.item, _levelKey: x.k })),

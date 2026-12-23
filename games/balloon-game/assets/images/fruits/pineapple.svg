@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="pineapple">
+  <defs>
+    <clipPath id="pineapple-body">
+      <path d="M62 86 C62 66 78 54 100 54 C122 54 138 66 138 86 C146 114 144 150 128 166 C118 174 82 174 72 166 C56 150 54 114 62 86 Z"/>
+    </clipPath>
+  </defs>
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62 86 C62 66 78 54 100 54 C122 54 138 66 138 86 C146 114 144 150 128 166 C118 174 82 174 72 166 C56 150 54 114 62 86 Z" fill="#fbe08a"/>
+    <g clip-path="url(#pineapple-body)" fill="none" stroke="#e2873a" stroke-width="4.5">
+      <path d="M130 40 L170 80 M100 40 L170 110 M70 40 L170 140 M40 40 L170 170 M40 70 L150 180 M40 100 L120 180 M40 130 L90 180 M40 160 L60 180"/>
+      <path d="M40 50 L50 40 M40 80 L80 40 M40 110 L110 40 M40 140 L140 40 M40 170 L170 40 M60 180 L170 70 M90 180 L170 100 M120 180 L170 130 M150 180 L170 160"/>
+    </g>
+    <path d="M100 58 C94 42 96 28 104 18 C114 30 114 46 100 58 Z" fill="#3f9a5a"/>
+    <path d="M92 58 C78 46 66 44 56 48 C64 62 78 68 92 64 Z" fill="#7bc47f"/>
+    <path d="M108 58 C122 46 134 44 144 48 C136 62 122 68 108 64 Z" fill="#7bc47f"/>
+  </g>
+</svg>

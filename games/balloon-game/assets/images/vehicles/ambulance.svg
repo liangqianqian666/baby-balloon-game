@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ambulance">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 62 C24 54 30 48 38 48 L124 48 C132 48 138 52 142 58 L164 92 C176 96 184 108 184 120 L184 136 C184 142 179 146 173 146 L35 146 C29 146 24 141 24 135 Z" fill="#fffdf8"/>
+    <path d="M140 60 L164 96 L140 96 Z" fill="#a7c8f2"/>
+    <path d="M63 70 H85 V85 H100 V107 H85 V122 H63 V107 H48 V85 H63 Z" fill="#e05a4f"/>
+    <circle cx="62" cy="148" r="22" fill="#133a73"/>
+    <circle cx="62" cy="148" r="9" fill="#fffdf8"/>
+    <circle cx="144" cy="148" r="22" fill="#133a73"/>
+    <circle cx="144" cy="148" r="9" fill="#fffdf8"/>
+  </g>
+</svg>

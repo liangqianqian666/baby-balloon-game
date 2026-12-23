@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="garlic">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 62 Q100 44 102 34 Q112 36 110 52 L110 64 Z" fill="#fff3c9"/>
+    <path d="M100 62 C136 62 162 94 156 130 C150 160 122 174 100 174 C78 174 50 160 44 130 C38 94 64 62 100 62 Z" fill="#fffdf8"/>
+    <path d="M100 72 Q98 120 100 166" fill="none" stroke="#d9c9a3" stroke-width="4"/>
+    <path d="M72 78 Q60 112 72 152" fill="none" stroke="#d9c9a3" stroke-width="4"/>
+    <path d="M128 78 Q140 112 128 152" fill="none" stroke="#d9c9a3" stroke-width="4"/>
+  </g>
+</svg>

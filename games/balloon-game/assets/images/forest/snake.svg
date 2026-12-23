@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="snake">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56 150 C74 174 136 172 144 148 C150 124 74 134 68 106 C64 82 98 64 122 66" fill="none" stroke-width="34"/>
+    <path d="M56 150 C74 174 136 172 144 148 C150 124 74 134 68 106 C64 82 98 64 122 66" fill="none" stroke="#7bc47f" stroke-width="22"/>
+    <ellipse cx="128" cy="64" rx="24" ry="19" fill="#7bc47f"/>
+    <circle cx="134" cy="58" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="117" cy="58" r="5" fill="#133a73" stroke="none"/>
+    <path d="M148 68 L164 70 M164 70 L174 64 M164 70 L174 78" fill="none" stroke="#e05a4f" stroke-width="5"/>
+  </g>
+</svg>

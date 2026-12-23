@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="subway">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="42" y="34" width="116" height="130" rx="26" fill="#5b9bef"/>
+    <rect x="58" y="52" width="84" height="48" rx="12" fill="#e3f0ff"/>
+    <rect x="46" y="108" width="108" height="12" rx="6" fill="#fbe08a"/>
+    <circle cx="68" cy="134" r="9" fill="#fbe08a"/>
+    <circle cx="132" cy="134" r="9" fill="#fbe08a"/>
+    <path d="M24 180 H176" fill="none" stroke-width="8"/>
+  </g>
+</svg>

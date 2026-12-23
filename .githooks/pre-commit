@@ -11,7 +11,12 @@ for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.js$' || 
     exit 1
   fi
 done
+run_tests() {
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR \
+      -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_PREFIX \
+      node --test "$@"
+}
 for d in games/*/; do
   [ -e "$d"tests ] || continue
-  node --test "$d"tests/*.test.js >/dev/null 2>&1 || { node --test "$d"tests/*.test.js; exit 1; }
+  run_tests "$d"tests/*.test.js >/dev/null 2>&1 || { run_tests "$d"tests/*.test.js; exit 1; }
 done

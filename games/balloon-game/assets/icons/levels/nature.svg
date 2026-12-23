@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nature">
+  <circle cx="32" cy="32" r="29" fill="#fff3c9" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 52 C32 42 32 34 32 26" fill="none" stroke="#3f9a5a" stroke-width="3"/>
+    <path d="M32 34 C22 34 14 28 14 18 C24 18 32 24 32 34 Z" fill="#7bc47f"/>
+    <path d="M32 28 C32 18 39 11 50 11 C50 21 42 28 32 28 Z" fill="#7bc47f"/>
+  </g>
+</svg>

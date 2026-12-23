@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="My Day">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="37" r="11" fill="#fbe08a"/>
+    <path d="M32 16 v5 M15 22 l4 4 M49 22 l-4 4 M10 37 h5 M49 37 h5" fill="none" stroke="#e2873a" stroke-width="2.4"/>
+    <path d="M9 48 Q20 38 32 43 Q44 38 55 48 Q42 55 32 55 Q22 55 9 48 Z" fill="#7bc47f"/>
+  </g>
+</svg>

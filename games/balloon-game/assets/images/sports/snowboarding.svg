@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="snowboarding">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="22" y="134" width="156" height="26" rx="13" transform="rotate(-14 100 147)" fill="#f2b73d"/>
+    <path d="M86 150 L82 124" fill="none" stroke-width="18"/>
+    <path d="M86 150 L82 124" fill="none" stroke="#5b9bef" stroke-width="10"/>
+    <path d="M116 150 L120 124" fill="none" stroke-width="18"/>
+    <path d="M116 150 L120 124" fill="none" stroke="#5b9bef" stroke-width="10"/>
+    <path d="M80 96 C62 92 52 82 46 70" fill="none" stroke-width="16"/>
+    <path d="M80 96 C62 92 52 82 46 70" fill="none" stroke="#e05a4f" stroke-width="8"/>
+    <path d="M120 96 C138 92 148 82 154 70" fill="none" stroke-width="16"/>
+    <path d="M120 96 C138 92 148 82 154 70" fill="none" stroke="#e05a4f" stroke-width="8"/>
+    <path d="M76 86 Q100 74 124 86 L122 128 H78 Z" fill="#e05a4f"/>
+    <circle cx="100" cy="60" r="20" fill="#ffd9b8"/>
+    <path d="M80 56 C82 34 118 34 120 56 C110 46 90 46 80 56 Z" fill="#5b9bef"/>
+    <circle cx="94" cy="62" r="3" fill="#133a73" stroke="none"/>
+    <circle cx="108" cy="62" r="3" fill="#133a73" stroke="none"/>
+    <path d="M97 70 Q101 74 105 70" fill="none" stroke-width="4"/>
+  </g>
+</svg>

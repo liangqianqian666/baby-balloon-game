@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cycling">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="56" cy="132" r="30" fill="#fffdf8"/>
+    <path d="M56 104 V160 M29 130 H83" fill="none" stroke="#a7c8f2" stroke-width="3"/>
+    <circle cx="146" cy="132" r="30" fill="#fffdf8"/>
+    <path d="M146 104 V160 M119 130 H173" fill="none" stroke="#a7c8f2" stroke-width="3"/>
+    <path d="M56 132 L82 78 L104 132 L56 132 M82 78 L132 80 L104 132 L132 80 L146 132" fill="none" stroke-width="15"/>
+    <path d="M56 132 L82 78 L104 132 L56 132 M82 78 L132 80 L104 132 L132 80 L146 132" fill="none" stroke="#e05a4f" stroke-width="7"/>
+    <path d="M132 80 L128 66 H146" fill="none" stroke-width="7"/>
+    <ellipse cx="78" cy="68" rx="16" ry="7" fill="#b9793f"/>
+    <circle cx="104" cy="132" r="9" fill="#f2b73d"/>
+  </g>
+</svg>

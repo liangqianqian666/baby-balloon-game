@@ -457,7 +457,7 @@ class Game {
   _showChineseHint() {
     const en = this.targetItem.en;
     const cn = this.targetItem.cn;
-    UI.setHintHTML(`${this.targetItem.label}<br><span class="hint-sub">👆 Find the ${en}! 👆</span>`);
+    UI.setHintHTML(`${this.targetItem.label}<br><span class="hint-sub">Find the ${en}!</span>`);
     if (cn) {
       AudioManager.speakHint(en, cn);
     } else {
@@ -519,11 +519,9 @@ class Game {
       this.screenFlashColor = '#a7c8f2';
     }
 
-    // 连击提示：纯语音+emoji，不显示中文文字
+    // 连击提示：纯语音+文字，两侧星星由渲染层绘制
     if (this.streak >= combo.textStart) {
-      const emojis = ['⭐', '🌟', '💫', '🔥', '🚀', '🏆'];
-      const emojiIdx = Math.min(this.streak - combo.textStart, emojis.length - 1);
-      this.comboText = `${emojis[emojiIdx]} ${this.streak}x ${emojis[emojiIdx]}`;
+      this.comboText = `${this.streak}x`;
       this.comboTextTimer = 80;
 
       // 语音鼓励里程碑（集中在 CONFIG.combo.cheerAt）
@@ -572,7 +570,7 @@ class Game {
         size: 12 + Math.random() * 16,
         rotation: Math.random() * Math.PI * 2,
         life: 1,
-        emoji: ['⭐', '🌟', '✨', '💫'][Math.floor(Math.random() * 4)],
+        fill: ['#fbe08a', '#f5a65b', '#a7c8f2', '#fffdf8'][Math.floor(Math.random() * 4)],
       });
     }
   }

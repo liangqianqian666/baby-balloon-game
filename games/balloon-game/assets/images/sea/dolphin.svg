@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="dolphin">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M42 132 L16 118 Q26 132 22 148 Q34 136 48 142 Z" fill="#5b9bef"/>
+    <path d="M102 71 C106 48 122 40 136 42 C128 52 124 62 124 74 Z" fill="#5b9bef"/>
+    <path d="M40 134 C44 106 66 82 100 72 C126 64 152 70 170 92 L172 100 C160 100 150 104 144 112 C132 134 108 146 84 146 C66 146 50 142 40 134 Z" fill="#5b9bef"/>
+    <path d="M62 130 Q92 142 128 124" fill="none" stroke="#e3f0ff" stroke-width="6"/>
+    <path d="M92 116 C100 130 96 144 86 150 C82 136 82 124 84 114 Z" fill="#5b9bef"/>
+    <circle cx="146" cy="84" r="5" fill="#133a73" stroke="none"/>
+    <circle cx="147.5" cy="82.5" r="2" fill="#ffffff" stroke="none"/>
+    <path d="M146 98 Q154 102 162 98" fill="none" stroke="#133a73" stroke-width="4"/>
+    <circle cx="168" cy="60" r="7" fill="#e3f0ff" stroke-width="4"/>
+  </g>
+</svg>

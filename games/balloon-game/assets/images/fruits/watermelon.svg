@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="watermelon">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 76 C26 132 60 162 100 162 C140 162 174 132 174 76 C152 66 48 66 26 76 Z" fill="#3f9a5a"/>
+    <path d="M38 80 C38 124 66 150 100 150 C134 150 162 124 162 80 C144 72 56 72 38 80 Z" fill="#7bc47f"/>
+    <path d="M50 84 C50 120 72 140 100 140 C128 140 150 120 150 84 C134 78 66 78 50 84 Z" fill="#e05a4f"/>
+    <circle cx="76" cy="100" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="100" cy="94" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="124" cy="100" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="100" cy="122" r="4" fill="#133a73" stroke="none"/>
+  </g>
+</svg>

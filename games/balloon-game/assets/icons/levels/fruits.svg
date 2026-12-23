@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fruits">
+  <circle cx="32" cy="32" r="29" fill="#e3f0ff" stroke="#133a73" stroke-width="2.4"/>
+  <g stroke="#133a73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 19 C28 14 18 14 15 22 C12 29 15 43 24 48 C28 50 30 49 32 48 C34 49 36 50 40 48 C49 43 52 29 49 22 C46 14 36 14 32 19 Z" fill="#e05a4f"/>
+    <path d="M32 19 C32 15 33 12 35 10" fill="none" stroke="#8b5a2b" stroke-width="2.6"/>
+    <path d="M35 14 C39 9 45 9 47 11 C45 17 39 18 35 14 Z" fill="#7bc47f"/>
+    <path d="M20 25 Q18 31 21 37" fill="none" stroke="#ffd9b8" stroke-width="2.2"/>
+  </g>
+</svg>

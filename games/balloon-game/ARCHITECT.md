@@ -14,7 +14,7 @@ baby-balloon-game/
 │   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
 │   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
 ├── tools/         # gen-voices.py CosyVoice 语音生成 · voice-texts.js 语句收集（--json 喂生成器）· check-syntax-compat.js · check-versions.js · preview.js
-└── assets/        # images/ 按专题 SVG+WebP 照片（320px） · voices/ 预录 mp3（manifest.json + phrases/） · brand/ CCmama 徽章+字标
+└── assets/        # images/ 按专题 SVG+WebP 照片（320px） · icons/ 品牌 SVG 图标（levels/ 专题封面 · ui/ 按钮） · voices/ 预录 mp3 · brand/ CCmama 徽章+字标
 ```
 
 ## 架构模式
@@ -28,7 +28,7 @@ baby-balloon-game/
 | 文件 | 职责 | 全局导出 |
 |---|---|---|
 | config.js | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
-| levels.js | 扁平词库（词条 en/label/cn/tags/媒体）+ 受控标签表 + 选题单（显式 wordIds + prompt/correctSay/wrongSay 模板）+ 专题导航（首页两级分组：`LEVEL_GROUPS` 大类 → `LEVEL_CATEGORIES` 专题） | `WORDS` `WORD_TAGS` `LEVELS` `LEVEL_CATEGORIES` `LEVEL_GROUPS` `resolveLevelItems` |
+| levels.js | 扁平词库（词条 en/label/cn/tags/媒体）+ 受控标签表 + 选题单（显式 wordIds + prompt/correctSay/wrongSay 模板）+ 专题导航（首页两级分组：`LEVEL_GROUPS` 大类 → `LEVEL_CATEGORIES` 专题；图标均为 `assets/icons/levels/*.svg`） | `WORDS` `WORD_TAGS` `LEVELS` `LEVEL_CATEGORIES` `LEVEL_GROUPS` `resolveLevelItems` |
 | spaced-rep.js | 记录/掌握度/遗忘权重选题 + 今日推荐混合词池（`buildTodayLevel`，进度按 item 的 `_levelKey` 写回原组） | `SpacedRep` |
 | game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
 | render.js | 纯渲染（品牌场景/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
@@ -37,7 +37,7 @@ baby-balloon-game/
 | camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
 | audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
 | analytics.js | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview） | `game` `renderer` `VocabPreview` 等 |
+| main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview）、`iconImg` 图标渲染 | `game` `renderer` `VocabPreview` 等 |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`（顶部「今日推荐」= `SpacedRep.buildTodayLevel()` 临时关卡对象，`startGame` 可收 key 或 level 对象）
@@ -54,5 +54,5 @@ baby-balloon-game/
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
 - 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 夜空场景（深蓝渐变天幕/星点/月牙/描边纸云山丘）
-- 视觉：首页与游戏内统一 CCmama 品牌（`ccmamaenglish/docs/BRAND.md` 色板 + `assets/brand/` 徽章/字标；style.css `:root` 变量与画布色值同步）
+- 视觉：首页与游戏内统一 CCmama 品牌（`ccmamaenglish/docs/BRAND.md` 色板 + `assets/brand/` 徽章/字标 + `assets/icons/` 专题封面/按钮 SVG；词条图实拍优先、无实拍用品牌扁平 SVG（`assets/images/`），不用 emoji；style.css `:root` 变量与画布色值同步）
 - 推广位：`../../shared/promo.js`（`parent.html` 放 `<div data-promo="balloon_parent">`；`PROMO_URL` 空时自动隐藏）；大厅 `../../index.html`

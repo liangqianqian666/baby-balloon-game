@@ -23,17 +23,62 @@ const UI = {
 
   // 答对后、新目标选出前的占位
   showStar() {
-    this.els.hint.textContent = '⭐';
+    this.els.hint.innerHTML = '<img class="hint-icon" src="assets/icons/ui/star.svg" alt="">';
     this.els.hint.style.color = '#e2873a';
   },
 
   showComplete() {
-    this.els.hint.textContent = '🎉 Great!';
+    this.els.hint.innerHTML = '<img class="hint-icon" src="assets/icons/ui/star.svg" alt=""> Great!';
     this.els.hint.style.color = '#e2873a';
   },
 
   setHintHTML(html) { this.els.hint.innerHTML = html; },
 };
+
+// Canvas 特效用品牌五角星/箭头，替代 emoji 文本
+function traceStarPath(ctx, cx, cy, outerR, innerR, rotation) {
+  const rot = rotation === undefined ? -Math.PI / 2 : rotation;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = rot + (Math.PI / 5) * i;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawBrandStar(ctx, cx, cy, outerR, fill) {
+  traceStarPath(ctx, cx, cy, outerR, outerR * 0.45, -Math.PI / 2);
+  ctx.fillStyle = fill || '#fbe08a';
+  ctx.fill();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(2, outerR * 0.16);
+  ctx.strokeStyle = '#133a73';
+  ctx.stroke();
+}
+
+function drawBrandArrowDown(ctx, cx, cy, size) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(-0.22 * size, -0.95 * size);
+  ctx.lineTo(0.22 * size, -0.95 * size);
+  ctx.lineTo(0.22 * size, -0.45 * size);
+  ctx.lineTo(0.6 * size, -0.45 * size);
+  ctx.lineTo(0, 0.3 * size);
+  ctx.lineTo(-0.6 * size, -0.45 * size);
+  ctx.lineTo(-0.22 * size, -0.45 * size);
+  ctx.closePath();
+  ctx.fillStyle = '#f5a65b';
+  ctx.strokeStyle = '#133a73';
+  ctx.lineWidth = Math.max(3, size * 0.12);
+  ctx.lineJoin = 'round';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
 
 class Renderer {
   constructor(game) {
@@ -73,12 +118,11 @@ class Renderer {
         ctx.arc(b.x, b.y, b.radius * 1.3, 0, Math.PI * 2);
         ctx.stroke();
 
-        // 强提示：画箭头指向
+        // 强提示：画品牌箭头指向（上下轻跳）
         if (g.hintLevel >= 2) {
           ctx.globalAlpha = pulse;
-          ctx.font = '48px Arial';
-          ctx.textAlign = 'center';
-          ctx.fillText('👇', b.x, b.y - b.radius * 1.5);
+          const bob = Math.sin(g.time * 0.2) * 5;
+          drawBrandArrowDown(ctx, b.x, b.y - b.radius * 1.5 + bob, 46);
         }
         ctx.restore();
       }
@@ -354,10 +398,7 @@ class Renderer {
     g.flyingStars.forEach(s => {
       ctx.save();
       ctx.globalAlpha = Math.min(1, s.life * 2);
-      ctx.font = `${s.size * s.scale}px Arial`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('⭐', s.x, s.y);
+      drawBrandStar(ctx, s.x, s.y, Math.max(6, s.size * s.scale * 0.62), '#fbe08a');
       ctx.restore();
     });
 
@@ -367,14 +408,11 @@ class Renderer {
       ctx.globalAlpha = s.life;
       ctx.translate(s.x, s.y);
       ctx.rotate(s.rotation);
-      ctx.font = `${s.size}px Arial`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.emoji, 0, 0);
+      drawBrandStar(ctx, 0, 0, s.size * 0.6, s.fill);
       ctx.restore();
     });
 
-    // 连击文字
+    // 连击文字（两侧品牌星）
     if (g.comboTextTimer > 0) {
       ctx.save();
       const alpha = Math.min(1, g.comboTextTimer / 20);
@@ -389,6 +427,10 @@ class Renderer {
       ctx.shadowColor = '#133a73';
       ctx.shadowBlur = 8;
       ctx.fillText(g.comboText, 0, 0);
+      ctx.shadowBlur = 0;
+      const half = ctx.measureText(g.comboText).width / 2 + 30;
+      drawBrandStar(ctx, -half, 0, 18, '#fbe08a');
+      drawBrandStar(ctx, half, 0, 18, '#fbe08a');
       ctx.restore();
     }
 

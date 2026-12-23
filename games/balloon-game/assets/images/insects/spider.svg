@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="spider">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M66 86 Q42 66 34 40 M62 100 Q34 94 24 80 M62 118 Q34 126 24 142 M66 134 Q44 148 38 164" fill="none"/>
+    <path d="M134 86 Q158 66 166 40 M138 100 Q166 94 176 80 M138 118 Q166 126 176 142 M134 134 Q156 148 162 164" fill="none"/>
+    <circle cx="100" cy="106" r="40" fill="#8b5a2b"/>
+    <circle cx="86" cy="98" r="7" fill="#ffffff" stroke="none"/>
+    <circle cx="114" cy="98" r="7" fill="#ffffff" stroke="none"/>
+    <circle cx="88" cy="100" r="4" fill="#133a73" stroke="none"/>
+    <circle cx="112" cy="100" r="4" fill="#133a73" stroke="none"/>
+    <path d="M88 124 Q100 134 112 124" fill="none" stroke-width="4"/>
+    <circle cx="72" cy="118" r="7" fill="#ffb0d0" stroke="none"/>
+    <circle cx="128" cy="118" r="7" fill="#ffb0d0" stroke="none"/>
+  </g>
+</svg>

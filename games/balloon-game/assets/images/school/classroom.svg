@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="classroom">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="48" y="34" width="104" height="60" rx="8" fill="#b9793f"/>
+    <rect x="58" y="44" width="84" height="40" rx="4" fill="#3f9a5a"/>
+    <path d="M68 64 Q78 56 88 64 T108 64 T128 64" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <rect x="32" y="118" width="136" height="18" rx="8" fill="#f5a65b"/>
+    <rect x="84" y="100" width="32" height="18" rx="6" fill="#fffdf8"/>
+    <rect x="48" y="136" width="16" height="36" rx="6" fill="#b9793f"/>
+    <rect x="136" y="136" width="16" height="36" rx="6" fill="#b9793f"/>
+  </g>
+</svg>
