@@ -40,7 +40,8 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ## 文件结构
 ```
 index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
-shared/            — difficulty.js 全站档位 S1/S2/S3（核心逻辑无 DOM）· promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
+listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 本周报告 / 可打印奖励（根页）
+shared/            — difficulty.js 全站档位 S1/S2/S3 · promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 大厅卡片封面与挂件装饰
 tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 进度面板 / 统计面板
@@ -54,7 +55,7 @@ games/pop-balloon/
   tests/ · ARCHITECT.md · REFACTORING_TODO.md
 games/sentence-game/
   index.html / style.css                    — 首页(难度/档案) → 游戏(骨架+词块) → 结算层(挂推广位)
-  js/              — config · words(词库快照) · sentences · rounds · state · progress · audio · ui · main
+  js/              — config · words(词库快照) · sentences · rounds · state · progress · audio · voice-record（录一句）· ui · main
   assets/          — voices/ 预录 mp3 · images/ 词条 SVG（拷自气球）· icons/ui 品牌图标 · brand/
   tools/ · tests/ · ARCHITECT.md · REFACTORING_TODO.md · README.md（含 ?words= 协议）
 games/action-stage/
