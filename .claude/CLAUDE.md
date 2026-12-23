@@ -13,6 +13,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **部署目标（别混）**: 用户说「部署 / 更新 / 上线」默认指**正式站**：`gh pr create --base main --head dev` → `gh pr merge <N> --merge` → `sh tools/release.sh vX.Y.Z`；只有明确说「staging / 真机验证」才 `git push staging dev:main`（只更新 staging 站，不更新正式站）
 - **staging 地址**: https://liangqianqian666.github.io/freegame-dev/（真机验证用，`git push staging dev:main`）
 - **部署方式**: GitHub Pages（仓库为 public；push 到 main 后自动通过 `.github/workflows/pages.yml` 部署，约 1 分钟生效）
+- **Pages 部署失败重发**: 用 `gh workflow run pages.yml --ref main` 新起一次运行；别用 `gh run rerun --failed`（会重复上传 artifact 再次失败）
 - **发版后验证**: `curl -s https://liangqianqian666.github.io/freegame/games/pop-balloon/index.html | grep -o 'style.css?v=[0-9]*'` 与本地 `index.html` 一致即生效（手机端用 `?nocache=1`；GitHub Pages `cache-control: max-age=600`）
 - **GitHub 443 偶发超时**: `git fetch`/`git push` 失败先重试（fetch 可能挂 2 分钟；判领先用 `git rev-parse dev origin/dev`，不必 fetch）；tag 可 `gh api repos/liangqianqian666/freegame/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
 - **许可**: 代码 MIT（根 `LICENSE`）；CCmama 品牌素材保留所有权利（根 `NOTICE`）
@@ -21,7 +22,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（大厅原型放根目录 `_prototype-*.html`；gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（会话在 worktree 内时先 `ExitWorktree(keep)` 回到主仓再执行；本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 改仓库名 / 移目录后：同步改 remote 与 GitHub 仓库名；`rg '<旧名>' ~/sisiprojects -g '!**/.git/**'` 清兄弟仓库引用；`git worktree repair <worktree 路径>` 修 worktree 链接
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
