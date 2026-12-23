@@ -19,9 +19,9 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 
 ## 分支与发布流程
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
-- **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（gitignore，复用 `style.css` + `js/levels.js`，用完删）
+- **dev** = 日常累积，允许随时坏；本地自测在 `games/<game>/` 下 `python3 -m http.server`（localhost 可用摄像头）；一次性 UI 原型 `games/<game>/_prototype-*.html`（大厅原型放根目录 `_prototype-*.html`；gitignore，复用 `style.css` + `js/levels.js`，用完删）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
-- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../freegame-wt/<name> -b feat/<name> dev`，建完用 `EnterWorktree(path)` 把会话切进去（勿从 origin/main 切；worktree 根 = 仓根，游戏文件仍在 `<worktree>/games/<game>/`；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）；合入 dev 后收尾 `git worktree remove ../freegame-wt/<name>` + `git branch -D feat/<name>`（本地未推时 `-d` 会因 origin/dev 落后而拒绝，用 `-D`）；主检出若 `git status` 报 `must be run in a work tree` 且 `git worktree list` 显示 `(bare)`，在主仓执行 `git config core.bare false` 恢复
 - 发布：GitHub 开 PR（dev → main）→ Merge → `tools/release.sh vX.Y.Z`（fetch/push 重试 + 校验 main==origin/main 才打 tag；main 有 Ruleset 禁直推）
 - 改仓库名 / 移目录后：同步改 remote 与 GitHub 仓库名；`rg '<旧名>' ~/sisiprojects -g '!**/.git/**'` 清兄弟仓库引用；`git worktree repair <worktree 路径>` 修 worktree 链接
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
