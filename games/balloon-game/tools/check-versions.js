@@ -1,15 +1,24 @@
 // 缓存版本检查：index.html 里每个被修改的 js/*.js 与 style.css 的 ?v=N 必须各自递增
 const fs = require('node:fs');
+const path = require('node:path');
 const { execSync } = require('node:child_process');
 
-// CI 注入 BASE（PR base.sha / push before）；本地退回与 origin/main 的 merge-base
+// 必须在游戏目录内运行：仓库根也有 index.html（大厅）但没有 js/，错误目录会静默检查 0 个资源
+if (!fs.existsSync(path.join(process.cwd(), 'index.html')) || !fs.existsSync(path.join(process.cwd(), 'js'))) {
+  console.error('check-versions: 请在游戏目录内运行（当前目录缺少 index.html / js）');
+  process.exit(1);
+}
+
+// CI 注入 BASE（PR base.sha / push before）；本地退回与开发分支的 merge-base
 function resolveBase() {
   if (process.env.BASE && !/^0+$/.test(process.env.BASE)) return process.env.BASE;
-  try {
-    return execSync('git merge-base origin/main HEAD', { encoding: 'utf8' }).trim() || null;
-  } catch (e) {
-    return null;
+  for (const ref of ['origin/dev', 'origin/main']) {
+    try {
+      const base = execSync(`git merge-base ${ref} HEAD`, { encoding: 'utf8' }).trim();
+      if (base) return base;
+    } catch (e) {}
   }
+  return null;
 }
 
 const base = resolveBase();
@@ -32,10 +41,11 @@ try {
     process.exit(0);
   }
 }
-// 本地 commit 前也要能校验：并入暂存区/工作区相对 HEAD 的改动
+// 本地 commit 前也要能校验：并入暂存区/工作区相对 HEAD 的改动（含未跟踪新文件）
 try {
   const dirty = git('diff --name-only --relative HEAD').split('\n').filter(Boolean);
-  changed = [...new Set([...changed, ...dirty])];
+  const untracked = git('ls-files --others --exclude-standard').split('\n').filter(Boolean);
+  changed = [...new Set([...changed, ...dirty, ...untracked])];
 } catch (e) {}
 
 const version = (html, asset) => {
@@ -63,19 +73,14 @@ for (const asset of assets) {
     if (baseHtml[f] === null) continue;
     const before = version(baseHtml[f], asset);
     const after = version(headHtml[f], asset);
-    if (f === 'index.html') {
-      if (before === null || after === null) {
-        failures.push(`index.html 缺少 ${asset} 的 ?v= 版本参数`);
-      } else if (!(after > before)) {
-        failures.push(`改了 ${asset}，但 index.html 的 ${asset}?v 未递增（${before} → ${after}）`);
-      }
-    } else if (before !== null) {
-      // 其他页面（如 parent.html）引用过的资源也要同步递增，否则真机吃旧缓存
-      if (after === null) {
-        failures.push(`${f} 缺少 ${asset} 的 ?v= 版本参数`);
-      } else if (!(after > before)) {
+    if (after !== null) {
+      // 基准里没有的新资源（before === null）只要带上 ?v= 即可，无需递增
+      if (before !== null && !(after > before)) {
         failures.push(`改了 ${asset}，但 ${f} 的 ${asset}?v 未递增（${before} → ${after}）`);
       }
+    } else if (headHtml[f].includes(asset)) {
+      // 页面引用了该资源却没带 ?v=；不引用它的页面（如 parent-only 脚本）不受影响
+      failures.push(`${f} 缺少 ${asset} 的 ?v= 版本参数`);
     }
   }
 }
