@@ -16,7 +16,7 @@ const TEMPLATES = {
 };
 
 function templateFor(tid) {
-  const tpl = typeof tid === 'string' ? TEMPLATES[tid] : tid;
+  const tpl = TEMPLATES[tid];
   if (!tpl) throw new Error('unknown template: ' + tid);
   return tpl;
 }
@@ -61,24 +61,19 @@ function cartesian(keys, lists) {
   return combos;
 }
 
-// 枚举一个句型模板的全部合法 pick 组合（语音预录清单的唯一来源）
-function enumeratePicks(tid) {
-  const tpl = templateFor(tid);
-  const keys = Object.keys(tpl.slots);
-  const lists = {};
-  keys.forEach((k) => { lists[k] = SLOT_DOMAINS[tpl.slots[k].domain] || []; });
-  return cartesian(keys, lists);
+function sentencesFromLists(tid, lists) {
+  return cartesian(slotKeys(tid), lists).map((p) => buildSentence(tid, p).text);
 }
 
+// 枚举一个句型模板的全部合法句子（语音预录清单的唯一来源）
 function enumerateSentences(tid) {
-  return enumeratePicks(tid).map((p) => buildSentence(tid, p).text);
+  const tpl = templateFor(tid);
+  const lists = {};
+  Object.keys(tpl.slots).forEach((k) => { lists[k] = SLOT_DOMAINS[tpl.slots[k].domain] || []; });
+  return sentencesFromLists(tid, lists);
 }
 
-// 该题（item.options 给定候选词块）所有可能拼出的句子：用于预载音频
+// 该题候选词块所有可能拼出的句子：用于预载音频
 function possibleSentences(item) {
-  const tpl = templateFor(item.templateId);
-  const keys = Object.keys(tpl.slots);
-  const lists = {};
-  keys.forEach((k) => { lists[k] = (item.options && item.options[k]) || []; });
-  return cartesian(keys, lists).map((p) => buildSentence(item.templateId, p).text);
+  return sentencesFromLists(item.templateId, item.options || {});
 }

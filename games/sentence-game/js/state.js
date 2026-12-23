@@ -32,7 +32,6 @@ const SentenceSession = {
     return null;
   },
 
-  // 把词块填进当前空槽
   pick(session, wordId) {
     const key = this.currentSlot(session);
     if (!key) return null;

@@ -49,7 +49,7 @@ function buildRound(mode, rng) {
       tid = tids[(tids.indexOf(tid) + 1) % tids.length];
     }
     let item = buildItem(tid, rng);
-    for (let tries = 0; tries < 4 && items.length && sameOptions(items[items.length - 1], item); tries++) {
+    for (let tries = 0; tries < 16 && items.length && sameOptions(items[items.length - 1], item); tries++) {
       item = buildItem(tid, rng);
     }
     items.push(item);

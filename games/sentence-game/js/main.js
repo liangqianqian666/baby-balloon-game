@@ -65,9 +65,11 @@ function pickWord(wordId) {
   renderPlay();
   const word = WORDS[wordId] ? WORDS[wordId].en : '';
   if (completeNow) {
-    // 先读单词，读完再读整句
+    const sess = session;
+    // 先读单词，读完再读整句（过期回调按会话/完成态守卫）
     AudioManager.speak(word, () => {
-      if (session) speakSentence(session);
+      if (session !== sess || !SentenceSession.complete(sess)) return;
+      speakSentence(sess);
     });
   } else {
     AudioManager.speak(word);

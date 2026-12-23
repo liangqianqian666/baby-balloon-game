@@ -30,8 +30,8 @@ games/sentence-game/
 |---|---|---|
 | config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
 | words.js | 词库快照与槽位域 | `WORDS` `SLOT_DOMAINS` |
-| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `buildSentence` `slotKeys` `enumerateSentences` `possibleSentences` |
-| rounds.js | 一局出题抽样 | `buildRound` |
+| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `buildSentence` `enumerateSentences` `possibleSentences` |
+| rounds.js | 一局出题抽样 | `buildRound`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions`） |
 | state.js | 会话状态转换 | `SentenceSession` |
 | audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
 | ui.js | DOM 渲染与事件 | `UI` |
