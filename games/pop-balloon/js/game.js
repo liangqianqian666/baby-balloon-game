@@ -33,6 +33,8 @@ class Game {
     this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
     this.playMode = 'classic'; // 玩法模式：classic=经典戳戳，shooter=泡泡枪（startGame 时覆盖）
     this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 }; // 泡泡枪炮台状态
+    this.shot = null;         // 泡泡枪当前单发（瞄准/飞行中；null = 可开火）
+    this.splashes = [];       // 泡泡枪水花粒子
 
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
@@ -189,6 +191,8 @@ class Game {
     this.starsToWin = CONFIG.starsToWin;
     this.jarBubbles = [];
     this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 };
+    this.shot = null;
+    this.splashes = [];
     UI.setScore(0);
     this.startRound();
   }
@@ -284,14 +288,8 @@ class Game {
     this.jarBubbles.forEach(b => { b.y -= 0.3; b.life -= 0.01; b.x += Math.sin(this.time * 0.05 + b.offset) * 0.3; });
     this.jarBubbles = this.jarBubbles.filter(b => b.life > 0);
 
-    // 泡泡枪模式：炮台待机轻摆 + 后坐/闪光衰减
-    if (this.playMode === 'shooter') {
-      const s = CONFIG.shooter;
-      const idle = -Math.PI / 2 + Math.sin(this.time * s.idleSwaySpeed) * s.idleSway;
-      this.turret.angle += (idle - this.turret.angle) * 0.05;
-      if (this.turret.recoil > 0) this.turret.recoil *= 0.85;
-      if (this.turret.flash > 0) this.turret.flash *= 0.88;
-    }
+    // 泡泡枪模式：单发推进（瞄准→飞行→落地结算）与待机轻摆
+    if (this.playMode === 'shooter') this._updateShooter();
 
     // 找不到提示计时
     if (this.state === GameState.PLAYING) {
@@ -448,6 +446,106 @@ class Game {
         this._showHoldHint();
         break;
       }
+    }
+  }
+
+  // === 泡泡枪模式：点按开火 → 瞄准 → 慢飘大泡泡 → 三路结算 ===
+
+  // 当前能否开火（触屏输入绑定用它拦锁定期间的点击）
+  canShooterFire() {
+    return this.playMode === 'shooter' && this.state === GameState.PLAYING && Shooter.canFire(this.shot);
+  }
+
+  // 点按请求开火：宽容选中最近气球（可为空），炮台转向并发射单发
+  requestFire(x, y) {
+    if (!this.canShooterFire()) return false;
+    const s = CONFIG.shooter;
+    const balloon = Shooter.pickBalloon(this.balloons, x, y, s.tapHitFactor);
+    const dest = balloon ? { x: balloon.x, y: balloon.y } : { x, y };
+    this.shot = Shooter.newShot({
+      angle: this.turret.angle,
+      dest,
+      balloon,
+      flightFrames: s.flightFrames,
+      bubbleRadius: s.bubbleRadius,
+      wobbleAmp: s.wobbleAmp,
+      wobbleSpeed: s.wobbleSpeed,
+      trailCount: s.trailCount,
+      trailGap: s.trailGap,
+    });
+    return true;
+  }
+
+  _updateShooter() {
+    const s = CONFIG.shooter;
+
+    // 水花粒子
+    this.splashes.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += s.splashGravity;
+      p.life -= 0.025;
+    });
+    this.splashes = this.splashes.filter(p => p.life > 0);
+
+    if (this.shot) {
+      const muzzle = this.turretPos();
+      // 落点跟随气球当前位置（气球在轻轻晃动）；气球途中没了就留在原地
+      const b = this.shot.balloon;
+      const dest = b && !b.popping && b.alive ? { x: b.x, y: b.y } : this.shot.dest;
+      if (b && !b.popping && b.alive) this.shot.dest = dest;
+      const res = Shooter.step(this.shot, {
+        aimAngle: Shooter.aimAngle(muzzle, dest),
+        dest,
+        muzzle,
+        turnFactor: s.turnFactor,
+        aimTolerance: s.aimTolerance,
+        maxAimFrames: s.maxAimFrames,
+      });
+      this.shot = res.shot;
+      if (res.shot) this.turret.angle = res.shot.angle;
+      if (res.launched) {
+        this.turret.recoil = 1;
+        this.turret.flash = 1;
+      }
+      if (res.landed) this._resolveShot(res.landed);
+    } else {
+      // 待机：炮口轻微呼吸摆动
+      const idle = -Math.PI / 2 + Math.sin(this.time * s.idleSwaySpeed) * s.idleSway;
+      this.turret.angle += (idle - this.turret.angle) * 0.05;
+    }
+    if (this.turret.recoil > 0) this.turret.recoil *= 0.85;
+    if (this.turret.flash > 0) this.turret.flash *= 0.88;
+  }
+
+  // 泡泡落地：三路结算（对→现有答对流程；错→水花+现有温柔答错；空→只出水花）
+  _resolveShot(impact) {
+    const b = impact.balloon;
+    const alive = b && !b.popping && b.alive ? b : null;
+    const kind = Shooter.classify(alive, this.targetItem && this.targetItem.id);
+    this._spawnSplash(impact.x, impact.y, kind);
+    if (kind === 'correct') {
+      this.onCorrect(alive);
+    } else if (kind === 'wrong') {
+      this.onWrong(alive);
+    }
+  }
+
+  _spawnSplash(x, y, kind) {
+    const s = CONFIG.shooter;
+    // 泡泡只打中了位置（没点中气球）时不需要水花弹得那么高
+    const n = kind === 'correct' ? s.hitSplashCount : s.missSplashCount;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6;
+      const sp = 1.5 + Math.random() * 3.5;
+      this.splashes.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 1,
+        life: 1,
+        size: 3 + Math.random() * 4,
+        color: kind === 'correct' ? '#a7c8f2' : '#fffdf8',
+      });
     }
   }
 

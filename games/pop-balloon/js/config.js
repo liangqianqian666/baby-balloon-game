@@ -96,6 +96,19 @@ const CONFIG = {
     muzzleBottom: 118,       // 炮口中心距屏幕底部高度
     idleSway: 0.06,          // 待机枪口摆动幅度（弧度）
     idleSwaySpeed: 0.03,
+    turnFactor: 0.3,         // 炮口每帧向目标转过的角度比例
+    aimTolerance: 0.08,      // 对准容差（弧度）
+    maxAimFrames: 10,        // 瞄准最多等多少帧（~0.17s）后强制发射
+    flightFrames: 30,        // 大泡泡飞行帧数（~0.5s @60fps）
+    bubbleRadius: 26,        // 大泡泡半径
+    trailCount: 3,           // 拖尾小泡泡个数
+    trailGap: 0.08,          // 拖尾间距（进度比）
+    wobbleAmp: 14,           // 飞行左右摆动幅度（px）
+    wobbleSpeed: 0.25,       // 飞行摆动速度
+    tapHitFactor: 1.6,       // 点选气球的宽容命中倍数（× 气球半径）
+    splashGravity: 0.14,     // 水花粒子重力
+    hitSplashCount: 16,      // 命中目标的水花粒子数
+    missSplashCount: 8,      // 打错/打空的水花粒子数
   },
 
   // === 用户偏好（localStorage 可覆盖）===

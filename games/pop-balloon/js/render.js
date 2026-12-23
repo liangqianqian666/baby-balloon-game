@@ -142,11 +142,50 @@ class Renderer {
     // 正向刺激特效
     this._drawEffects(ctx);
 
-    // 泡泡枪炮台（底部居中）
-    if (g.playMode === 'shooter') this._drawShooterTurret(ctx);
+    // 泡泡枪：飞行中的大泡泡 + 拖尾，然后画炮台
+    if (g.playMode === 'shooter') {
+      this._drawShooterShot(ctx);
+      this._drawShooterTurret(ctx);
+    }
 
     // 手部高亮光标
     g.handCursor.draw(ctx);
+  }
+
+  // === 泡泡枪：飞行大泡泡 + 拖尾小泡泡 ===
+
+  _drawBubble(ctx, x, y, r, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(255,253,248,0.55)';
+    ctx.strokeStyle = '#a7c8f2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,166,91,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.72, 0.6, 2.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawShooterShot(ctx) {
+    const shot = this.game.shot;
+    if (!shot || shot.phase !== 'flying') return;
+    for (let i = 1; i <= shot.trailCount; i++) {
+      const tp = Shooter.trailPoint(shot, i);
+      if (tp.r <= 0) continue;
+      this._drawBubble(ctx, tp.x, tp.y, tp.r, tp.alpha);
+    }
+    const p = Shooter.flightPoint(shot);
+    if (p) this._drawBubble(ctx, p.x, p.y, p.r, 0.95);
   }
 
   // === 泡泡枪炮台：圆顶带轮简易绘制（品牌描边扁平画风） ===
@@ -499,6 +538,19 @@ class Renderer {
       drawBrandStar(ctx, -half, 0, 18, '#fbe08a');
       drawBrandStar(ctx, half, 0, 18, '#fbe08a');
       ctx.restore();
+    }
+
+    // 泡泡枪水花粒子
+    if (g.splashes) {
+      g.splashes.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
     }
 
     // "请多按一会儿"提示（触屏短按未蓄满）

@@ -269,6 +269,32 @@ function bindTouchInput(game) {
   canvas.addEventListener('touchcancel', onEnd);
 }
 
+// 泡泡枪：点按一次即请求开火（只认第一根手指；瞄准/飞行锁定或经典模式都忽略）
+function bindShooterInput(game) {
+  const canvas = document.getElementById('game-canvas');
+  let primaryId = null;
+  const onStart = (e) => {
+    e.preventDefault();
+    if (game.playMode !== 'shooter') return;
+    if (primaryId !== null) return; // 多指忽略
+    const t = (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e.touches[0]);
+    if (!t) return;
+    primaryId = t.identifier;
+    if (!game.canShooterFire()) return; // 瞄准/飞行/答对过场期间不重复触发
+    game.requestFire(t.clientX, t.clientY);
+  };
+  const onEnd = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier !== primaryId) continue;
+      primaryId = null;
+      break;
+    }
+  };
+  canvas.addEventListener('touchstart', onStart, { passive: false });
+  canvas.addEventListener('touchend', onEnd);
+  canvas.addEventListener('touchcancel', onEnd);
+}
+
 // levelKeyOrLevel：普通关卡传 key，今日推荐传临时关卡对象
 // mode：classic=经典戳戳，shooter=泡泡枪打气球
 async function startGame(levelKeyOrLevel, mode) {
@@ -295,6 +321,7 @@ async function startGame(levelKeyOrLevel, mode) {
     game.inputMode = inputMode;
     if (inputMode === 'touch') {
       bindTouchInput(game); // 手机/平板：跳过摄像头，手指戳
+      bindShooterInput(game); // 泡泡枪模式：点按开火（与经典互斥，按 playMode 分流）
     } else {
       // 桌面：摄像头挥手；不可用则退鼠标
       try {

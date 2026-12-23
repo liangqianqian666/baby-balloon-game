@@ -10,6 +10,7 @@ freegame/
 ├── js/            # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
 │   ├── config.js → levels.js → spaced-rep.js      # 配置 → 数据 → 算法
 │   ├── balloon.js / hand-cursor.js / camera.js / audio.js  # 实体与设备
+│   ├── shooter.js # 泡泡枪纯逻辑（瞄准角/单发状态机/飞行摆动/点选与三路分类）
 │   ├── game.js    # GameState 状态机 + Game（逻辑/碰撞/计分/特效状态）
 │   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
 │   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
@@ -32,8 +33,9 @@ freegame/
 | config.js | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径/射击分组） | `CONFIG` |
 | levels.js | 扁平词库（词条 en/label/cn/tags/媒体）+ 受控标签表 + 选题单（显式 wordIds + prompt/correctSay/wrongSay 模板）+ 专题导航（首页两级分组：`LEVEL_GROUPS` 大类 → `LEVEL_CATEGORIES` 专题；图标均为 `assets/icons/levels/*.svg`） | `WORDS` `WORD_TAGS` `LEVELS` `LEVEL_CATEGORIES` `LEVEL_GROUPS` `resolveLevelItems` |
 | spaced-rep.js | 记录/掌握度/遗忘权重选题 + 今日推荐混合词池（`buildTodayLevel`，进度按 item 的 `_levelKey` 写回原组） | `SpacedRep` |
-| game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式与玩法模式（shooter 炮台状态/网格让位）、短按提示 | `GameState` `Game` |
-| render.js | 纯渲染（品牌场景/星星瓶/气球/特效/泡泡枪炮台/提示文字）+ DOM 代理 | `Renderer` `UI` |
+| shooter.js | 泡泡枪纯逻辑（无 DOM/Canvas）：瞄准角与平滑转向、单发状态机（aiming→flying→landed，锁定）、飞行位置与拖尾、宽容点选气球、三路分类 | `Shooter` |
+| game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式与玩法模式（shooter 炮台/单发/水花/三路结算）、短按提示 | `GameState` `Game` |
+| render.js | 纯渲染（品牌场景/星星瓶/气球/特效/水花/泡泡枪飞行泡泡与炮台/提示文字）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
@@ -45,6 +47,7 @@ freegame/
 1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect('home')`（顶部「今日推荐」= `SpacedRep.buildTodayLevel()` 临时关卡对象，`startGame(key|level, mode)` 可收 key 或 level 对象，mode=`classic`|`shooter`）
 2. 开局：`startGame` → 预载图片（先清旧缓存）+ `AudioManager.preloadLevel` → `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
 3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
+3b. 泡泡枪（仅 touch）：`bindShooterInput` 点按 → `requestFire`（`Shooter.pickBalloon` 宽容选球，点空白也能开火）→ 每帧 `_updateShooter` 调 `Shooter.step` 推进单发（aiming 平滑转向 → 发射后坐/闪光 → flying 落点跟随气球 → landed）→ `_resolveShot` 三路：correct→`onCorrect`、wrong→水花+`onWrong`、empty→只出水花不写记录；锁定期间 `canShooterFire` 拒绝新点击
 4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
 5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING；通关：星满→COMPLETE→延迟回首页
 6. 拆除：回首页 `setState(IDLE)` + `stopLoop()`；`pagehide` → destroy + Camera.stop + flush
