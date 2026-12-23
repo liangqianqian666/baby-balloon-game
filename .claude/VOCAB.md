@@ -21,11 +21,11 @@
 
 - 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.webp`）；用户只给文件夹路径，我负责识别映射与命名。
 - 尺寸：气球显示最大 130 CSS px（2x 屏 260 设备 px），320 已够；生成即要小图（prompt 写 320×320），省生图/读图 token。
-- 标注：目标部位藏在整图里时，用红框 `0xFF3B30` 或可爱蓝箭头（`#5B9BEF`+`#133A73` 描边）在原图上标注；先出预览再确认。生成不出的词可删。
+- 标注：目标部位藏在整图里时（配饰/小物件），在原图上用橘黄色圆角框 `#FF9F1C` 框出（2048 图上线宽 26、圆角 36）；先出预览再确认。生成不出的词可删。
 
 ## AI 生图 prompt
 - 每条**完整可复制**（不只给模板），必须包含：
-  - 固定角色描述（同一人物/发型/服装跨组一致，如「3-year-old East Asian girl, black chin-length bob, yellow t-shirt」）
+  - 固定角色描述（同一人物/发型/服装跨组一致）：用品牌真人版角色 `~/sisiprojects/ccmamaenglish/brand/ccmama-character-real-girl.png` 当参考图，写明「成年女性，成人身材比例，不是小孩」（换装词只固定发型+眼镜）
   - 排除约束（`ONLY X in frame, Y NOT in frame`）
   - 规格尾缀：`pure white background, soft even studio lighting, 320x320 pixels, square 1:1, no text, no logo, no watermark`
 - 出完让用户把图片目录路径发来即可。
