@@ -19,6 +19,29 @@ test('所有游戏语音句子都有预录音频文件', () => {
   }
 });
 
+test('预录音频 fetch 路径指向实际 phrases 目录', async () => {
+  const ctx = { location: { pathname: '' } };
+  vm.createContext(ctx);
+  for (const f of ['js/levels.js', 'js/audio.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  }
+  const requested = [];
+  ctx.__manifest = manifest;
+  ctx.__requested = requested;
+  vm.runInContext(`
+    fetch = (url) => {
+      __requested.push(url);
+      if (url.endsWith('manifest.json')) return Promise.resolve({ ok: true, json: () => Promise.resolve(__manifest) });
+      return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) });
+    };
+    AudioManager._getCtx = () => ({ decodeAudioData: (ab, res) => res({ duration: 0.1 }) });
+  `, ctx);
+  await vm.runInContext(`AudioManager._getBuffer('red')`, ctx);
+  const mp3 = requested.find((u) => u.endsWith('.mp3'));
+  assert.ok(mp3, '应请求 mp3');
+  assert.ok(fs.existsSync(path.join(root, mp3)), `mp3 路径不存在: ${mp3}`);
+});
+
 test('preloadLevel 请求的文本都在 manifest 内（不会退回 TTS）', () => {
   const ctx = { location: { pathname: '' } };
   vm.createContext(ctx);

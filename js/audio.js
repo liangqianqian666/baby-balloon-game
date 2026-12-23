@@ -123,7 +123,7 @@ const AudioManager = {
     const p = this._loadManifest().then(manifest => {
       const file = manifest && manifest[text];
       if (!file) return null;
-      return fetch('assets/voices/' + file)
+      return fetch('assets/voices/phrases/' + file)
         .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then(ab => new Promise((res, rej) => this._getCtx().decodeAudioData(ab, res, rej)))
         .then(buf => { this._buffers[text] = buf; return buf; })
