@@ -187,10 +187,17 @@ class Game {
     const isObj = typeof levelKeyOrLevel === 'object' && levelKeyOrLevel !== null;
     const level = isObj ? levelKeyOrLevel : LEVELS[levelKeyOrLevel];
     const key = isObj ? level.key : levelKeyOrLevel;
-    if (!level.key) level.key = key; // SpacedRep 用 level.key 回填原组
-    this.level = level;
+    // 当前档位（无 Difficulty 层时为 null，行为同历史）：克隆关卡对象挂 tier，词池只在当前档内取
+    const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
+    this.tier = tier;
+    if (tier) {
+      this.level = Object.assign({}, level, { key: key, tier: tier });
+    } else {
+      if (!level.key) level.key = key; // SpacedRep 用 level.key 回填原组
+      this.level = level;
+    }
     this.levelKey = key;
-    this.levelItems = resolveLevelItems(this.level);
+    this.levelItems = resolveLevelItems(this.level, tier);
     this.score = 0;
     this.streak = 0;
     this.starsToWin = CONFIG.starsToWin;

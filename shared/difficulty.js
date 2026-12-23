@@ -314,6 +314,7 @@ const Difficulty = {
       .tier-track .stop.locked b, .tier-track .stop.locked small { color: #9aa9c3; }
       .tier-track .stop.active b { color: #fff3c9; }
 
+      .tier-stats { font-size: 12px; color: #a7c8f2; text-align: center; margin: -6px 0 14px; line-height: 1.5; }
       .diff-flash { background: #dff3e6; border: 2px solid #2f8f5b; color: #1f6b43; border-radius: 14px;
         padding: 9px 12px; font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 12px; }
       .trial-badge { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800;

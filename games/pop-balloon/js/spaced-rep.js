@@ -127,11 +127,11 @@ const SpacedRep = {
     return retention < 0.7; // 记忆保持率低于 70% 需要复习
   },
 
-  // 获取关卡进度
-  getLevelProgress(levelKey) {
+  // 获取关卡进度（传 tier 时只统计该档词条）
+  getLevelProgress(levelKey, tier) {
     const level = LEVELS[levelKey];
     if (!level) return null;
-    const items = resolveLevelItems(level);
+    const items = resolveLevelItems(level, tier);
     let mastered = 0, learning = 0, reviewing = 0, newCount = 0, reviewDue = 0;
     items.forEach(item => {
       const status = this.getItemStatus(levelKey, item.id);
@@ -258,15 +258,17 @@ const SpacedRep = {
 
   // 今日推荐：跨组挑「到期/最近学过的复习词 + 1 个推荐组的新词」，拼成临时关卡（不写入 LEVELS）
   // 只用 wrongSay 为标准模板的组：预录语音按句切分，跨组拼接仍能命中 manifest，无需新增语音
-  buildTodayLevel() {
+  // 传 tier 时只在当前档词池里挑（专题当前档 < 2 词的跳过）；未传档时与历史一致
+  buildTodayLevel(tier) {
     const cfg = CONFIG.today || { reviewMax: 8, newMax: 6 };
     const isVoiceSafe = (lv) => lv && typeof lv.wrongSay === 'function' &&
       lv.wrongSay({ en: 'x' }, { en: 'y' }) === "That's a x. Find the y!";
-    const keys = Object.keys(LEVELS).filter(k => isVoiceSafe(LEVELS[k]));
+    const itemsOf = (lv) => resolveLevelItems(lv, tier);
+    const keys = Object.keys(LEVELS).filter(k => isVoiceSafe(LEVELS[k]) && (!tier || itemsOf(LEVELS[k]).length >= 2));
 
     const due = [], recent = [];
     keys.forEach(k => {
-      resolveLevelItems(LEVELS[k]).forEach(item => {
+      itemsOf(LEVELS[k]).forEach(item => {
         const status = this.getItemStatus(k, item.id);
         if (status === 'new') return;
         const entry = this._getEntry(k, item.id);
@@ -283,12 +285,12 @@ const SpacedRep = {
 
     // 新词组：有 new 词的可用组里按关卡遗忘权重选 1 个（保持主题一致），组内取前 newMax 个
     const pickedIds = new Set(reviewPicked.map(x => x.k + ':' + x.item.id));
-    const freshKeys = keys.filter(k => resolveLevelItems(LEVELS[k]).some(it =>
+    const freshKeys = keys.filter(k => itemsOf(LEVELS[k]).some(it =>
       this.getItemStatus(k, it.id) === 'new' && !pickedIds.has(k + ':' + it.id)));
     let fresh = [];
     if (freshKeys.length) {
       const k = this.pickNextLevel(freshKeys);
-      fresh = resolveLevelItems(LEVELS[k])
+      fresh = itemsOf(LEVELS[k])
         .filter(it => this.getItemStatus(k, it.id) === 'new' && !pickedIds.has(k + ':' + it.id))
         .slice(0, cfg.newMax)
         .map(item => ({ k, item }));
