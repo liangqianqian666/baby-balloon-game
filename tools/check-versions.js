@@ -30,6 +30,11 @@ try {
     process.exit(0);
   }
 }
+// 本地 commit 前也要能校验：并入暂存区/工作区相对 HEAD 的改动
+try {
+  const dirty = git('diff --name-only HEAD').split('\n').filter(Boolean);
+  changed = [...new Set([...changed, ...dirty])];
+} catch (e) {}
 
 const version = (html, asset) => {
   const m = html.match(new RegExp(asset.replace(/\./g, '\\.') + '\\?v=(\\d+)'));
