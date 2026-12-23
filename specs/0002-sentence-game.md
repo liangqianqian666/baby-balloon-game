@@ -54,7 +54,7 @@
 WORDS[id] = { id, en, cn, display, tags, plural?, article?, color?, lightColor? }
 SLOT_DOMAINS = { pets, fruits, colors, numbers /* 1–30 + 100 */ }
 COLOR_FRUIT_PAIRS = { red:[apple,strawberry,cherry], yellow:[banana,lemon,pineapple,mango,pear],
-  green:[apple,watermelon,kiwi,avocado,pear], orange:[orange,mango], pink:[peach],
+  green:[apple,watermelon,kiwi,avocado,pear], orange_color:[orange,mango], pink:[peach],
   purple:[grape], blue:[blueberry], brown:[coconut,kiwi] }            // 20 对
 TEMPLATES[id] = { mode, parts:[文本|{slot}], slots:{ [k]:{ domain, form, countBy?, pairWith?, pairedBy? } } }
 SLOT_FORMS = { indefinite: a/an+en, plural: plural, bare: en, counted: one→en 其余→plural }

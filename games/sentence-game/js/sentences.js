@@ -44,6 +44,11 @@ const TEMPLATES = {
   },
 };
 
+// 配对表取值：未知上游值返回空表（调用方无需各自判空）
+function pairValues(baseId) {
+  return COLOR_FRUIT_PAIRS[baseId] || [];
+}
+
 // 槽位之间的现实约束：pairWith 槽位按 COLOR_FRUIT_PAIRS 限定依赖槽位的可选词条（未填满不判定）
 function comboAllowed(tid, picks) {
   const tpl = templateFor(tid);
@@ -54,7 +59,7 @@ function comboAllowed(tid, picks) {
     const a = picks[keys[i]];
     const b = picks[slot.pairWith];
     if (!a || !b) continue;
-    if ((COLOR_FRUIT_PAIRS[a] || []).indexOf(b) < 0) return false;
+    if (pairValues(a).indexOf(b) < 0) return false;
   }
   return true;
 }
@@ -125,22 +130,27 @@ function enumerateSentences(tid) {
   return sentencesFromLists(tid, lists);
 }
 
-// 该题候选词块所有可能拼出的句子：用于预载音频
-// pairedBy 槽位在题目里没有静态候选，按上游槽位各候选项在配对表里的并集展开
-function possibleSentences(item) {
+// 该题各槽位可能用到的词条池：pairedBy 槽位在题目里没有静态候选，
+// 按上游槽位各候选项在配对表里的并集展开（预载音频与句子枚举共用）
+function optionPools(item) {
   const tpl = templateFor(item.templateId);
-  const lists = {};
+  const pools = {};
   Object.keys(tpl.slots).forEach((key) => {
     const slot = tpl.slots[key];
     if (slot.pairedBy) {
       const union = [];
       ((item.options && item.options[slot.pairedBy]) || []).forEach((base) => {
-        (COLOR_FRUIT_PAIRS[base] || []).forEach((id) => { if (union.indexOf(id) < 0) union.push(id); });
+        pairValues(base).forEach((id) => { if (union.indexOf(id) < 0) union.push(id); });
       });
-      lists[key] = union;
+      pools[key] = union;
     } else {
-      lists[key] = (item.options && item.options[key]) || [];
+      pools[key] = (item.options && item.options[key]) || [];
     }
   });
-  return sentencesFromLists(item.templateId, lists);
+  return pools;
+}
+
+// 该题候选词块所有可能拼出的句子：用于预载音频
+function possibleSentences(item) {
+  return sentencesFromLists(item.templateId, optionPools(item));
 }

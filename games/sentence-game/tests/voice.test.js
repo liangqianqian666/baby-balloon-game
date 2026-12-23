@@ -61,3 +61,23 @@ test('preloadRound 请求的文本都在 manifest 内（不会退回 TTS）', ()
     assert.ok(requested.has(t), `应预载: ${t}`);
   });
 });
+
+test('preloadRound 对配对槽位也预载水果单词与合法整句', () => {
+  const ctx = { location: { pathname: '' } };
+  vm.createContext(ctx);
+  for (const f of ['js/words.js', 'js/sentences.js', 'js/audio.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  }
+  const requested = new Set();
+  vm.runInContext(`
+    AudioManager._getBuffer = (t) => { __req.add(t); return Promise.resolve(null); };
+  `, Object.assign(ctx, { __req: requested }));
+  vm.runInContext(`
+    AudioManager.preloadRound([{ templateId: 'see_color2', options: { c: ['red'], n: [] } }]);
+  `, ctx);
+  ['red', 'apple', 'strawberry', 'cherry', 'I see a red apple.', 'I see a red strawberry.', 'I see a red cherry.'].forEach((t) => {
+    assert.ok(requested.has(t), `应预载: ${t}`);
+  });
+  const missing = [...requested].filter((t) => !manifest[t]);
+  assert.deepStrictEqual(missing, []);
+});

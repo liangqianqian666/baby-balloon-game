@@ -94,8 +94,9 @@ const AudioManager = {
   preloadRound(items) {
     const texts = new Set();
     items.forEach((item) => {
-      Object.keys(item.options).forEach((key) => {
-        (item.options[key] || []).forEach((id) => {
+      const pools = optionPools(item);
+      Object.keys(pools).forEach((key) => {
+        pools[key].forEach((id) => {
           const w = WORDS[id];
           if (w) texts.add(w.en);
         });

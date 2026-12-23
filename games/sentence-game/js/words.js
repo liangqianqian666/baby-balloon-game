@@ -84,7 +84,7 @@ const SLOT_DOMAINS = {
   numbers: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty', 'one hundred'],
 };
 
-// 现实配色表：颜色词条 → 可搭配的水果词条（see_color2 的配对约束，共 20 对）
+// 现实配色表：颜色词条 → 可搭配的水果词条（see_color2 的配对约束）
 // 没有配对的颜色（white / black）不会进 see_color2 的候选
 const COLOR_FRUIT_PAIRS = {
   red: ['apple', 'strawberry', 'cherry'],
