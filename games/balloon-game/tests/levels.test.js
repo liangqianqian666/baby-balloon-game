@@ -10,8 +10,8 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/levels.js'), 'utf8'), ctx);
 // JSON 克隆剥掉 vm 跨 realm 原型与函数（测试只读数据字段）
-const { WORDS, WORD_TAGS, LEVELS, LEVEL_CATEGORIES } = JSON.parse(
-  vm.runInContext('JSON.stringify({ WORDS, WORD_TAGS, LEVELS, LEVEL_CATEGORIES })', ctx)
+const { WORDS, WORD_TAGS, LEVELS, LEVEL_CATEGORIES, LEVEL_GROUPS } = JSON.parse(
+  vm.runInContext('JSON.stringify({ WORDS, WORD_TAGS, LEVELS, LEVEL_CATEGORIES, LEVEL_GROUPS })', ctx)
 );
 const RESOLVED = JSON.parse(
   vm.runInContext('JSON.stringify(Object.fromEntries(Object.keys(LEVELS).map(k => [k, resolveLevelItems(k)])))', ctx)
@@ -81,11 +81,29 @@ test('资源路径全部存在', () => {
   assert.deepStrictEqual(missing, []);
 });
 
-test('LEVELS 与 LEVEL_CATEGORIES 一一对应', () => {
+test('LEVELS 与 LEVEL_CATEGORIES 一一对应且顺序一致', () => {
   const catKeys = LEVEL_CATEGORIES.map((c) => c.basic);
   assert.deepStrictEqual(catKeys.filter((k) => !LEVELS[k]), []);
   assert.deepStrictEqual(Object.keys(LEVELS).filter((k) => !catKeys.includes(k)), []);
   assert.strictEqual(new Set(catKeys).size, catKeys.length);
+  assert.deepStrictEqual(Object.keys(LEVELS), catKeys);
+});
+
+test('LEVEL_GROUPS 按顺序恰好分区 LEVEL_CATEGORIES（无遗漏、无重复）', () => {
+  assert.ok(Array.isArray(LEVEL_GROUPS) && LEVEL_GROUPS.length > 0);
+  const ids = LEVEL_GROUPS.map((g) => g.id);
+  assert.strictEqual(new Set(ids).size, ids.length, '大类 id 重复');
+  const bad = [];
+  LEVEL_GROUPS.forEach((g) => {
+    if (!g.topic) bad.push(`${g.id}: 无中文名`);
+    if (!g.nameEn) bad.push(`${g.id}: 无英文名`);
+    if (!g.icon) bad.push(`${g.id}: 无图标`);
+    if (!Array.isArray(g.topics) || g.topics.length === 0) bad.push(`${g.id}: 无专题`);
+    (g.topics || []).forEach((k) => { if (!LEVELS[k]) bad.push(`${g.id}: 引用不存在的专题 ${k}`); });
+  });
+  assert.deepStrictEqual(bad, []);
+  const flat = LEVEL_GROUPS.flatMap((g) => g.topics);
+  assert.deepStrictEqual(flat, LEVEL_CATEGORIES.map((c) => c.basic));
 });
 
 test('选题单显式引用存在的词条 id，且词条带该专题标签', () => {

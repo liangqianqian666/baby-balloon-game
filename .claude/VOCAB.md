@@ -5,7 +5,7 @@
 ## 分组
 - 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
-- 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航），缺一 `tests/levels.test.js` 会挂。
+- 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航）、`LEVEL_GROUPS`（首页两级分组：大类 → 专题，顺序与 `LEVEL_CATEGORIES` 一致），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
 - 新词先用 emoji 占位时，把混排的 svg/photo 组加进 `tests/levels.test.js` 的 `STYLE_PENDING`；换完图移除。
 

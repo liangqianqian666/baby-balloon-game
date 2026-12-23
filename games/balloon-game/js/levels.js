@@ -546,6 +546,15 @@ const LEVELS = {
     wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
   },
 
+  shapes: {
+    name: 'Shapes',
+    icon: '🔷',
+    wordIds: ['circle', 'square', 'triangle', 'star', 'heart', 'diamond', 'oval', 'rectangle', 'pentagon', 'hexagon'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
   numbers: {
     name: '1-10',
     icon: '🔢',
@@ -568,249 +577,6 @@ const LEVELS = {
     name: 'Pets',
     icon: '🐱',
     wordIds: ['cat', 'dog', 'rabbit', 'hamster', 'fish', 'bird', 'frog', 'turtle'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  shapes: {
-    name: 'Shapes',
-    icon: '🔷',
-    wordIds: ['circle', 'square', 'triangle', 'star', 'heart', 'diamond', 'oval', 'rectangle', 'pentagon', 'hexagon'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  body: {
-    name: 'Body',
-    icon: '🖐️',
-    wordIds: ['hand', 'foot', 'eye', 'ear', 'nose', 'mouth', 'head', 'teeth', 'hair', 'tummy', 'arm', 'leg', 'shoulder', 'finger', 'toe', 'neck', 'face', 'tongue', 'lip', 'thumb', 'body'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
-  },
-
-  body2: {
-    name: 'More Body',
-    icon: '🦵',
-    wordIds: ['knee', 'back', 'eyebrow', 'nail', 'thigh', 'calf', 'palm', 'back of hand', 'wrist', 'elbow', 'ankle', 'cheek', 'chin', 'forehead'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
-  },
-
-  fruits: {
-    name: 'Fruits',
-    icon: '🍎',
-    wordIds: ['apple', 'banana', 'watermelon', 'strawberry', 'grape', 'orange', 'peach', 'cherry', 'pear', 'pineapple', 'mango', 'lemon', 'blueberry', 'kiwi', 'coconut', 'avocado', 'melon'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  vegetables: {
-    name: 'Vegetables',
-    icon: '🥕',
-    wordIds: ['carrot', 'tomato', 'potato', 'corn', 'broccoli', 'pea', 'onion', 'cucumber', 'pumpkin', 'mushroom', 'eggplant', 'bell pepper', 'lettuce', 'garlic', 'sweet potato', 'beans'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  food: {
-    name: 'Food',
-    icon: '🍕',
-    wordIds: ['bread', 'egg', 'cake', 'cookie', 'cheese', 'pizza', 'milk', 'juice', 'cereal', 'pancake', 'rice', 'noodle', 'ice cream', 'chocolate'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
-  },
-
-  vehicles: {
-    name: 'Vehicles',
-    icon: '🚗',
-    wordIds: ['car', 'bus', 'train', 'airplane', 'bicycle', 'boat', 'helicopter', 'fire truck', 'tractor', 'rocket', 'truck', 'taxi', 'ambulance', 'motorcycle', 'subway', 'police car'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  community: {
-    name: 'Helpers',
-    icon: '👨‍🚒',
-    wordIds: ['firefighter', 'doctor', 'teacher', 'police', 'chef', 'farmer', 'pilot', 'nurse', 'dentist', 'vet', 'mail carrier', 'bus driver'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  community2: {
-    name: 'More Jobs',
-    icon: '🧑‍🔧',
-    wordIds: ['astronaut', 'artist', 'singer', 'scientist', 'construction worker', 'mechanic', 'dancer', 'hairdresser', 'librarian', 'magician', 'actor', 'engineer', 'athlete'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  weather: {
-    name: 'Weather',
-    icon: '☀️',
-    wordIds: ['sun', 'rain', 'snow', 'cloud', 'rainbow', 'wind', 'thunder', 'moon', 'sky', 'fog', 'storm', 'tornado', 'snowman', 'ice', 'sunny day', 'rainy day', 'cloudy day', 'windy day', 'snowy day', 'stormy day', 'foggy day', 'cold day'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en.endsWith(' day') ? 'a ' : ''}${item.en}. Find the ${target.en}!`,
-  },
-
-  clothing: {
-    name: 'Clothing',
-    icon: '👕',
-    wordIds: ['hat', 'shoes', 'shirt', 'pants', 'socks', 'jacket', 'dress', 'glasses', 'skirt', 'coat', 'sweater', 'boots', 'scarf', 'gloves', 'shorts', 'pajamas'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
-  },
-
-  emotions: {
-    name: 'Feelings',
-    icon: '😊',
-    wordIds: ['happy', 'sad', 'angry', 'scared', 'sleepy', 'excited', 'love', 'silly', 'surprised', 'tired', 'shy', 'sick', 'hurt', 'calm', 'bored', 'confused', 'proud', 'worried'],
-    prompt: (item) => `Find the ${item.en} face!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
-  },
-
-  home: {
-    name: 'Home',
-    icon: '🏡',
-    wordIds: ['elevator', 'stairs', 'door', 'window', 'bed', 'bathtub', 'toilet', 'toothbrush', 'table', 'chair', 'lamp', 'clock', 'tv', 'phone', 'book', 'cup', 'sofa', 'shelf', 'desk', 'stool', 'wardrobe', 'mirror', 'cabinet', 'rug', 'high chair', 'drawer', 'curtain', 'pillow', 'quilt', 'towel', 'sink', 'blanket', 'key', 'umbrella', 'vase', 'bedroom', 'bathroom', 'living room'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  school: {
-    name: 'School',
-    icon: '🎒',
-    wordIds: ['pencil', 'pen', 'crayon', 'ruler', 'scissors', 'backpack', 'notebook', 'paper', 'paintbrush', 'school', 'eraser', 'glue', 'chalk', 'blackboard', 'classroom', 'student'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  nature: {
-    name: 'Nature',
-    icon: '🌿',
-    wordIds: ['tree', 'flower', 'leaf', 'grass', 'mountain', 'river', 'sea', 'rock', 'flowerpot', 'seed', 'sunflower', 'wheat'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  insects: {
-    name: 'Bugs',
-    icon: '🐞',
-    wordIds: ['butterfly', 'bee', 'ladybug', 'snail', 'ant', 'spider', 'dragonfly', 'caterpillar', 'grasshopper', 'mosquito'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  appliances: {
-    name: 'Appliances',
-    icon: '🔌',
-    wordIds: ['fridge', 'washing machine', 'fan', 'air conditioner', 'microwave', 'vacuum', 'kettle', 'oven', 'rice cooker', 'blender', 'toaster', 'dishwasher', 'hair dryer', 'heater'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  family: {
-    name: 'Family',
-    icon: '👨‍👩‍👧',
-    wordIds: ['mommy', 'daddy', 'baby', 'grandma', 'grandpa', 'brother', 'sister', 'family', 'uncle', 'aunt'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  toys: {
-    name: 'Toys',
-    icon: '🧸',
-    wordIds: ['ball', 'balloon', 'kite', 'teddy bear', 'robot', 'blocks', 'puzzle', 'yo-yo', 'bubble', 'doll', 'spinning top'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  playground: {
-    name: 'Playground',
-    icon: '🛝',
-    wordIds: ['slide', 'swing', 'seesaw', 'sandbox', 'trampoline', 'carousel', 'ferris wheel', 'skateboard', 'climbing frame', 'hula hoop', 'jump rope', 'rocking horse'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  sports: {
-    name: 'Sports',
-    icon: '🏆',
-    wordIds: ['basketball', 'tennis', 'volleyball', 'baseball', 'ping pong', 'badminton', 'swimming', 'running', 'cycling', 'trophy', 'skiing', 'snowboarding', 'ice skating', 'roller skating', 'sled', 'ice hockey', 'golf', 'martial arts'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  kitchen: {
-    name: 'Kitchen',
-    icon: '🍳',
-    wordIds: ['pot', 'pan', 'spoon', 'fork', 'knife', 'bowl', 'plate', 'chopsticks', 'teapot', 'lunch box'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  days: {
-    name: 'Days',
-    icon: '📅',
-    wordIds: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
-    prompt: (item) => `Find ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
-  },
-
-  months: {
-    name: 'Months',
-    icon: '🗓️',
-    wordIds: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
-    prompt: (item) => `Find ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
-  },
-
-  festivals: {
-    name: 'Festivals',
-    icon: '🎉',
-    wordIds: ['christmas', 'halloween', 'new year', 'spring festival', 'mid-autumn festival', 'easter', 'thanksgiving', 'children\'s day', 'dragon boat festival', 'lantern festival'],
-    prompt: (item) => `Find ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
-  },
-
-  beach: {
-    name: 'Beach',
-    icon: '🏖️',
-    wordIds: ['beach', 'sandcastle', 'sand', 'shell', 'palm tree', 'beach umbrella', 'flip flops', 'sunglasses', 'swimsuit', 'bucket', 'sailboat', 'lifebuoy'],
-    prompt: (item) => `Find the ${item.en}!`,
-    correctSay: (item) => item.en,
-    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
-  },
-
-  sea: {
-    name: 'Sea Animals',
-    icon: '🐬',
-    wordIds: ['dolphin', 'whale', 'shark', 'octopus', 'crab', 'lobster', 'squid', 'shrimp', 'tropical fish', 'blowfish', 'seal', 'penguin', 'sea turtle', 'coral', 'oyster'],
     prompt: (item) => `Find the ${item.en}!`,
     correctSay: (item) => item.en,
     wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
@@ -843,10 +609,136 @@ const LEVELS = {
     wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
   },
 
-  morning: {
-    name: 'My Day',
-    icon: '🌅',
-    wordIds: ['alarm clock', 'wake up', 'sunrise', 'wash face', 'brush teeth', 'comb hair', 'shower', 'soap', 'get dressed', 'breakfast', 'go to school', 'go to bed'],
+  sea: {
+    name: 'Sea Animals',
+    icon: '🐬',
+    wordIds: ['dolphin', 'whale', 'shark', 'octopus', 'crab', 'lobster', 'squid', 'shrimp', 'tropical fish', 'blowfish', 'seal', 'penguin', 'sea turtle', 'coral', 'oyster'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  insects: {
+    name: 'Bugs',
+    icon: '🐞',
+    wordIds: ['butterfly', 'bee', 'ladybug', 'snail', 'ant', 'spider', 'dragonfly', 'caterpillar', 'grasshopper', 'mosquito'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  fruits: {
+    name: 'Fruits',
+    icon: '🍎',
+    wordIds: ['apple', 'banana', 'watermelon', 'strawberry', 'grape', 'orange', 'peach', 'cherry', 'pear', 'pineapple', 'mango', 'lemon', 'blueberry', 'kiwi', 'coconut', 'avocado', 'melon'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  vegetables: {
+    name: 'Vegetables',
+    icon: '🥕',
+    wordIds: ['carrot', 'tomato', 'potato', 'corn', 'broccoli', 'pea', 'onion', 'cucumber', 'pumpkin', 'mushroom', 'eggplant', 'bell pepper', 'lettuce', 'garlic', 'sweet potato', 'beans'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  food: {
+    name: 'Food',
+    icon: '🍕',
+    wordIds: ['bread', 'egg', 'cake', 'cookie', 'cheese', 'pizza', 'milk', 'juice', 'cereal', 'pancake', 'rice', 'noodle', 'ice cream', 'chocolate'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
+  },
+
+  kitchen: {
+    name: 'Kitchen',
+    icon: '🍳',
+    wordIds: ['pot', 'pan', 'spoon', 'fork', 'knife', 'bowl', 'plate', 'chopsticks', 'teapot', 'lunch box'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  body: {
+    name: 'Body',
+    icon: '🖐️',
+    wordIds: ['hand', 'foot', 'eye', 'ear', 'nose', 'mouth', 'head', 'teeth', 'hair', 'tummy', 'arm', 'leg', 'shoulder', 'finger', 'toe', 'neck', 'face', 'tongue', 'lip', 'thumb', 'body'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
+  },
+
+  body2: {
+    name: 'More Body',
+    icon: '🦵',
+    wordIds: ['knee', 'back', 'eyebrow', 'nail', 'thigh', 'calf', 'palm', 'back of hand', 'wrist', 'elbow', 'ankle', 'cheek', 'chin', 'forehead'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
+  },
+
+  clothing: {
+    name: 'Clothing',
+    icon: '👕',
+    wordIds: ['hat', 'shoes', 'shirt', 'pants', 'socks', 'jacket', 'dress', 'glasses', 'skirt', 'coat', 'sweater', 'boots', 'scarf', 'gloves', 'shorts', 'pajamas'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find the ${target.en}!`,
+  },
+
+  emotions: {
+    name: 'Feelings',
+    icon: '😊',
+    wordIds: ['happy', 'sad', 'angry', 'scared', 'sleepy', 'excited', 'love', 'silly', 'surprised', 'tired', 'shy', 'sick', 'hurt', 'calm', 'bored', 'confused', 'proud', 'worried'],
+    prompt: (item) => `Find the ${item.en} face!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
+  },
+
+  family: {
+    name: 'Family',
+    icon: '👨‍👩‍👧',
+    wordIds: ['mommy', 'daddy', 'baby', 'grandma', 'grandpa', 'brother', 'sister', 'family', 'uncle', 'aunt'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  community: {
+    name: 'Helpers',
+    icon: '👨‍🚒',
+    wordIds: ['firefighter', 'doctor', 'teacher', 'police', 'chef', 'farmer', 'pilot', 'nurse', 'dentist', 'vet', 'mail carrier', 'bus driver'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  community2: {
+    name: 'More Jobs',
+    icon: '🧑‍🔧',
+    wordIds: ['astronaut', 'artist', 'singer', 'scientist', 'construction worker', 'mechanic', 'dancer', 'hairdresser', 'librarian', 'magician', 'actor', 'engineer', 'athlete'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  home: {
+    name: 'Home',
+    icon: '🏡',
+    wordIds: ['elevator', 'stairs', 'door', 'window', 'bed', 'bathtub', 'toilet', 'toothbrush', 'table', 'chair', 'lamp', 'clock', 'tv', 'phone', 'book', 'cup', 'sofa', 'shelf', 'desk', 'stool', 'wardrobe', 'mirror', 'cabinet', 'rug', 'high chair', 'drawer', 'curtain', 'pillow', 'quilt', 'towel', 'sink', 'blanket', 'key', 'umbrella', 'vase', 'bedroom', 'bathroom', 'living room'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  appliances: {
+    name: 'Appliances',
+    icon: '🔌',
+    wordIds: ['fridge', 'washing machine', 'fan', 'air conditioner', 'microwave', 'vacuum', 'kettle', 'oven', 'rice cooker', 'blender', 'toaster', 'dishwasher', 'hair dryer', 'heater'],
     prompt: (item) => `Find the ${item.en}!`,
     correctSay: (item) => item.en,
     wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
@@ -861,6 +753,114 @@ const LEVELS = {
     wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
   },
 
+
+  morning: {
+    name: 'My Day',
+    icon: '🌅',
+    wordIds: ['alarm clock', 'wake up', 'sunrise', 'wash face', 'brush teeth', 'comb hair', 'shower', 'soap', 'get dressed', 'breakfast', 'go to school', 'go to bed'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  school: {
+    name: 'School',
+    icon: '🎒',
+    wordIds: ['pencil', 'pen', 'crayon', 'ruler', 'scissors', 'backpack', 'notebook', 'paper', 'paintbrush', 'school', 'eraser', 'glue', 'chalk', 'blackboard', 'classroom', 'student'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  weather: {
+    name: 'Weather',
+    icon: '☀️',
+    wordIds: ['sun', 'rain', 'snow', 'cloud', 'rainbow', 'wind', 'thunder', 'moon', 'sky', 'fog', 'storm', 'tornado', 'snowman', 'ice', 'sunny day', 'rainy day', 'cloudy day', 'windy day', 'snowy day', 'stormy day', 'foggy day', 'cold day'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en.endsWith(' day') ? 'a ' : ''}${item.en}. Find the ${target.en}!`,
+  },
+
+  nature: {
+    name: 'Nature',
+    icon: '🌿',
+    wordIds: ['tree', 'flower', 'leaf', 'grass', 'mountain', 'river', 'sea', 'rock', 'flowerpot', 'seed', 'sunflower', 'wheat'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  beach: {
+    name: 'Beach',
+    icon: '🏖️',
+    wordIds: ['beach', 'sandcastle', 'sand', 'shell', 'palm tree', 'beach umbrella', 'flip flops', 'sunglasses', 'swimsuit', 'bucket', 'sailboat', 'lifebuoy'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  vehicles: {
+    name: 'Vehicles',
+    icon: '🚗',
+    wordIds: ['car', 'bus', 'train', 'airplane', 'bicycle', 'boat', 'helicopter', 'fire truck', 'tractor', 'rocket', 'truck', 'taxi', 'ambulance', 'motorcycle', 'subway', 'police car'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  toys: {
+    name: 'Toys',
+    icon: '🧸',
+    wordIds: ['ball', 'balloon', 'kite', 'teddy bear', 'robot', 'blocks', 'puzzle', 'yo-yo', 'bubble', 'doll', 'spinning top'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  playground: {
+    name: 'Playground',
+    icon: '🛝',
+    wordIds: ['slide', 'swing', 'seesaw', 'sandbox', 'trampoline', 'carousel', 'ferris wheel', 'skateboard', 'climbing frame', 'hula hoop', 'jump rope', 'rocking horse'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  sports: {
+    name: 'Sports',
+    icon: '🏆',
+    wordIds: ['basketball', 'tennis', 'volleyball', 'baseball', 'ping pong', 'badminton', 'swimming', 'running', 'cycling', 'trophy', 'skiing', 'snowboarding', 'ice skating', 'roller skating', 'sled', 'ice hockey', 'golf', 'martial arts'],
+    prompt: (item) => `Find the ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's a ${item.en}. Find the ${target.en}!`,
+  },
+
+  days: {
+    name: 'Days',
+    icon: '📅',
+    wordIds: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+    prompt: (item) => `Find ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
+  },
+
+  months: {
+    name: 'Months',
+    icon: '🗓️',
+    wordIds: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
+    prompt: (item) => `Find ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
+  },
+
+  festivals: {
+    name: 'Festivals',
+    icon: '🎉',
+    wordIds: ['christmas', 'halloween', 'new year', 'spring festival', 'mid-autumn festival', 'easter', 'thanksgiving', 'children\'s day', 'dragon boat festival', 'lantern festival'],
+    prompt: (item) => `Find ${item.en}!`,
+    correctSay: (item) => item.en,
+    wrongSay: (item, target) => `That's ${item.en}. Find ${target.en}!`,
+  },
 };
 
 // 关卡分类：每个主题有基础玩法和进阶玩法
@@ -871,6 +871,13 @@ const LEVEL_CATEGORIES = [
     advanced: null,          // 待开发：颜色+物品组合 "Find the red apple"
     advancedName: 'Color Mix',
     advancedIcon: '🎯',
+  },
+  {
+    topic: 'Shapes', icon: '🔷',
+    basic: 'shapes',
+    advanced: null,          // 待开发：形状拼图
+    advancedName: 'Shape Puzzle',
+    advancedIcon: '🧩',
   },
   {
     topic: 'Numbers 1-10', icon: '🔢',
@@ -887,200 +894,11 @@ const LEVEL_CATEGORIES = [
     advancedIcon: '🧮',
   },
   {
-    topic: 'Shapes', icon: '🔷',
-    basic: 'shapes',
-    advanced: null,          // 待开发：形状拼图
-    advancedName: 'Shape Puzzle',
-    advancedIcon: '🧩',
-  },
-  {
     topic: 'Pets', icon: '🐱',
     basic: 'pets',
     advanced: null,
     advancedName: 'Pet Care',
     advancedIcon: '🦴',
-  },
-  {
-    topic: 'Fruits', icon: '🍎',
-    basic: 'fruits',
-    advanced: null,          // 待开发：榨汁机
-    advancedName: 'Juice Bar',
-    advancedIcon: '🧃',
-  },
-  {
-    topic: 'Vegetables', icon: '🥕',
-    basic: 'vegetables',
-    advanced: null,
-    advancedName: 'Cooking',
-    advancedIcon: '🍳',
-  },
-  {
-    topic: 'Food', icon: '🍕',
-    basic: 'food',
-    advanced: null,
-    advancedName: 'Kitchen',
-    advancedIcon: '👨‍🍳',
-  },
-  {
-    topic: 'Body', icon: '🖐️',
-    basic: 'body',
-    advanced: null,          // 待开发：指认身体部位
-    advancedName: 'Simon Says',
-    advancedIcon: '🤸',
-  },
-  {
-    topic: 'More Body', icon: '🦵',
-    basic: 'body2',
-    advanced: null,
-    advancedName: 'More Simon Says',
-    advancedIcon: '🤸',
-  },
-  {
-    topic: 'Vehicles', icon: '🚗',
-    basic: 'vehicles',
-    advanced: null,
-    advancedName: 'Drive!',
-    advancedIcon: '🏎️',
-  },
-  {
-    topic: 'Clothing', icon: '👕',
-    basic: 'clothing',
-    advanced: null,
-    advancedName: 'Dress Up',
-    advancedIcon: '👗',
-  },
-  {
-    topic: 'Weather', icon: '☀️',
-    basic: 'weather',
-    advanced: null,
-    advancedName: 'Forecast',
-    advancedIcon: '🌈',
-  },
-  {
-    topic: 'Feelings', icon: '😊',
-    basic: 'emotions',
-    advanced: null,
-    advancedName: 'Act It Out',
-    advancedIcon: '🎭',
-  },
-  {
-    topic: 'Helpers', icon: '👨‍🚒',
-    basic: 'community',
-    advanced: null,
-    advancedName: 'Role Play',
-    advancedIcon: '🦸',
-  },
-  {
-    topic: 'More Jobs', icon: '🧑‍🔧',
-    basic: 'community2',
-    advanced: null,
-    advancedName: 'Dream Job',
-    advancedIcon: '💼',
-  },
-  {
-    topic: 'Home', icon: '🏡',
-    basic: 'home',
-    advanced: null,
-    advancedName: 'Clean Up',
-    advancedIcon: '🧹',
-  },
-  {
-    topic: 'School', icon: '🎒',
-    basic: 'school',
-    advanced: null,
-    advancedName: 'Pack Up',
-    advancedIcon: '📚',
-  },
-  {
-    topic: 'Nature', icon: '🌿',
-    basic: 'nature',
-    advanced: null,
-    advancedName: 'Explore',
-    advancedIcon: '🧭',
-  },
-  {
-    topic: 'Bugs', icon: '🐞',
-    basic: 'insects',
-    advanced: null,
-    advancedName: 'Bug Hunt',
-    advancedIcon: '🔍',
-  },
-  {
-    topic: 'Appliances', icon: '🔌',
-    basic: 'appliances',
-    advanced: null,
-    advancedName: 'Power On',
-    advancedIcon: '⚡',
-  },
-  {
-    topic: 'Family', icon: '👨‍👩‍👧',
-    basic: 'family',
-    advanced: null,
-    advancedName: 'My Family',
-    advancedIcon: '🏠',
-  },
-  {
-    topic: 'Toys', icon: '🧸',
-    basic: 'toys',
-    advanced: null,
-    advancedName: 'Toy Box',
-    advancedIcon: '🎁',
-  },
-  {
-    topic: 'Playground', icon: '🛝',
-    basic: 'playground',
-    advanced: null,
-    advancedName: 'Play Time',
-    advancedIcon: '🎪',
-  },
-  {
-    topic: 'Sports', icon: '🏆',
-    basic: 'sports',
-    advanced: null,
-    advancedName: 'Game Day',
-    advancedIcon: '🥇',
-  },
-  {
-    topic: 'Kitchen', icon: '🍳',
-    basic: 'kitchen',
-    advanced: null,
-    advancedName: 'Cook Time',
-    advancedIcon: '👩‍🍳',
-  },
-  {
-    topic: 'Days', icon: '📅',
-    basic: 'days',
-    advanced: null,
-    advancedName: 'My Week',
-    advancedIcon: '📆',
-  },
-  {
-    topic: 'Months', icon: '🗓️',
-    basic: 'months',
-    advanced: null,
-    advancedName: 'My Year',
-    advancedIcon: '🎊',
-  },
-  {
-    topic: 'Festivals', icon: '🎉',
-    basic: 'festivals',
-    advanced: null,
-    advancedName: 'Celebrate',
-    advancedIcon: '🎁',
-  },
-  {
-    topic: 'Beach', icon: '🏖️',
-    basic: 'beach',
-    advanced: null,
-    advancedName: 'Beach Day',
-    advancedIcon: '⛱️',
-  },
-  {
-    topic: 'Sea Animals', icon: '🐠',
-    basic: 'sea',
-    advanced: null,
-    advancedName: 'Deep Sea',
-    advancedIcon: '🌊',
   },
   {
     topic: 'Farm', icon: '🚜',
@@ -1104,11 +922,109 @@ const LEVEL_CATEGORIES = [
     advancedIcon: '🌿',
   },
   {
-    topic: 'My Day', icon: '🌅',
-    basic: 'morning',
+    topic: 'Sea Animals', icon: '🐠',
+    basic: 'sea',
     advanced: null,
-    advancedName: 'My Morning',
-    advancedIcon: '☀️',
+    advancedName: 'Deep Sea',
+    advancedIcon: '🌊',
+  },
+  {
+    topic: 'Bugs', icon: '🐞',
+    basic: 'insects',
+    advanced: null,
+    advancedName: 'Bug Hunt',
+    advancedIcon: '🔍',
+  },
+  {
+    topic: 'Fruits', icon: '🍎',
+    basic: 'fruits',
+    advanced: null,          // 待开发：榨汁机
+    advancedName: 'Juice Bar',
+    advancedIcon: '🧃',
+  },
+  {
+    topic: 'Vegetables', icon: '🥕',
+    basic: 'vegetables',
+    advanced: null,
+    advancedName: 'Cooking',
+    advancedIcon: '🍳',
+  },
+  {
+    topic: 'Food', icon: '🍕',
+    basic: 'food',
+    advanced: null,
+    advancedName: 'Kitchen',
+    advancedIcon: '👨‍🍳',
+  },
+  {
+    topic: 'Kitchen', icon: '🍳',
+    basic: 'kitchen',
+    advanced: null,
+    advancedName: 'Cook Time',
+    advancedIcon: '👩‍🍳',
+  },
+  {
+    topic: 'Body', icon: '🖐️',
+    basic: 'body',
+    advanced: null,          // 待开发：指认身体部位
+    advancedName: 'Simon Says',
+    advancedIcon: '🤸',
+  },
+  {
+    topic: 'More Body', icon: '🦵',
+    basic: 'body2',
+    advanced: null,
+    advancedName: 'More Simon Says',
+    advancedIcon: '🤸',
+  },
+  {
+    topic: 'Clothing', icon: '👕',
+    basic: 'clothing',
+    advanced: null,
+    advancedName: 'Dress Up',
+    advancedIcon: '👗',
+  },
+  {
+    topic: 'Feelings', icon: '😊',
+    basic: 'emotions',
+    advanced: null,
+    advancedName: 'Act It Out',
+    advancedIcon: '🎭',
+  },
+  {
+    topic: 'Family', icon: '👨‍👩‍👧',
+    basic: 'family',
+    advanced: null,
+    advancedName: 'My Family',
+    advancedIcon: '🏠',
+  },
+  {
+    topic: 'Helpers', icon: '👨‍🚒',
+    basic: 'community',
+    advanced: null,
+    advancedName: 'Role Play',
+    advancedIcon: '🦸',
+  },
+  {
+    topic: 'More Jobs', icon: '🧑‍🔧',
+    basic: 'community2',
+    advanced: null,
+    advancedName: 'Dream Job',
+    advancedIcon: '💼',
+  },
+  {
+    topic: 'Home', icon: '🏡',
+    basic: 'home',
+    advanced: null,
+    advancedName: 'Clean Up',
+    advancedIcon: '🧹',
+  },
+  {
+    topic: 'Appliances', icon: '🔌',
+    basic: 'appliances',
+    advanced: null,
+    advancedName: 'Power On',
+    advancedIcon: '⚡',
   },
   {
     topic: 'Chores', icon: '🧹',
@@ -1116,6 +1032,131 @@ const LEVEL_CATEGORIES = [
     advanced: null,
     advancedName: 'Help Out',
     advancedIcon: '🏠',
+  },
+  {
+    topic: 'My Day', icon: '🌅',
+    basic: 'morning',
+    advanced: null,
+    advancedName: 'My Morning',
+    advancedIcon: '☀️',
+  },
+  {
+    topic: 'School', icon: '🎒',
+    basic: 'school',
+    advanced: null,
+    advancedName: 'Pack Up',
+    advancedIcon: '📚',
+  },
+  {
+    topic: 'Weather', icon: '☀️',
+    basic: 'weather',
+    advanced: null,
+    advancedName: 'Forecast',
+    advancedIcon: '🌈',
+  },
+  {
+    topic: 'Nature', icon: '🌿',
+    basic: 'nature',
+    advanced: null,
+    advancedName: 'Explore',
+    advancedIcon: '🧭',
+  },
+  {
+    topic: 'Beach', icon: '🏖️',
+    basic: 'beach',
+    advanced: null,
+    advancedName: 'Beach Day',
+    advancedIcon: '⛱️',
+  },
+  {
+    topic: 'Vehicles', icon: '🚗',
+    basic: 'vehicles',
+    advanced: null,
+    advancedName: 'Drive!',
+    advancedIcon: '🏎️',
+  },
+  {
+    topic: 'Toys', icon: '🧸',
+    basic: 'toys',
+    advanced: null,
+    advancedName: 'Toy Box',
+    advancedIcon: '🎁',
+  },
+  {
+    topic: 'Playground', icon: '🛝',
+    basic: 'playground',
+    advanced: null,
+    advancedName: 'Play Time',
+    advancedIcon: '🎪',
+  },
+  {
+    topic: 'Sports', icon: '🏆',
+    basic: 'sports',
+    advanced: null,
+    advancedName: 'Game Day',
+    advancedIcon: '🥇',
+  },
+  {
+    topic: 'Days', icon: '📅',
+    basic: 'days',
+    advanced: null,
+    advancedName: 'My Week',
+    advancedIcon: '📆',
+  },
+  {
+    topic: 'Months', icon: '🗓️',
+    basic: 'months',
+    advanced: null,
+    advancedName: 'My Year',
+    advancedIcon: '🎊',
+  },
+  {
+    topic: 'Festivals', icon: '🎉',
+    basic: 'festivals',
+    advanced: null,
+    advancedName: 'Celebrate',
+    advancedIcon: '🎁',
+  },
+];
+
+
+// 首页两级分组：大类 → 专题（topics 引用 LEVEL_CATEGORIES.basic，顺序即展示顺序）
+const LEVEL_GROUPS = [
+  {
+    id: 'basics', topic: '基础认知', nameEn: 'Basics', icon: '🎨',
+    topics: ['colors', 'shapes', 'numbers', 'numbers2'],
+  },
+  {
+    id: 'animals', topic: '动物', nameEn: 'Animals', icon: '🐾',
+    topics: ['pets', 'farm', 'grassland', 'forest', 'sea', 'insects'],
+  },
+  {
+    id: 'food', topic: '食物', nameEn: 'Food', icon: '🍎',
+    topics: ['fruits', 'vegetables', 'food', 'kitchen'],
+  },
+  {
+    id: 'me', topic: '我自己', nameEn: 'All About Me', icon: '🧍',
+    topics: ['body', 'body2', 'clothing', 'emotions'],
+  },
+  {
+    id: 'people', topic: '家人与职业', nameEn: 'People', icon: '👨‍👩‍👧',
+    topics: ['family', 'community', 'community2'],
+  },
+  {
+    id: 'daily', topic: '家与日常', nameEn: 'Home & Daily', icon: '🏡',
+    topics: ['home', 'appliances', 'chores', 'morning', 'school'],
+  },
+  {
+    id: 'outdoors', topic: '户外与出行', nameEn: 'Outdoors', icon: '🌿',
+    topics: ['weather', 'nature', 'beach', 'vehicles'],
+  },
+  {
+    id: 'play', topic: '玩乐与运动', nameEn: 'Play & Sports', icon: '🎈',
+    topics: ['toys', 'playground', 'sports'],
+  },
+  {
+    id: 'time', topic: '时间与节日', nameEn: 'Time & Festivals', icon: '📅',
+    topics: ['days', 'months', 'festivals'],
   },
 ];
 
