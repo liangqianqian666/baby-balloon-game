@@ -89,6 +89,23 @@
   }
   .card .go.trial { background: #fff3c9; }
   .card .go.locked { background: #eef2f9; color: #8a99b2; border-color: #c7d1e0; box-shadow: none; }
+  .listen-entry {
+    display: flex; align-items: center; gap: 14px;
+    margin: 0 0 18px; padding: 13px 18px;
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 22px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+    text-decoration: none; color: var(--navy);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .listen-entry:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .22); }
+  .listen-entry img { width: 46px; height: 46px; flex: none; display: block; }
+  .listen-entry .listen-entry-text { flex: 1; min-width: 0; }
+  .listen-entry strong { display: block; font-size: 17px; line-height: 1.3; }
+  .listen-entry .listen-entry-sub { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+  .listen-entry .listen-entry-go {
+    flex: none; background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
+    padding: 8px 15px; font-size: 13px; font-weight: 700; box-shadow: 0 3px 0 var(--orange-deep); white-space: nowrap;
+  }
   footer { margin-top: 30px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
   footer a { color: #8da7cf; }
 
@@ -109,6 +126,11 @@
     .card .go { margin-top: 10px; padding: 6px 12px; font-size: 12px; }
     .promo .ccmama-promo span { font-size: 11.5px; }
     .promo .ccmama-promo .ccmama-promo-cta { padding: 3px 8px; font-size: 10.5px; }
+    .listen-entry { gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 18px; }
+    .listen-entry img { width: 38px; height: 38px; }
+    .listen-entry strong { font-size: 14.5px; }
+    .listen-entry .listen-entry-sub { font-size: 11px; }
+    .listen-entry .listen-entry-go { padding: 6px 11px; font-size: 11.5px; }
   }
 </style>
   <!-- staging 与正式站同域共享 localStorage：命中 staging 路径时统一加前缀隔离（与各游戏 config.js 同款） -->
@@ -148,6 +170,15 @@
     <div class="promo" data-promo="hub"></div>
 
     <div id="tier-picker"></div>
+
+    <a class="listen-entry" href="listen.html">
+      <img src="shared/icons/listen.svg" alt="">
+      <span class="listen-entry-text">
+        <strong>听单 · 熏听模式</strong>
+        <span class="listen-entry-sub">一键连续播放本档英语听力，不用看屏幕也能听</span>
+      </span>
+      <span class="listen-entry-go">去听 →</span>
+    </a>
 
     <div class="grid">
       <a class="card" data-game="balloon" href="games/pop-balloon/index.html">
