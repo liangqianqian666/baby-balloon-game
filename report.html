@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本周报告 — CCmama 免费游戏</title>
+<style>
+  :root {
+    --navy: #133a73;
+    --orange: #f5a65b;
+    --orange-deep: #e2873a;
+    --paper: #fffdf8;
+    --muted: #4a5b7a;
+    --line: #d9e2f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f5f7fa;
+    color: var(--navy);
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    padding: 20px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 24px; text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .card {
+    background: var(--paper);
+    border: 2px solid var(--navy);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 0 rgba(19, 58, 115, .16);
+    margin-bottom: 14px;
+  }
+  .card h2 { font-size: 16px; margin-bottom: 10px; }
+  .card h2.sub-h { margin-top: 14px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stat {
+    flex: 1;
+    min-width: 90px;
+    background: #fff3c9;
+    border: 2px solid var(--navy);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat .num { font-size: 24px; font-weight: 800; }
+  .stat .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .sub-title { font-size: 13px; font-weight: 700; margin: 8px 0 6px; }
+  .top-hard { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hard-rank {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff0eb; border: 1.5px solid #f0b39a; border-radius: 999px;
+    padding: 4px 10px; font-size: 13px;
+  }
+  .word-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .w-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #f4f7fc; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 5px 9px; font-size: 13px;
+  }
+  .w-chip.new { background: #eef4ff; border-color: #c0d6f7; }
+  .w-chip.hard { background: #fff0eb; border-color: #f0b39a; }
+  .w-chip.mastered { background: #e9f8ee; border-color: #b5dfc4; }
+  .w-chip img { width: 28px; height: 28px; object-fit: contain; }
+  .w-dot {
+    width: 24px; height: 24px; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--navy); font-size: 11px; font-weight: 800; background: #fff;
+    overflow: hidden;
+  }
+  .w-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .w-text b { font-size: 13px; }
+  .w-text small { font-size: 11px; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
+  .timeline { list-style: none; }
+  .timeline li {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px;
+  }
+  .timeline li:last-child { border-bottom: 0; }
+  .timeline .when { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .suggest {
+    background: #f4f7fc; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .suggest:last-child { margin-bottom: 0; }
+  .suggest .s-cn { font-size: 13.5px; }
+  .suggest .s-en { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 18px 0 10px; }
+  .btn {
+    display: inline-block; padding: 12px 24px;
+    background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
+    color: var(--navy); font-weight: 700; font-size: 15px; text-decoration: none;
+    font-family: inherit; cursor: pointer;
+    box-shadow: 0 3px 0 var(--orange-deep);
+  }
+  .btn.secondary { background: #fff; box-shadow: 0 3px 0 rgba(19, 58, 115, .16); }
+  .privacy { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 10px; }
+  @media (max-width: 420px) {
+    body { padding: 14px 12px 28px; }
+    .stat { min-width: 70px; padding: 8px 6px; }
+    .stat .num { font-size: 20px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .actions { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>本周报告</h1>
+    <p class="subtitle" id="subtitle">数据只保存在本机浏览器</p>
+
+    <section class="card" id="overview-card">
+      <h2>本周概览</h2>
+      <div class="stats" id="week-stats"></div>
+      <div class="sub-title">本周最常错的 3 个词</div>
+      <div class="top-hard" id="top-hard"></div>
+    </section>
+
+    <section class="card">
+      <h2>本周新学词</h2>
+      <div class="word-list" id="new-list"></div>
+      <h2 class="sub-h">本周最常错</h2>
+      <div class="word-list" id="hard-list"></div>
+      <h2 class="sub-h">已经掌握</h2>
+      <div class="word-list" id="mastered-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>成长瞬间</h2>
+      <ol class="timeline" id="moments"></ol>
+    </section>
+
+    <section class="card">
+      <h2>今晚聊一句</h2>
+      <div id="suggestions"></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn" id="btn-print" type="button">打印 / 存为 PDF</button>
+      <a class="btn secondary" href="index.html">回大厅</a>
+    </div>
+    <p class="privacy">本页不需要账号，也不会把孩子的数据上传 · 记录仅保存在本机浏览器</p>
+  </main>
+
+  <script src="games/pop-balloon/js/config.js?v=50"></script>
+  <script src="games/pop-balloon/js/levels.js?v=57"></script>
+  <script src="shared/report.js?v=1"></script>
+  <script>
+    (function () {
+      const storage = localStorage;
+      const profile = GrowthReport.currentProfile(storage);
+      const now = Date.now();
+      const words = typeof WORDS !== 'undefined' ? WORDS : {};
+      const thresholds = typeof CONFIG !== 'undefined' ? CONFIG.thresholds : null;
+      const model = GrowthReport.collect(storage, profile, {
+        now: now,
+        words: words,
+        thresholds: thresholds,
+      });
+      const saved = GrowthReport.updateMoments(storage, profile, model, now);
+      const suggestions = GrowthReport.buildSuggestions(model);
+      const tier = GrowthReport.currentTier(storage, profile);
+
+      function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function fmtDate(ms) {
+        const d = new Date(ms);
+        return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+      }
+
+      function wordIcon(item) {
+        if (item.display && item.display.indexOf('assets/') === 0) {
+          const img = document.createElement('img');
+          img.src = 'games/pop-balloon/' + item.display;
+          img.alt = '';
+          return img;
+        }
+        const dot = el('span', 'w-dot', item.display || '');
+        if (item.color && !item.display) dot.style.background = item.color;
+        return dot;
+      }
+
+      function wordChip(item, kind, meta) {
+        const chip = el('span', 'w-chip ' + kind);
+        chip.appendChild(wordIcon(item));
+        const text = el('span', 'w-text');
+        text.appendChild(el('b', '', item.label));
+        text.appendChild(el('small', '', item.cn + (meta ? ' · ' + meta : '')));
+        chip.appendChild(text);
+        return chip;
+      }
+
+      function renderWordList(boxId, list, kind, metaFn, emptyText) {
+        const box = document.getElementById(boxId);
+        box.innerHTML = '';
+        if (!list.length) {
+          box.appendChild(el('p', 'empty', emptyText));
+          return;
+        }
+        list.slice(0, 8).forEach(function (item) {
+          box.appendChild(wordChip(item, kind, metaFn ? metaFn(item) : ''));
+        });
+      }
+
+      // 副标题：玩家 · 本周日期范围 · 当前档位
+      const tierName = GrowthReport.TIER_NAMES[tier] || tier;
+      document.getElementById('subtitle').textContent =
+        '玩家 ' + profile + ' · ' + fmtDate(model.weekStart) + ' – ' + fmtDate(model.weekEnd - 1) +
+        ' · 当前档位 ' + tier + ' ' + tierName;
+
+      // 本周概览
+      const stats = document.getElementById('week-stats');
+      [
+        [model.rounds.total, '本周玩了几局'],
+        [model.counts.newWords, '本周新学词'],
+        [model.counts.mastered, '已掌握词'],
+      ].forEach(function (pair) {
+        const tile = el('div', 'stat');
+        tile.appendChild(el('div', 'num', pair[0]));
+        tile.appendChild(el('div', 'label', pair[1]));
+        stats.appendChild(tile);
+      });
+
+      const topHard = document.getElementById('top-hard');
+      if (!model.hardWords.length) {
+        topHard.appendChild(el('p', 'empty', '这周没有反复答错的词，保持住！'));
+      } else {
+        model.hardWords.slice(0, 3).forEach(function (item, i) {
+          const chip = el('span', 'hard-rank');
+          chip.appendChild(el('b', '', (i + 1) + '.'));
+          chip.appendChild(el('span', '', item.label));
+          chip.appendChild(el('span', '', '错 ' + item.wrong + ' 次'));
+          topHard.appendChild(chip);
+        });
+      }
+
+      renderWordList('new-list', model.newWords, 'new', function (it) {
+        return '练 ' + it.total + ' 次';
+      }, '这周还没有新学的词，去玩一局吧！');
+      renderWordList('hard-list', model.hardWords, 'hard', function (it) {
+        return '错 ' + it.wrong + ' 次';
+      }, '这周没有答错的词。');
+      renderWordList('mastered-list', model.masteredWords, 'mastered', function (it) {
+        return '对 ' + it.correct + ' 次';
+      }, '还没有掌握的词，慢慢来。');
+
+      // 成长瞬间（最近在前）
+      const momentsBox = document.getElementById('moments');
+      if (!saved.moments.length) {
+        momentsBox.appendChild(el('p', 'empty', '每天玩一小会儿，这里会慢慢记下每一个小进步。'));
+      } else {
+        saved.moments.slice().reverse().slice(0, 20).forEach(function (m) {
+          const li = el('li');
+          li.appendChild(el('span', 'when', fmtDate(m.at)));
+          let text = '';
+          if (m.type === 'mastered') {
+            const w = words[m.wordId];
+            const name = w ? (w.label || w.en || m.wordId) : m.wordId;
+            text = '新掌握了单词 ' + name;
+          } else if (m.type === 'tier') {
+            const lvName = GrowthReport.TIER_NAMES[m.tier] || m.tier;
+            const gameName = GrowthReport.GAME_NAMES[m.game] || m.game;
+            text = '点亮了 ' + m.tier + ' ' + lvName + ' · ' + gameName;
+          }
+          li.appendChild(el('span', '', text));
+          momentsBox.appendChild(li);
+        });
+      }
+
+      // 今晚聊一句
+      const sugBox = document.getElementById('suggestions');
+      suggestions.forEach(function (s) {
+        const card = el('div', 'suggest');
+        card.appendChild(el('p', 's-cn', s.cn));
+        card.appendChild(el('p', 's-en', s.en));
+        sugBox.appendChild(card);
+      });
+
+      document.getElementById('btn-print').addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>
