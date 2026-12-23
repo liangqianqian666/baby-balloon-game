@@ -4,12 +4,12 @@
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
 - **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 隐藏，带 utm + GoatCounter 事件）；只放大厅/家长面板/结算，不放幼儿主画面
-- 当前游戏：`games/balloon-game/`（气球戳单词）· `games/sentence-game/`（句型拼图，词库快照自气球词库）；新游戏并列 `games/<game>/`
+- 当前游戏：`games/balloon-game/`（气球戳单词）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）；新游戏并列 `games/<game>/`
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
 - **线上地址（大厅）**: https://liangqianqian666.github.io/baby-balloon-game/
-- **气球游戏**: .../games/balloon-game/ · **家长面板**: .../games/balloon-game/parent.html
+- **气球游戏**: .../games/balloon-game/ · **家长面板**: .../games/balloon-game/parent.html · **Little Market**: .../games/market-game/（家长页 `parent.html`）
 - **部署目标（别混）**: 用户说「部署 / 更新 / 上线」默认指**正式站**：`gh pr create --base main --head dev` → `gh pr merge <N> --merge` → `sh tools/release.sh vX.Y.Z`；只有明确说「staging / 真机验证」才 `git push staging dev:main`（只更新 staging 站，不更新正式站）
 - **staging 地址**: https://liangqianqian666.github.io/baby-balloon-game-dev/（真机验证用，`git push staging dev:main`）
 - **部署方式**: GitHub Pages（仓库为 public；push 到 main 后自动通过 `.github/workflows/pages.yml` 部署，约 1 分钟生效）

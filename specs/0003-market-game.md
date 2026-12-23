@@ -1,8 +1,8 @@
-# 0002 — market-game：迷你点餐 / 超市打包台
+# 0003 — market-game：迷你点餐 / 超市打包台
 
 **Status:** ready-for-agent
 
-> 并行分支只允许在 `games/market-game/` 内改文件，本 spec 暂存游戏目录；合入时移入根 `specs/`（注意并行分支也有 0002，需重排编号）。
+> 规格已从 `games/market-game/SPEC.md` 迁入根 `specs/`。
 
 ## Problem Statement
 

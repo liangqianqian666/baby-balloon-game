@@ -23,7 +23,7 @@ python3 -m http.server 8080
 
 以下检查从仓库根执行（工具按游戏目录解析路径）：
 
-- 架构与状态机 → `ARCHITECT.md`；规格 → `SPEC.md`
+- 架构与状态机 → `ARCHITECT.md`；规格 → `../../specs/0003-market-game.md`
 - 单测：`node --test games/market-game/tests/*.test.js`（全部游戏：`node --test games/*/tests/*.test.js`）
 - iOS 语法兼容：`(cd games/market-game && node tools/check-syntax-compat.js)`
 - 缓存版本：`(cd games/market-game && BASE=origin/dev node tools/check-versions.js)`
@@ -45,10 +45,10 @@ python3 -m http.server 8080
 - 结算（5 单完成）结果写入 localStorage `market-last-result`，派发 `CustomEvent('market-game:complete', { detail: result })`；iframe 内再 `window.parent.postMessage({ type: 'market-game:complete', result }, '*')`（宿主自行校验 `event.origin`）。
 - Result schema `market-game/result@1`：`itemsPool`、`ordersTotal`、`ordersCompleted`、`perfectOrders`、每单 `lines`/`template`/`wrongTaps`/`firstTry`、`finishedAt`；不含个人信息。
 
-## 合入时的外部跟进
+## 合入记录
 
-- 根 `index.html` 大厅加 Little Market 游戏卡片与入口
-- CI `.github/workflows/check.yml` 已遍历 `games/*/`（本分支已包含 dev 修复，无需再改）
-- 根 `GLOSSARY.md` 合并领域词（顾客 Customer / 订单 Order / 货架 Shelf / 购物篮 Basket / 坑位 Slot / 点选装入 Tap-to-add / 放错提示 Gentle hint / 结账 Checkout / 一局 Session / 结算结果 Result），并评估是否补「商品 Item」词条
-- 本规格从 `games/market-game/SPEC.md` 移入根 `specs/`（注意与并行分支 `0002` 重号，需重排）
-- 可选：评估 ADR（商品目录 7/8 复用共享词库 id 但游戏自带副本、`loaf` 待词库补；跨仓 Result 透传契约）；把本游戏 `tools/check-versions.js` 的修复（新资源/多页面）同步回 balloon-game 副本
+- 根 `index.html` 大厅卡片与 `shared/icons/market.svg` 已加入
+- 根 `GLOSSARY.md` 已并入商品 Item / 顾客 Customer / 订单 Order / 货架 Shelf / 购物篮 Basket / 坑位 Basket Slot / 放错提示 Gentle Hint / 结账 Checkout / 一局 Session / 结算结果 Result
+- 规格迁入根 `specs/0003-market-game.md`
+- CI 遍历 `games/*/`、pre-commit 版本检查与 iOS 语法兼容已落地；`tools/check-versions.js` 修复已同步回 balloon-game 副本
+- 未做（可选）：跨仓 Result 透传 ADR 评估；商品目录与共享词库 `loaf` 对齐（7/8 已有）

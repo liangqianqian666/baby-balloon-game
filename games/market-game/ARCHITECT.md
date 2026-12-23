@@ -23,7 +23,7 @@ games/market-game/
 │   ├── icons/                    # shelf / basket / slot / checkout 界面 SVG（64×64 品牌描边）
 │   └── voices/                   # manifest.json + phrases/*.mp3（全预录，CosyVoice longshanshan_v3）
 ├── tests/                        # catalog · orders · game · voice · transport · summary · page · staging-storage · syntax-compat · check-versions · assets 单测（load.js 共用 vm 加载器）
-└── SPEC.md / README.md
+└── README.md（规格在根 `specs/0003-market-game.md`）
 ```
 
 ## 架构模式
