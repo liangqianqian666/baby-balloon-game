@@ -50,5 +50,5 @@ python3 -m http.server 8080
 - 根 `index.html` 大厅卡片与 `shared/icons/market.svg` 已加入
 - 根 `GLOSSARY.md` 已并入商品 Item / 顾客 Customer / 订单 Order / 货架 Shelf / 购物篮 Basket / 坑位 Basket Slot / 放错提示 Gentle Hint / 结账 Checkout / 一局 Session / 结算结果 Result
 - 规格迁入根 `specs/0003-market-game.md`
-- CI 遍历 `games/*/`、pre-commit 版本检查与 iOS 语法兼容已落地；`tools/check-versions.js` 修复已同步回 balloon-game 副本
+- CI 遍历 `games/*/`、pre-commit 版本检查与 iOS 语法兼容已落地；`tools/check-versions.js` 修复已同步回 pop-balloon 副本
 - 未做（可选）：跨仓 Result 透传 ADR 评估；商品目录与共享词库 `loaf` 对齐（7/8 已有）

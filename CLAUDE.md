@@ -9,7 +9,7 @@
 - 回答先结论后细节；不复述已知信息。
 
 ## 2. 读取指引
-- 处理任何任务前：**先读当前游戏的 `ARCHITECT.md`**（如 `games/balloon-game/ARCHITECT.md`）建立全局认知。
+- 处理任何任务前：**先读当前游戏的 `ARCHITECT.md`**（如 `games/pop-balloon/ARCHITECT.md`）建立全局认知。
 - 只读与当前需求**严格相关**的代码文件，禁止全量漫游。
 - `ARCHITECT.md` 与代码冲突时：以代码为准，并立即修正文档。
 - 项目背景/部署/提交规范：见 `.claude/CLAUDE.md`。

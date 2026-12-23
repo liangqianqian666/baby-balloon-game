@@ -4,14 +4,14 @@ Pop the Balloon! — 幼儿英语体感游戏（摄像头挥手 / 鼠标 / 手�
 
 ## 在线试玩
 
-👉 https://liangqianqian666.github.io/baby-balloon-game/games/balloon-game/
+👉 https://liangqianqian666.github.io/freegame/games/pop-balloon/
 
 > 学习数据只存在你本机浏览器（不上传、无需注册）；访问量用 [GoatCounter](https://www.goatcounter.com/) 做无 Cookie 统计。
 
 ## 运行
 
 ```bash
-cd games/balloon-game
+cd games/pop-balloon
 python3 -m http.server 8080
 ```
 

@@ -21,7 +21,7 @@ function makeFakeStorage() {
 
 test('staging Storage 包装转发全部参数并加 stag: 前缀', () => {
   const { FakeStorage, store } = makeFakeStorage();
-  const ctx = { location: { pathname: '/baby-balloon-game-dev/games/sentence-game/' }, Storage: FakeStorage };
+  const ctx = { location: { pathname: '/freegame-dev/games/sentence-game/' }, Storage: FakeStorage };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'js', 'config.js'), 'utf8'), ctx);
 
@@ -35,7 +35,7 @@ test('staging Storage 包装转发全部参数并加 stag: 前缀', () => {
 
 test('staging 路径下档案与进度读写都带 stag: 前缀', () => {
   const { FakeStorage, store } = makeFakeStorage();
-  const ctx = { location: { pathname: '/baby-balloon-game-dev/games/sentence-game/' }, Storage: FakeStorage };
+  const ctx = { location: { pathname: '/freegame-dev/games/sentence-game/' }, Storage: FakeStorage };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'js', 'config.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'js', 'progress.js'), 'utf8'), ctx);

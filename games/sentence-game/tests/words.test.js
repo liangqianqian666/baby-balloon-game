@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const bankPath = path.join(root, '..', 'balloon-game', 'js', 'levels.js');
+const bankPath = path.join(root, '..', 'pop-balloon', 'js', 'levels.js');
 
 function runJson(file, expr) {
   const ctx = { location: { pathname: '' } };

@@ -40,4 +40,4 @@ python3 -m http.server 8080
 
 ## 开发
 
-架构 → `ARCHITECT.md`；词库快照来自 `../balloon-game/js/levels.js`（契约测试守一致性）；改 JS/CSS 记得把 `index.html` 对应 `?v=N` +1。
+架构 → `ARCHITECT.md`；词库快照来自 `../pop-balloon/js/levels.js`（契约测试守一致性）；改 JS/CSS 记得把 `index.html` 对应 `?v=N` +1。

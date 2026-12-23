@@ -41,7 +41,7 @@
 
 ## Implementation Decisions
 
-- **隔离与自包含**：与 balloon-game 同级的自包含目录；不改根目录页面、共享脚本、CI 配置、词库/术语文档或其他游戏；根大厅卡片、CI 覆盖、根术语表合并等为合入时外部跟进。
+- **隔离与自包含**：与 pop-balloon 同级的自包含目录；不改根目录页面、共享脚本、CI 配置、词库/术语文档或其他游戏；根大厅卡片、CI 覆盖、根术语表合并等为合入时外部跟进。
 - **分层**：沿用纯静态、无构建、全局脚本顺序加载；数据层 → 逻辑层（显式状态机）→ 渲染层（只读快照）→ 入口胶水；纯逻辑模块顶层不碰 DOM/`fetch`/真实定时器，可在 Node `vm` 加载测试。
 - **商品目录**：8 个可数商品——`apple`/`banana`（+s）、`tomato`/`potato`（+es）、`cherry`/`strawberry`（y→ies）、`fish`（单复同形）、`loaf`（loaves）；显式存 `id`/`en`/`plural`/`article`(`a`/`an`)/`cn`/SVG 资源；id 与共享词库对齐（游戏自带副本）。
 - **数词与句型**：`one`–`five`；模板 `I want <number> <noun>, please.` 与 `Can I have <number> <noun>?`；数量 1 用单数、2–5 用复数；放错提示 `Oh, that's <article> <en>!`；固定短语 `Here you are!`、`Thank you!`、表扬语。
