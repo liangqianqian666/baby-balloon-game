@@ -35,6 +35,8 @@ jobs:
             echo "→ $d"
             (cd "$d" && node tools/check-syntax-compat.js)
           done
+          echo "→ shared/"
+          node tools/check-syntax-compat.js
       - name: 单元测试
         run: |
           node --test tests/*.test.js
