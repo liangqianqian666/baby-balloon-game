@@ -39,7 +39,8 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ## 文件结构
 ```
 index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
-shared/            — promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
+shared/            — difficulty.js 全站档位 S1/S2/S3（核心逻辑无 DOM）· promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
+tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 家长面板 / 统计面板
   style.css
@@ -79,7 +80,7 @@ games/sentence-game/
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
 - **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）
-- **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 单测 + 缓存版本检查）
+- **自动检查**：仓库根 `node --test tests/*.test.js`（公共档位层）+ 各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 单测（根 + 各游戏）+ 缓存版本检查）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 - **UI 冒烟**：先跑 `python3 tools/ui-smoke.py`（起本地服务 + 系统 Chrome headless，走 pop-balloon 泡泡枪/经典流程并截图到 `/tmp/pop-balloon-smoke`；改游戏界面后必跑）；别的游戏或临时流程用 Playwright（系统 Chrome、**headless**）按 390×844 走，要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）

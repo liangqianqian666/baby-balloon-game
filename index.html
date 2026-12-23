@@ -73,6 +73,16 @@
   }
   .promo .ccmama-promo u { text-decoration-color: var(--orange-deep); text-underline-offset: 3px; font-weight: 700; }
   [data-promo]:empty { display: none; }
+  .card.disabled {
+    background: #f6f8fc; border-color: #c7d1e0; color: #8a99b2; cursor: default; box-shadow: none;
+  }
+  .card.disabled h2, .card.disabled h2 small { color: #8a99b2; }
+  .card.disabled .icon.letter {
+    display: flex; align-items: center; justify-content: center; border: 3px solid #c7d1e0; border-radius: 18px;
+    font-size: 26px; font-weight: 800; background: #fff; color: #8a99b2;
+  }
+  .card .go.trial { background: #fff3c9; }
+  .card .go.locked { background: #eef2f9; color: #8a99b2; border-color: #c7d1e0; box-shadow: none; }
   footer { margin-top: 30px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
   footer a { color: #8da7cf; }
 
@@ -94,6 +104,19 @@
     .promo .ccmama-promo .ccmama-promo-cta { flex: 1 0 100%; text-align: center; }
   }
 </style>
+  <!-- staging 与正式站同域共享 localStorage：命中 staging 路径时统一加前缀隔离（与各游戏 config.js 同款） -->
+  <script>
+    if (location.pathname.includes('freegame-dev')) {
+      for (const m of ['getItem', 'setItem', 'removeItem']) {
+        const orig = Storage.prototype[m];
+        Storage.prototype[m] = function () {
+          const args = Array.prototype.slice.call(arguments);
+          args[0] = 'stag:' + args[0];
+          return orig.apply(this, args);
+        };
+      }
+    }
+  </script>
   <!-- 访问量统计：GoatCounter（无 Cookie；仅正式站计数，预览站不统计） -->
   <script>
     if (!location.pathname.includes('freegame-dev')) {
@@ -115,44 +138,55 @@
       </div>
     </header>
 
+    <div id="tier-picker"></div>
+
     <div class="promo" data-promo="hub"></div>
 
     <div class="grid">
-      <a class="card" href="games/pop-balloon/index.html">
+      <a class="card" data-game="balloon" href="games/pop-balloon/index.html">
         <span class="icon" aria-hidden="true"><img src="shared/icons/balloon.svg" alt=""></span>
         <span class="info">
           <h2><small>Pop the Balloon!</small>戳气球学单词</h2>
-          <p>举手戳对应颜色的气球 · 摄像头 / 鼠标 / 手指都能玩 · 36 个专题 491 个词</p>
+          <p>学单词 · 举手戳对应颜色的气球 · 摄像头 / 鼠标 / 手指都能玩 · 36 个专题 491 个词</p>
         </span>
         <span class="go">开始玩 →</span>
       </a>
 
-      <a class="card" id="card-shooter" href="games/pop-balloon/index.html?shooter=1">
+      <a class="card" id="card-shooter" data-game="balloon" href="games/pop-balloon/index.html?shooter=1">
         <span class="icon" aria-hidden="true"><img src="shared/icons/shooter.svg" alt=""></span>
         <span class="info">
           <h2><small>Bubble Shooter!</small>泡泡枪打气球</h2>
-          <p>点一下气球，泡泡炮发射慢飘大泡泡 · 打中得分、打空只出水花 · 手机 / 平板触屏玩</p>
+          <p>学单词 · 点一下气球，泡泡炮发射慢飘大泡泡 · 打中得分、打空只出水花 · 手机 / 平板触屏玩</p>
         </span>
         <span class="go">开始玩 →</span>
       </a>
 
-      <a class="card" href="games/sentence-game/index.html">
+      <a class="card" data-game="sentence" href="games/sentence-game/index.html">
         <span class="icon" aria-hidden="true"><img src="shared/icons/sentence.svg" alt=""></span>
         <span class="info">
           <h2><small>Sentence Puzzle!</small>句型拼图</h2>
-          <p>点词块填进句子空位 · 1 槽 / 2 槽两档难度 · 听整句 · 66 个词</p>
+          <p>学句型 · 点词块填进句子空位 · 按水平 1 槽 / 2 槽 · 听整句 · 66 个词</p>
         </span>
         <span class="go">开始玩 →</span>
       </a>
 
-      <a class="card" href="games/market-game/index.html">
+      <a class="card" data-game="market" href="games/market-game/index.html">
         <span class="icon" aria-hidden="true"><img src="shared/icons/market.svg" alt=""></span>
         <span class="info">
           <h2><small>Little Market!</small>迷你点餐 / 超市打包台</h2>
-          <p>听小动物点单，点选商品装进购物篮坑位 · 练礼貌用语、1–5 数词与单复数 · 8 个商品</p>
+          <p>学场景 · 听小动物点单，点选商品装进购物篮坑位 · 练礼貌用语、1–5 数词与单复数 · 8 个商品</p>
         </span>
         <span class="go">开始玩 →</span>
       </a>
+
+      <div class="card disabled" aria-disabled="true">
+        <span class="icon letter" aria-hidden="true">Aa</span>
+        <span class="info">
+          <h2><small>Phonics Slide!</small>拼读滑滑梯</h2>
+          <p>学自然拼读 · 字母音 + CVC 拼读（S2 起）· 即将上线</p>
+        </span>
+        <span class="go locked">即将上线</span>
+      </div>
     </div>
 
     <footer>
@@ -164,6 +198,21 @@
     if (!matchMedia('(pointer: coarse)').matches) {
       document.getElementById('card-shooter').style.display = 'none';
     }
+  </script>
+  <script src="shared/difficulty.js?v=1"></script>
+  <script>
+    // 全站档位：?s=S2 带入并写回；选择器与游戏卡状态随档位/开通状态刷新
+    Difficulty.resolve({ search: location.search });
+    (function () {
+      const picker = document.getElementById('tier-picker');
+      function refresh() {
+        Difficulty.mountPicker(picker);
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        refresh();
+        Difficulty.onChange(refresh);
+      });
+    })();
   </script>
   <script src="shared/promo.js?v=4"></script>
 </body>

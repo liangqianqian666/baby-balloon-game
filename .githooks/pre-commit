@@ -19,6 +19,7 @@ run_clean() {
 run_tests() {
   run_clean node --test "$@"
 }
+[ -e tests ] && { run_tests tests/*.test.js >/dev/null 2>&1 || { run_tests tests/*.test.js; exit 1; }; }
 for d in games/*/; do
   [ -e "$d"tests ] || continue
   if [ -f "${d}tools/check-syntax-compat.js" ]; then

@@ -24,6 +24,10 @@ jobs:
               node --check "$f"
             done
           done
+          for f in shared/*.js tests/*.js; do
+            [ -e "$f" ] || continue
+            node --check "$f"
+          done
       - name: iOS 语法兼容检查
         run: |
           for d in games/*/; do
@@ -33,6 +37,7 @@ jobs:
           done
       - name: 单元测试
         run: |
+          node --test tests/*.test.js
           for d in games/*/; do
             [ -e "$d/tests" ] || continue
             echo "→ $d"

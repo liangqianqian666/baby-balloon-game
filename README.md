@@ -16,7 +16,8 @@ CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习
 
 ```
 index.html          免费游戏大厅（游戏卡片 + CCmama 推广位）
-shared/             跨游戏共享：promo.js 推广位、brand/ 品牌图、icons/ 大厅卡片封面
+shared/             跨游戏共享：difficulty.js 全站档位（S1/S2/S3）、promo.js 推广位、brand/ 品牌图、icons/ 大厅卡片封面
+tests/              根单测（公共档位层；node --test tests/*.test.js）
 games/pop-balloon/  气球游戏（自包含：页面/JS/资源/工具/测试/文档）
 games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/测试/文档）
 games/market-game/   迷你点餐 / 超市打包台（自包含：页面/JS/资源/工具/测试/文档/家长页）
@@ -32,6 +33,8 @@ python3 -m http.server 8080
 
 浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/pop-balloon/>（气球）/ <http://localhost:8080/games/sentence-game/>（句型拼图）/ <http://localhost:8080/games/market-game/>（迷你超市，家长页 `parent.html`）。
 > 摄像头必须走 localhost / HTTPS。
+
+全站统一档位 **S1 / S2 / S3**（按本机档案存本机；大厅与三游戏首页共用选择器；`?s=S2` 深链带入；S1/S2 免费、S3 高阶档可试玩 1 局）；详见 `specs/0005-difficulty-tiers.md`。
 
 ## CCmama 推广位
 
