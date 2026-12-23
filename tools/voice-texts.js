@@ -43,3 +43,8 @@ function collectTexts() {
 }
 
 module.exports = { loadGameData, collectTexts };
+
+// `node tools/voice-texts.js --json` → 给 Python 合成脚本喂句子清单（单一源留在 JS）
+if (require.main === module && process.argv.includes('--json')) {
+  process.stdout.write(JSON.stringify([...collectTexts()].sort()));
+}

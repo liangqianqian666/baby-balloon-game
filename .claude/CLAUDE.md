@@ -48,7 +48,7 @@ js/
 assets/images/      — 图片资源（SVG + 实拍照片，按专题分文件夹）
 assets/voices/      — 预录语音 mp3（manifest.json + phrases/）
 assets/brand/       — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
-tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js 版本检查、check-syntax-compat.js iOS 兼容、preview.js 词库预览
+tools/              — gen-voices.py 语音生成（CosyVoice）、voice-texts.js 语句收集、check-versions.js 版本检查、check-syntax-compat.js iOS 兼容、preview.js 词库预览
 ```
 
 ## 视觉与品牌
@@ -60,7 +60,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 - 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
 - 图片来源：手绘 SVG / emoji / 实拍照片（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）
-- 语音：游戏语句全部预录 mp3（macOS say 生成，`node tools/gen-voices.js` 重生成），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
+- 语音：游戏语句全部预录 mp3（CosyVoice `cosyvoice-v3-flash` 音色 `longshanshan_v3` 龙闪闪离线生成，`~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-voices.py` 重生成，增量只补新句），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
 
 ## 未来扩展（等用户多了再做）
 - 埋点上报到 Cloudflare Workers + D1

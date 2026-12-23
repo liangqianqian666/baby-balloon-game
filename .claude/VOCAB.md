@@ -31,7 +31,7 @@
 1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方；依赖 `cwebp` = `brew install webp`，sips/ffmpeg 写不了 WebP），接入 `levels.js` 的 `display`（`.webp` 路径）
 2. 删旧 SVG / 不再引用的资源
 3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
-4. `node tools/gen-voices.js` 重生成语音（新词 ~4 句/词，注意耗时）
+4. `~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-voices.py` 增量补生成新句语音（新词 ~4 句/词；CosyVoice 有限速会重试）
 5. `index.html` 对应 `?v=N` +1；更新 `ARCHITECT.md` / `.claude/CLAUDE.md`（只改结构不写死数字）
 6. 跑 `node --test tests/*.test.js`、`BASE=origin/dev node tools/check-versions.js`、`node tools/check-syntax-compat.js`
 7. 提交（单功能一次 commit，文档同 commit）→ 合入 dev；删临时预览页

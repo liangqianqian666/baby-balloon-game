@@ -13,7 +13,7 @@ baby-balloon-game/
 │   ├── game.js    # GameState 状态机 + Game（逻辑/碰撞/计分/特效状态）
 │   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
 │   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
-├── tools/         # gen-voices.js 语音生成 · voice-texts.js 语句收集 · check-syntax-compat.js iOS 兼容检查 · check-versions.js
+├── tools/         # gen-voices.py CosyVoice 语音生成 · voice-texts.js 语句收集（--json 喂生成器）· check-syntax-compat.js · check-versions.js · preview.js
 └── assets/        # images/ 按专题 SVG+WebP 照片（320px） · voices/ 预录 mp3（manifest.json + phrases/） · brand/ CCmama 徽章+字标
 ```
 
@@ -50,7 +50,7 @@ baby-balloon-game/
 ## 数据流
 - 设置：`CONFIG` ← localStorage 覆盖（starsToWin / currentProfile）
 - 学习数据：`SpacedRep._data` ⇄ `balloon-learning-data-<角色>`；埋点 ⇄ `balloon-analytics-<角色>`
-- 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）
+- 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）；预录由 `tools/gen-voices.py` 用 CosyVoice（`longshanshan_v3` 龙闪闪）离线合成
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
 - 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 夜空场景（深蓝渐变天幕/星点/月牙/描边纸云山丘）
