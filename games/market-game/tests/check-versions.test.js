@@ -112,3 +112,41 @@ test('仅在其他页面引用的新增 JS 不要求出现在 index.html', () =>
   const r = run(dir, base);
   assert.strictEqual(r.code, 0, r.out);
 });
+
+test('不在游戏目录运行会显式失败（不静默通过）', () => {
+  const { repo, base } = makeRepo();
+  let failed = false;
+  let out = '';
+  try {
+    execFileSync('node', [script], {
+      cwd: repo,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: Object.assign({}, cleanEnv, { BASE: base }),
+    });
+  } catch (e) {
+    failed = true;
+    out = String(e.stderr || e.stdout || '');
+  }
+  assert.ok(failed, '应非零退出');
+  assert.match(out, /请在游戏目录内运行/);
+});
+
+test('未跟踪的新 JS 也会被检查：漏 ?v 失败、带 ?v 通过', () => {
+  const { dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'b.js'), '2;\n');
+  fs.writeFileSync(
+    path.join(dir, 'index.html'),
+    '<script src="js/a.js?v=1"></script>\n<script src="js/b.js"></script>\n',
+  );
+  const bad = run(dir, base);
+  assert.notStrictEqual(bad.code, 0);
+  assert.match(bad.out, /index\.html 缺少 js\/b\.js 的 \?v= 版本参数/);
+
+  fs.writeFileSync(
+    path.join(dir, 'index.html'),
+    '<script src="js/a.js?v=1"></script>\n<script src="js/b.js?v=1"></script>\n',
+  );
+  const ok = run(dir, base);
+  assert.strictEqual(ok.code, 0, ok.out);
+});
