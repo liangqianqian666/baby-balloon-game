@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Land -->
+  <rect x="14" y="42" width="172" height="142" rx="22" fill="#81C784"/>
+  <circle cx="34" cy="160" r="12" fill="#66BB6A"/>
+  <circle cx="170" cy="152" r="14" fill="#66BB6A"/>
+  <!-- River -->
+  <path d="M92,42 H128 Q132,64 112,80 Q84,100 110,118 Q142,138 124,184 H90 Q110,160 84,142 Q52,122 86,98 Q118,76 110,58 Q104,48 92,42 Z" fill="#4ECDC4"/>
+  <path d="M104,46 Q112,64 96,80 Q70,100 96,120 Q120,138 106,170" stroke="#7EDDD7" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- Fish -->
+  <g fill="#FF8833">
+    <path d="M74,118 Q88,104 102,118 Q88,132 74,118 L64,110 L64,126 Z"/>
+    <path d="M110,152 Q124,138 138,152 Q124,166 110,152 L100,144 L100,160 Z"/>
+  </g>
+  <circle cx="86" cy="115" r="2.5" fill="#3A3A3A"/>
+  <circle cx="122" cy="149" r="2.5" fill="#3A3A3A"/>
+  <!-- Bushes -->
+  <circle cx="38" cy="132" r="14" fill="#66BB6A"/>
+  <circle cx="158" cy="104" r="14" fill="#66BB6A"/>
+  <!-- Birds -->
+  <g stroke="#133A73" stroke-width="3.5" fill="none" stroke-linecap="round">
+    <path d="M56,24 Q64,16 72,24 Q80,16 88,24"/>
+    <path d="M118,30 Q126,22 134,30 Q142,22 150,30"/>
+  </g>
+</svg>

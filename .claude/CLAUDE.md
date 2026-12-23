@@ -35,7 +35,7 @@ stats.html          — 简易统计面板
 style.css           — 样式
 js/
   config.js         — 全局常量和配比参数
-  levels.js         — 20个专题词汇数据
+  levels.js         — 36个专题词汇数据
   spaced-rep.js     — 艾宾浩斯间隔重复模块
   balloon.js        — 气球渲染（颜色/图片/文字三种模式）
   hand-cursor.js    — 手部光标
@@ -44,7 +44,7 @@ js/
   audio.js          — 语音播报（预录 mp3 优先，TTS 兜底）+ 合成音效
   analytics.js      — 本地埋点
   main.js           — 入口胶水层
-assets/images/      — SVG 图片资源（按专题分文件夹）
+assets/images/      — 图片资源（SVG + 实拍照片，按专题分文件夹）
 assets/voices/      — 预录语音 mp3（manifest.json + phrases/）
 assets/brand/       — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
 tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js

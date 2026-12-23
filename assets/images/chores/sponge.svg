@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect x="36" y="66" width="128" height="78" rx="20" fill="#FFD700"/>
+  <rect x="36" y="66" width="128" height="22" rx="11" fill="#FFE47A"/>
+  <g fill="#E6B800">
+    <circle cx="66" cy="108" r="8"/>
+    <circle cx="100" cy="98" r="7"/>
+    <circle cx="132" cy="112" r="8"/>
+    <circle cx="88" cy="126" r="6"/>
+    <circle cx="118" cy="128" r="5"/>
+  </g>
+  <!-- Suds -->
+  <circle cx="48" cy="50" r="14" fill="#B0E0FF" opacity="0.8"/>
+  <circle cx="70" cy="42" r="9" fill="#E3F0FF"/>
+  <circle cx="150" cy="54" r="11" fill="#B0E0FF" opacity="0.8"/>
+</svg>

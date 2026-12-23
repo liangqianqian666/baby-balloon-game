@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B9BEF"/>
+      <stop offset="1" stop-color="#B0E0FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Sky -->
+  <rect x="20" y="24" width="160" height="152" rx="22" fill="url(#sky-grad)"/>
+  <!-- Sun -->
+  <circle cx="140" cy="64" r="18" fill="#FFD700"/>
+  <g stroke="#FFD700" stroke-width="4" stroke-linecap="round">
+    <line x1="140" y1="36" x2="140" y2="28"/>
+    <line x1="164" y1="44" x2="170" y2="38"/>
+    <line x1="116" y1="44" x2="110" y2="38"/>
+  </g>
+  <!-- Clouds -->
+  <g fill="white">
+    <ellipse cx="76" cy="86" rx="28" ry="14"/>
+    <ellipse cx="60" cy="92" rx="18" ry="10"/>
+    <ellipse cx="94" cy="92" rx="18" ry="10"/>
+    <ellipse cx="112" cy="130" rx="24" ry="12"/>
+    <ellipse cx="98" cy="136" rx="15" ry="8"/>
+    <ellipse cx="128" cy="136" rx="15" ry="8"/>
+  </g>
+  <!-- Bird -->
+  <path d="M60,120 Q68,112 76,120 Q84,112 92,120" stroke="#133A73" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</svg>

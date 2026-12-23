@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Shirt -->
+  <rect x="44" y="140" width="112" height="52" rx="24" fill="#81C784"/>
+  <!-- Neck -->
+  <rect x="90" y="122" width="20" height="20" rx="8" fill="#F0C49A"/>
+  <!-- Ears -->
+  <circle cx="56" cy="92" r="9" fill="#FFD9B3"/>
+  <circle cx="144" cy="92" r="9" fill="#FFD9B3"/>
+  <!-- Head -->
+  <circle cx="100" cy="90" r="44" fill="#FFD9B3"/>
+  <!-- Side hair -->
+  <path d="M56,88 Q54,66 66,56 Q64,76 62,96 Z" fill="#C8C8C8"/>
+  <path d="M144,88 Q146,66 134,56 Q136,76 138,96 Z" fill="#C8C8C8"/>
+  <!-- Glasses -->
+  <circle cx="84" cy="92" r="13" fill="none" stroke="#3A3A3A" stroke-width="3"/>
+  <circle cx="116" cy="92" r="13" fill="none" stroke="#3A3A3A" stroke-width="3"/>
+  <line x1="97" y1="92" x2="103" y2="92" stroke="#3A3A3A" stroke-width="3"/>
+  <!-- Eyes -->
+  <circle cx="84" cy="92" r="4" fill="#3A3A3A"/>
+  <circle cx="116" cy="92" r="4" fill="#3A3A3A"/>
+  <!-- Mustache -->
+  <path d="M82,116 Q100,104 118,116 Q100,126 82,116 Z" fill="#C8C8C8"/>
+  <!-- Smile -->
+  <path d="M88,124 Q100,130 112,124" stroke="#3A3A3A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- Cheeks -->
+  <ellipse cx="64" cy="106" rx="8" ry="5" fill="#FF8A80" opacity="0.5"/>
+  <ellipse cx="136" cy="106" rx="8" ry="5" fill="#FF8A80" opacity="0.5"/>
+</svg>
