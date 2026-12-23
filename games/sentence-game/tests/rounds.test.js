@@ -1,4 +1,4 @@
-// 一局出题抽样单测：注入 rng，可复现、每槽 3 个不重复候选
+// 一局出题抽样单测：注入 rng，可复现、每槽 3 个不重复候选、难度 1 混合三类句型
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -26,21 +26,32 @@ function seededRng(seed) {
 
 const ctx = loadGame();
 const DOMAINS = JSON.parse(vm.runInContext('JSON.stringify(SLOT_DOMAINS)', ctx));
+const TEMPLATES = JSON.parse(vm.runInContext('JSON.stringify(TEMPLATES)', ctx));
 
 function buildRound(mode, seed) {
   ctx.__rng = seededRng(seed);
   return JSON.parse(vm.runInContext(`JSON.stringify(buildRound(${mode}, __rng))`, ctx));
 }
 
-test('一局 6 句，每句 see1 且每槽 3 个不重复候选，均在 pets 域内', () => {
+function optionKey(item) {
+  return Object.keys(item.options).sort()
+    .map((k) => `${k}:${item.options[k].slice().sort().join(',')}`)
+    .join('|');
+}
+
+test('一局 6 句：模板属于该难度，每槽 3 个不重复候选且在对应域内', () => {
   const round = buildRound(1, 42);
   assert.strictEqual(round.length, 6);
   round.forEach((item) => {
-    assert.strictEqual(item.templateId, 'see1');
-    const opts = item.options.n;
-    assert.strictEqual(opts.length, 3);
-    assert.strictEqual(new Set(opts).size, 3);
-    opts.forEach((id) => assert.ok(DOMAINS.pets.includes(id), id));
+    const tpl = TEMPLATES[item.templateId];
+    assert.ok(tpl, item.templateId);
+    assert.strictEqual(tpl.mode, 1);
+    Object.keys(tpl.slots).forEach((key) => {
+      const opts = item.options[key];
+      assert.strictEqual(opts.length, 3);
+      assert.strictEqual(new Set(opts).size, 3);
+      opts.forEach((id) => assert.ok(DOMAINS[tpl.slots[key].domain].includes(id), id));
+    });
   });
 });
 
@@ -49,13 +60,23 @@ test('相同种子结果相同，不同种子结果不同', () => {
   assert.notDeepStrictEqual(buildRound(1, 42), buildRound(1, 43));
 });
 
+test('难度 1 一局混合三类句型，且不连续重复模板', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 50; seed++) {
+    const round = buildRound(1, seed);
+    for (let i = 0; i < round.length; i++) {
+      seen.add(round[i].templateId);
+      if (i > 0) assert.notStrictEqual(round[i].templateId, round[i - 1].templateId, `seed ${seed} item ${i}`);
+    }
+  }
+  assert.deepStrictEqual([...seen].sort(), ['like_color', 'like_fruit', 'see1']);
+});
+
 test('相邻两题的候选集合不重复', () => {
   for (let seed = 1; seed <= 50; seed++) {
     const round = buildRound(1, seed);
     for (let i = 1; i < round.length; i++) {
-      const a = round[i - 1].options.n.slice().sort().join(',');
-      const b = round[i].options.n.slice().sort().join(',');
-      assert.notStrictEqual(a, b, `seed ${seed} item ${i}`);
+      assert.notStrictEqual(optionKey(round[i - 1]), optionKey(round[i]), `seed ${seed} item ${i}`);
     }
   }
 });

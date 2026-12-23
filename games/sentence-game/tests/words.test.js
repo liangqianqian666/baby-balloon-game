@@ -43,26 +43,46 @@ test('快照每个词条都在气球词库里，且 en / cn / display / tags 一
     if (w.cn !== b.cn) bad.push(`${id}: cn=${w.cn} ≠ ${b.cn}`);
     if ((w.display || '') !== (b.display || '')) bad.push(`${id}: display=${w.display} ≠ ${b.display}`);
     if (JSON.stringify(w.tags) !== JSON.stringify(b.tags)) bad.push(`${id}: tags 不一致`);
+    if (w.color !== undefined && (w.color !== b.color || w.lightColor !== b.lightColor)) bad.push(`${id}: 颜色字段不一致`);
   });
   assert.deepStrictEqual(bad, []);
 });
 
-test('每个词条都有 en / cn / display / tags', () => {
+test('每个词条都有 en / cn / display / tags；色块词条有 color', () => {
   const bad = [];
   Object.values(WORDS).forEach((w) => {
     if (!w.en) bad.push(`${w.id}: en`);
     if (!w.cn) bad.push(`${w.id}: cn`);
     if (w.display === undefined) bad.push(`${w.id}: display`);
     if (!Array.isArray(w.tags) || !w.tags.length) bad.push(`${w.id}: tags`);
+    if (kindOf(w) === 'color' && !w.color) bad.push(`${w.id}: 缺 color`);
   });
   assert.deepStrictEqual(bad, []);
 });
 
-test('名词词条补齐 plural 与 article', () => {
+test('名词域补 plural / article，颜色域补 article', () => {
+  const bad = [];
+  const nouns = (SLOT_DOMAINS.pets || []).concat(SLOT_DOMAINS.fruits || []);
+  nouns.forEach((id) => {
+    const w = WORDS[id];
+    if (!w) { bad.push(`${id}: 不存在`); return; }
+    if (!w.plural) bad.push(`${id}: 缺 plural`);
+    if (w.article !== 'a' && w.article !== 'an') bad.push(`${id}: article=${w.article}`);
+  });
+  (SLOT_DOMAINS.colors || []).forEach((id) => {
+    const w = WORDS[id];
+    if (!w) { bad.push(`${id}: 不存在`); return; }
+    if (w.article !== 'a' && w.article !== 'an') bad.push(`${id}: article=${w.article}`);
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
+test('article 与 en 首字母一致（元音开头为 an）', () => {
   const bad = [];
   Object.values(WORDS).forEach((w) => {
-    if (!w.plural) bad.push(`${w.id}: 缺 plural`);
-    if (w.article !== 'a' && w.article !== 'an') bad.push(`${w.id}: article=${w.article}`);
+    if (w.article !== 'a' && w.article !== 'an') return;
+    const expected = /^[aeiou]/i.test(w.en) ? 'an' : 'a';
+    if (w.article !== expected) bad.push(`${w.id}: ${w.en} → ${w.article}（应为 ${expected}）`);
   });
   assert.deepStrictEqual(bad, []);
 });

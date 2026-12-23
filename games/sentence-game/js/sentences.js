@@ -3,6 +3,8 @@
 // 槽位形态：把填进槽位的词条渲染成句子里的那一段文字
 const SLOT_FORMS = {
   indefinite: (w) => `${w.article} ${w.en}`,   // a cat / an apple
+  plural: (w) => w.plural,                     // apples
+  bare: (w) => w.en,                           // red
 };
 
 // 句型模板：parts 里的字符串原样拼接，{ slot } 处替换为对应槽位的渲染文本
@@ -12,6 +14,16 @@ const TEMPLATES = {
     mode: 1,
     parts: ['I see ', { slot: 'n' }, '.'],
     slots: { n: { domain: 'pets', form: 'indefinite' } },
+  },
+  like_fruit: {
+    mode: 1,
+    parts: ['I like ', { slot: 'n' }, '.'],
+    slots: { n: { domain: 'fruits', form: 'plural' } },
+  },
+  like_color: {
+    mode: 1,
+    parts: ['I like ', { slot: 'c' }, '.'],
+    slots: { c: { domain: 'colors', form: 'bare' } },
   },
 };
 

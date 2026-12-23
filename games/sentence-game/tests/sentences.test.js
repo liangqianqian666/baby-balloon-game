@@ -53,6 +53,31 @@ test('possibleSentences(item) 只枚举该题候选组合', () => {
   assert.deepStrictEqual(sentences, ['I see a cat.', 'I see a dog.', 'I see a fish.']);
 });
 
+test('like_fruit：I like apples.（复数）', () => {
+  const r = run(ctx, `buildSentence('like_fruit', { n: 'apple' })`);
+  assert.strictEqual(r.text, 'I like apples.');
+  assert.strictEqual(r.parts[1].text, 'apples');
+});
+
+test('like_color：I like red.（裸色名）', () => {
+  const r = run(ctx, `buildSentence('like_color', { c: 'red' })`);
+  assert.strictEqual(r.text, 'I like red.');
+  assert.strictEqual(r.parts[1].text, 'red');
+});
+
+test('enumerateSentences：like_fruit 17 句、like_color 10 句', () => {
+  const fruits = run(ctx, `enumerateSentences('like_fruit')`);
+  assert.strictEqual(fruits.length, 17);
+  assert.ok(fruits.includes('I like apples.'));
+  assert.ok(fruits.includes('I like strawberries.'));
+  assert.ok(fruits.includes('I like oranges.'));
+  const colors = run(ctx, `enumerateSentences('like_color')`);
+  assert.strictEqual(colors.length, 10);
+  assert.ok(colors.includes('I like red.'));
+  assert.ok(colors.includes('I like orange.'));
+  assert.strictEqual(new Set(colors).size, 10);
+});
+
 test('模板引用的槽位域都存在', () => {
   const templates = run(ctx, 'TEMPLATES');
   const domains = run(ctx, 'SLOT_DOMAINS');
