@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Little Market! · CCmama</title>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -58,10 +58,12 @@
   <main id="game-screen" hidden>
     <section class="customer-card">
       <img class="customer" src="assets/images/customers/bear.svg" alt="Bear customer">
-      <div class="bubble" id="customer-bubble">
+      <div class="bubble" id="customer-bubble" role="button" tabindex="0" aria-label="点我听订单">
         <p id="order-text"></p>
       </div>
     </section>
+
+    <div id="hint-text" class="hint-text" hidden></div>
 
     <section class="basket-area">
       <h2 class="section-label">Basket</h2>
@@ -77,10 +79,10 @@
   </main>
 
   <script src="js/config.js?v=2"></script>
-  <script src="js/catalog.js?v=2"></script>
-  <script src="js/orders.js?v=4"></script>
-  <script src="js/game.js?v=4"></script>
-  <script src="js/ui.js?v=2"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="js/catalog.js?v=3"></script>
+  <script src="js/orders.js?v=5"></script>
+  <script src="js/game.js?v=5"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/main.js?v=4"></script>
 </body>
 </html>

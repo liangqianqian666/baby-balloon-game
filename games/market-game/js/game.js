@@ -1,4 +1,4 @@
-// game.js — 显式状态机与游戏逻辑（纯逻辑，不触碰 DOM / 真实定时器）
+// game.js — 显式状态机与游戏逻辑（纯逻辑，依赖注入：rng / scheduler / speaker）
 
 const GameState = {
   IDLE: 'idle',
@@ -21,12 +21,23 @@ class Game {
   constructor(options) {
     const opts = options || {};
     this._rng = opts.rng || Math.random;
+    this._scheduler = opts.scheduler || {
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: (id) => clearTimeout(id),
+    };
+    this._speaker = opts.speaker || { speak: () => {}, stop: () => {} };
     this.state = GameState.IDLE;
     this.orders = [];
     this.orderIndex = 0;
     this.order = null;
+    this.orderId = 0;          // 订单代际：切单/回首页/销毁自增，拦截过期回调
     this.filled = 0;
+    this.wrongTaps = 0;
     this.checkoutFeedback = [];
+    this.cue = null;           // 最近一次界面提示/动画线索
+    this._cueSeq = 0;
+    this.results = [];         // 已完成订单的统计（供结果透传）
+    this._timers = new Set();  // 托管定时器：切单/回首页/销毁统一清空
   }
 
   // 状态机唯一入口：非法转换拦截并返回 false
@@ -34,51 +45,175 @@ class Game {
     const allowed = GameState.TRANSITIONS[this.state] || [];
     if (!allowed.includes(next)) return false;
     this.state = next;
+    if (next === GameState.IDLE) {
+      this.orderId += 1;
+      this._clearTimers();
+      this._speaker.stop();
+      this.orders = [];
+      this.orderIndex = 0;
+      this.order = null;
+      this.filled = 0;
+      this.wrongTaps = 0;
+      this.checkoutFeedback = [];
+      this.cue = null;
+      this.results = [];
+    }
     return true;
+  }
+
+  _schedule(fn, ms) {
+    const orderId = this.orderId;
+    const id = this._scheduler.setTimeout(() => {
+      this._timers.delete(id);
+      if (orderId !== this.orderId) return;
+      fn();
+    }, ms);
+    this._timers.add(id);
+    return id;
+  }
+
+  _clearTimers() {
+    this._timers.forEach((id) => this._scheduler.clearTimeout(id));
+    this._timers.clear();
+  }
+
+  _announceOrder() {
+    if (this.order) this._speaker.speak(orderText(this.order));
+  }
+
+  _scheduleIntro() {
+    this._schedule(() => {
+      if (this.state === GameState.ORDER_INTRO) this.beginPicking();
+    }, CONFIG.introDelayMs);
+  }
+
+  _setCue(kind, itemId, text) {
+    this._cueSeq += 1;
+    this.cue = { kind, itemId: itemId || null, text: text || '', seq: this._cueSeq };
+    return this.cue;
   }
 
   startSession() {
     if (this.state !== GameState.IDLE) return false;
+    this.orderId += 1;
     this.orders = generateSession(this._rng);
     this.orderIndex = 0;
     this.order = this.orders[0];
     this.filled = 0;
+    this.wrongTaps = 0;
     this.checkoutFeedback = [];
-    return this.setState(GameState.ORDER_INTRO);
+    this.cue = null;
+    this.results = [];
+    if (!this.setState(GameState.ORDER_INTRO)) return false;
+    this._announceOrder();
+    this._scheduleIntro();
+    return true;
   }
 
   beginPicking() {
+    if (this.state !== GameState.ORDER_INTRO) return false;
+    this._clearTimers();
     return this.setState(GameState.PICKING);
   }
 
   tapItem(itemId) {
-    if (this.state !== GameState.PICKING || !this.order) return false;
+    if (!this.order) return false;
+    if (this.state === GameState.READY) {
+      this._setCue('full', itemId, '');
+      return false;
+    }
+    if (this.state !== GameState.PICKING) return false;
     const line = this.order.lines[0];
-    if (!line || itemId !== line.itemId) return false;
+    if (!line) return false;
+    if (itemId !== line.itemId) {
+      const tapped = ITEMS[itemId];
+      if (!tapped) return false;
+      this.wrongTaps += 1;
+      const text = PHRASES.wrongHint(tapped);
+      this._setCue('wrong', itemId, text);
+      this._speaker.speak(text);
+      return false;
+    }
     if (this.filled >= line.qty) return false;
     this.filled += 1;
+    this.cue = null;
     if (this.filled === line.qty) this.setState(GameState.READY);
     return true;
   }
 
+  replayOrder() {
+    if (!this.order) return false;
+    const s = this.state;
+    if (s !== GameState.ORDER_INTRO && s !== GameState.PICKING && s !== GameState.READY) return false;
+    const text = orderText(this.order);
+    this._setCue('replay', null, '');
+    this._speaker.speak(text);
+    return true;
+  }
+
   tapCheckout() {
-    if (this.state !== GameState.READY) return false;
-    this.checkoutFeedback = checkoutPhrases();
-    return this.setState(GameState.CHECKOUT);
+    if (this.state !== GameState.READY || !this.order) return false;
+    const line = this.order.lines[0];
+    this.checkoutFeedback = checkoutPhrases(this._rng);
+    if (!this.setState(GameState.CHECKOUT)) return false;
+    this.cue = null;
+    this.results.push({
+      lines: [{ itemId: line.itemId, qty: line.qty }],
+      template: this.order.template,
+      wrongTaps: this.wrongTaps,
+      firstTry: this.wrongTaps === 0,
+    });
+    this._speaker.speak(this.checkoutFeedback.join(' '));
+    this._schedule(() => {
+      if (this.state === GameState.CHECKOUT) this.nextOrder();
+    }, CONFIG.orderAdvanceDelayMs);
+    return true;
   }
 
   nextOrder() {
     if (this.state !== GameState.CHECKOUT) return false;
+    this._clearTimers();
     this.checkoutFeedback = [];
+    this.cue = null;
+    this.orderId += 1;
     if (this.orderIndex + 1 >= this.orders.length) {
       this.order = null;
       this.filled = 0;
+      this.wrongTaps = 0;
       return this.setState(GameState.COMPLETE);
     }
     this.orderIndex += 1;
     this.order = this.orders[this.orderIndex];
     this.filled = 0;
-    return this.setState(GameState.ORDER_INTRO);
+    this.wrongTaps = 0;
+    if (!this.setState(GameState.ORDER_INTRO)) return false;
+    this._announceOrder();
+    this._scheduleIntro();
+    return true;
+  }
+
+  getResults() {
+    return this.results.map((r) => ({
+      lines: r.lines.map((l) => ({ itemId: l.itemId, qty: l.qty })),
+      template: r.template,
+      wrongTaps: r.wrongTaps,
+      firstTry: r.firstTry,
+    }));
+  }
+
+  destroy() {
+    this.orderId += 1;
+    this._clearTimers();
+    this._speaker.stop();
+    this.state = GameState.IDLE; // 拆除出口，不走转换表
+    this.orders = [];
+    this.orderIndex = 0;
+    this.order = null;
+    this.filled = 0;
+    this.wrongTaps = 0;
+    this.checkoutFeedback = [];
+    this.cue = null;
+    this.results = [];
   }
 
   snapshot() {
@@ -89,6 +224,8 @@ class Game {
       slots: this.order ? this.order.lines[0].qty : 0,
       filled: this.filled,
       checkoutFeedback: this.checkoutFeedback.slice(),
+      wrongTaps: this.wrongTaps,
+      cue: this.cue ? { kind: this.cue.kind, itemId: this.cue.itemId, text: this.cue.text, seq: this.cue.seq } : null,
     };
   }
 }

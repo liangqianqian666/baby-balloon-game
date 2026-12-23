@@ -149,12 +149,59 @@ img {
   padding: 14px 18px;
   display: flex;
   align-items: center;
+  cursor: pointer;
+}
+
+.bubble:active {
+  transform: scale(.99);
 }
 
 .bubble p {
   font-size: 22px;
   font-weight: 700;
   line-height: 1.35;
+}
+
+.hint-text {
+  align-self: center;
+  background: var(--yellow-soft);
+  border: 2px solid var(--orange-deep);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+  text-align: center;
+}
+
+.shelf-item.bounce {
+  animation: market-bounce .32s ease;
+}
+
+.shelf-item.shake {
+  animation: market-shake .28s ease;
+}
+
+.bubble.pulse {
+  animation: market-pulse .35s ease;
+}
+
+@keyframes market-bounce {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-10px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes market-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes market-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
 }
 
 .basket-area,

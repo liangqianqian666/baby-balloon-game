@@ -38,6 +38,8 @@ function orderText(order) {
   return template(`${NUMBER_WORDS[line.qty]} ${noun}`);
 }
 
-function checkoutPhrases() {
-  return [PHRASES.hereYouAre, PHRASES.thankYou];
+function checkoutPhrases(rng) {
+  const praises = PHRASES.praise;
+  const praise = praises[Math.floor(rng() * praises.length)];
+  return [PHRASES.hereYouAre, PHRASES.thankYou, praise];
 }

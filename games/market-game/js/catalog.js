@@ -83,5 +83,6 @@ const ORDER_TEMPLATES = {
 const PHRASES = {
   hereYouAre: 'Here you are!',
   thankYou: 'Thank you!',
+  praise: ['Great job!', 'Well done!', 'You did it!'],
   wrongHint: (item) => `Oh, that's ${item.article} ${item.en}!`,
 };
