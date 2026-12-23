@@ -22,7 +22,7 @@ const STYLE_PENDING = new Set(['clothing']);
 const kindOf = (it) => {
   const d = it.display || '';
   if (!d) return 'color';
-  if (d.startsWith('assets/')) return /\.(jpe?g|png)$/i.test(d) ? 'photo' : 'svg';
+  if (d.startsWith('assets/')) return /\.(jpe?g|png|webp)$/i.test(d) ? 'photo' : 'svg';
   return /^[0-9A-Za-z ]+$/.test(d) ? 'text' : 'emoji';
 };
 
@@ -75,4 +75,32 @@ test('每个专题组内画风单一（emoji / svg / photo 不混排）', () => 
     if (kinds.size > 1) mixed.push(`${k}: ${[...kinds].join('+')}`);
   }
   assert.deepStrictEqual(mixed, []);
+});
+
+// 气球图片显示最大 130 CSS px（2x 屏 260），320px WebP 已够；超规格直接拦下
+const MAX_PHOTO_BYTES = 40 * 1024;
+const MAX_PHOTO_PX = 320;
+function webpSize(buf) {
+  const tag = buf.toString('ascii', 12, 16);
+  if (tag === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (tag === 'VP8L') { const b = buf.readUInt32LE(21); return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 }; }
+  if (tag === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+  return null;
+}
+
+test('照片规格：WebP、≤320px、≤40KB', () => {
+  const bad = [];
+  for (const k of Object.keys(LEVELS)) {
+    for (const it of LEVELS[k].items) {
+      if (it.display.startsWith('assets/') && kindOf(it) === 'photo') {
+        const file = path.join(root, it.display);
+        if (!/\.webp$/i.test(it.display)) { bad.push(`${it.display}: 非 webp`); continue; }
+        const buf = fs.readFileSync(file);
+        const dim = webpSize(buf);
+        if (!dim || dim.w > MAX_PHOTO_PX || dim.h > MAX_PHOTO_PX) bad.push(`${it.display}: 尺寸 ${dim ? dim.w + 'x' + dim.h : '无法解析'}`);
+        if (buf.length > MAX_PHOTO_BYTES) bad.push(`${it.display}: ${Math.round(buf.length / 1024)}KB 超 ${MAX_PHOTO_BYTES / 1024}KB`);
+      }
+    }
+  }
+  assert.deepStrictEqual(bad, []);
 });
