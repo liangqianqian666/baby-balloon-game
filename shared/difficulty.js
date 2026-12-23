@@ -4,6 +4,7 @@
 const Difficulty = {
   TIERS: ['S1', 'S2', 'S3'],
   GAMES: ['balloon', 'sentence', 'market'],
+  GAME_NAMES: { balloon: '戳气球', sentence: '句型拼图', market: '迷你超市' },
   DEFAULT_TIER: 'S1',
   DEFAULT_PROFILE: 'Luna',
   PROFILE_KEY: 'balloon-current-profile',
@@ -302,8 +303,7 @@ const Difficulty = {
     if (acc === 'free' || acc === 'unlocked') {
       const res = this.markDone(gameId);
       const lv = this.LEVELS[tier];
-      const names = { balloon: '戳气球', sentence: '句型拼图', market: '迷你超市' };
-      const name = names[gameId] || gameId;
+      const name = this.GAME_NAMES[gameId] || gameId;
       const flash = res.tierComplete
         ? `完成一局！${name}的三档闯关全部点亮啦`
         : `完成一局！${tier} ${lv.name} 这一档已经点亮`;

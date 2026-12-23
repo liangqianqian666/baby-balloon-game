@@ -72,6 +72,17 @@ test('分龄展示：年龄对齐 3–5 / 5–7 / 7–10；GAME_BANDS 覆盖每�
   assert.strictEqual(D.tierNote('unknown', 'S1'), '');
 });
 
+test('无计时守卫：S1/S2 预设不得出现计时字段（7–10 岁轻计时只允许 S3，见 ADR-0004）', () => {
+  const { D } = load();
+  D.GAMES.forEach((g) => {
+    ['S1', 'S2'].forEach((t) => {
+      const p = D.preset(g, t);
+      assert.ok(!('timer' in p), `${g}.${t} 不应有 timer`);
+      assert.ok(!('countdown' in p), `${g}.${t} 不应有 countdown`);
+    });
+  });
+});
+
 test('parseTier：合法 s= 解析为大写档位；缺失/非法返回 null', () => {
   const { D } = load();
   assert.strictEqual(D.parseTier('?s=S2'), 'S2');
@@ -325,13 +336,14 @@ test('unlockUrl：本地 ?promo_preview= 下带 utm_campaign=s3_unlock&s=S3 与 
   assert.strictEqual(D2.unlockUrl(), '');
 });
 
-test('大厅与三个游戏页面都加载 shared/difficulty.js（config.js 之后、promo.js 之前）且带 ?v=', () => {
-  const pages = [
-    'index.html',
-    'games/pop-balloon/index.html',
-    'games/sentence-game/index.html',
-    'games/market-game/index.html',
-  ];
+test('大厅与所有游戏页面都加载 shared/difficulty.js（config.js 之后、promo.js 之前）且带 ?v=', () => {
+  const gamesRoot = path.join(root, 'games');
+  const pages = ['index.html'].concat(
+    fs.readdirSync(gamesRoot)
+      .filter((d) => fs.existsSync(path.join(gamesRoot, d, 'index.html')))
+      .map((d) => 'games/' + d + '/index.html')
+  );
+  assert.ok(pages.length >= 4, `找到的页面过少: ${pages.join(', ')}`);
   pages.forEach((rel) => {
     const html = fs.readFileSync(path.join(root, rel), 'utf8');
     assert.match(html, /shared\/difficulty\.js\?v=\d+/, rel);
