@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Rocker -->
+  <path d="M34,162 Q100,192 166,162" stroke="#A1662F" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- Legs -->
+  <rect x="66" y="124" width="10" height="42" rx="4" fill="#CD853F"/>
+  <rect x="100" y="128" width="10" height="44" rx="4" fill="#CD853F"/>
+  <rect x="130" y="118" width="10" height="46" rx="4" fill="#CD853F"/>
+  <!-- Tail -->
+  <path d="M52,104 Q32,100 36,124 Q46,120 54,116 Z" fill="#A1662F"/>
+  <!-- Body -->
+  <ellipse cx="96" cy="108" rx="46" ry="26" fill="#DEB887"/>
+  <!-- Neck and head -->
+  <path d="M124,94 L144,60 L164,68 L148,104 Z" fill="#DEB887"/>
+  <circle cx="150" cy="68" r="18" fill="#DEB887"/>
+  <path d="M138,52 L142,36 L150,50 Z" fill="#DEB887"/>
+  <!-- Mane -->
+  <path d="M134,58 Q140,84 128,94" stroke="#A1662F" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- Eye -->
+  <circle cx="154" cy="66" r="3.5" fill="#3A3A3A"/>
+  <!-- Saddle -->
+  <path d="M78,90 Q96,82 114,90 L110,110 Q96,104 82,110 Z" fill="#FF6B6B"/>
+  <!-- Nostril -->
+  <circle cx="162" cy="76" r="2" fill="#A1662F"/>
+</svg>

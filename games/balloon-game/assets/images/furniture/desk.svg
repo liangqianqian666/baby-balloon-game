@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Top -->
+  <rect x="25" y="78" width="150" height="16" rx="4" fill="#CD853F"/>
+  <!-- Drawer unit -->
+  <rect x="110" y="94" width="58" height="60" rx="4" fill="#A1662F"/>
+  <rect x="116" y="100" width="46" height="20" rx="3" fill="#DEB887"/>
+  <rect x="116" y="126" width="46" height="20" rx="3" fill="#DEB887"/>
+  <circle cx="139" cy="110" r="3" fill="#5D4037"/>
+  <circle cx="139" cy="136" r="3" fill="#5D4037"/>
+  <!-- Left legs -->
+  <rect x="36" y="94" width="12" height="76" rx="2" fill="#A1662F"/>
+  <rect x="84" y="94" width="12" height="76" rx="2" fill="#A1662F"/>
+  <!-- Leg bottom bar -->
+  <rect x="36" y="150" width="60" height="8" rx="2" fill="#A1662F"/>
+  <!-- Pencil cup -->
+  <rect x="46" y="60" width="20" height="18" rx="3" fill="#4ECDC4"/>
+  <rect x="50" y="46" width="4" height="16" fill="#FFD700"/>
+  <rect x="57" y="44" width="4" height="18" fill="#FF6B6B"/>
+</svg>

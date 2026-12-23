@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Stand -->
+  <line x1="100" y1="96" x2="66" y2="174" stroke="#5B7AA8" stroke-width="10" stroke-linecap="round"/>
+  <line x1="100" y1="96" x2="134" y2="174" stroke="#5B7AA8" stroke-width="10" stroke-linecap="round"/>
+  <rect x="46" y="170" width="108" height="10" rx="5" fill="#3E5A85"/>
+  <!-- Wheel -->
+  <circle cx="100" cy="94" r="62" fill="none" stroke="#7A9BC8" stroke-width="8"/>
+  <g stroke="#7A9BC8" stroke-width="4">
+    <line x1="100" y1="32" x2="100" y2="156"/>
+    <line x1="38" y1="94" x2="162" y2="94"/>
+    <line x1="56" y1="50" x2="144" y2="138"/>
+    <line x1="144" y1="50" x2="56" y2="138"/>
+  </g>
+  <!-- Cabins -->
+  <g>
+    <rect x="86" y="20" width="28" height="22" rx="6" fill="#FF6B6B"/>
+    <rect x="26" y="82" width="28" height="22" rx="6" fill="#FFD700"/>
+    <rect x="146" y="82" width="28" height="22" rx="6" fill="#4ECDC4"/>
+    <rect x="50" y="136" width="28" height="22" rx="6" fill="#4488FF"/>
+    <rect x="122" y="136" width="28" height="22" rx="6" fill="#AA55FF"/>
+  </g>
+  <!-- Hub -->
+  <circle cx="100" cy="94" r="14" fill="#FFD700"/>
+  <circle cx="100" cy="94" r="6" fill="#5B7AA8"/>
+</svg>

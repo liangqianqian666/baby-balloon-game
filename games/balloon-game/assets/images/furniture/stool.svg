@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Seat top -->
+  <ellipse cx="100" cy="72" rx="52" ry="18" fill="#DEB887"/>
+  <ellipse cx="100" cy="66" rx="52" ry="18" fill="#CD853F"/>
+  <!-- Legs -->
+  <rect x="62" y="80" width="12" height="82" rx="3" fill="#8B4513"/>
+  <rect x="126" y="80" width="12" height="82" rx="3" fill="#8B4513"/>
+  <rect x="94" y="88" width="12" height="74" rx="3" fill="#A1662F"/>
+  <!-- Cross bars -->
+  <rect x="66" y="120" width="68" height="8" rx="3" fill="#8B4513"/>
+  <rect x="70" y="146" width="60" height="8" rx="3" fill="#8B4513"/>
+</svg>

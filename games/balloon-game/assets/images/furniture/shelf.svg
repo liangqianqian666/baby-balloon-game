@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Frame -->
+  <rect x="35" y="25" width="130" height="155" rx="6" fill="#A1662F"/>
+  <rect x="43" y="33" width="114" height="139" rx="3" fill="#F5DEB3"/>
+  <!-- Boards -->
+  <rect x="43" y="76" width="114" height="8" fill="#A1662F"/>
+  <rect x="43" y="124" width="114" height="8" fill="#A1662F"/>
+  <!-- Books top -->
+  <rect x="52" y="44" width="12" height="32" fill="#FF6B6B" rx="2"/>
+  <rect x="66" y="48" width="10" height="28" fill="#4488FF" rx="2"/>
+  <rect x="78" y="42" width="14" height="34" fill="#44CC44" rx="2"/>
+  <rect x="96" y="50" width="10" height="26" fill="#FFD700" rx="2"/>
+  <!-- Books middle -->
+  <rect x="52" y="92" width="14" height="32" fill="#AA55FF" rx="2"/>
+  <rect x="68" y="96" width="10" height="28" fill="#FF8833" rx="2"/>
+  <rect x="80" y="90" width="12" height="34" fill="#4ECDC4" rx="2"/>
+  <!-- Box bottom -->
+  <rect x="54" y="140" width="46" height="30" rx="4" fill="#FFB74D"/>
+  <rect x="108" y="146" width="38" height="24" rx="4" fill="#81C784"/>
+</svg>

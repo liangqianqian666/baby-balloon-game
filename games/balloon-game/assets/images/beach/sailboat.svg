@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <line x1="100" y1="36" x2="100" y2="128" stroke="#8A97A8" stroke-width="5"/>
+  <path d="M106,44 L106,122 H162 Z" fill="#FFFDF8"/>
+  <path d="M94,58 L94,122 H46 Z" fill="#B0E0FF"/>
+  <path d="M100,34 L124,40 L100,48 Z" fill="#FF6B6B"/>
+  <path d="M34,132 H166 L142,164 Q138,170 130,170 H70 Q62,170 58,164 Z" fill="#FF6B6B"/>
+  <path d="M34,132 H166 L158,144 H42 Z" fill="#FF8A80"/>
+  <!-- Waves -->
+  <path d="M24,176 Q40,168 56,176 T88,176 T120,176 T152,176 T184,176" stroke="#4488FF" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,39 @@
+# VOCAB.md — 新增/修改词汇规范
+
+> 「组内统一画风」的落地流程；改词库前先读这里。以下路径均相对 `games/balloon-game/`（词库 `js/levels.js` 为跨游戏唯一事实源）。
+
+## 分组
+- 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
+- 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
+- 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航），缺一 `tests/levels.test.js` 会挂。
+- 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
+- 新词先用 emoji 占位时，把混排的 svg/photo 组加进 `tests/levels.test.js` 的 `STYLE_PENDING`；换完图移除。
+
+## 组内统一画风（每组只选一种）
+| 风格 | 适用 | 规格 |
+|---|---|---|
+| emoji | 抽象/有丰富 emoji 的主题（食物/运动/动物/户外…） | `display: '🍎'` |
+| 扁平 SVG | 无合适 emoji 的实物（家具/电器/日历/沙滩…） | 200×200、无描边、统一色板，放 `assets/images/<levelKey>/<id>.svg` |
+| 实拍照片 | 人物/身体/表情/实物升级 | 320×320 WebP（q80），纯白底，放 `assets/images/<levelKey>/<id>.webp` |
+
+- 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.webp`）；用户只给文件夹路径，我负责识别映射与命名。
+- 尺寸：气球显示最大 130 CSS px（2x 屏 260 设备 px），320 已够；生成即要小图（prompt 写 320×320），省生图/读图 token。
+- 标注：目标部位藏在整图里时，用红框 `0xFF3B30` 或可爱蓝箭头（`#5B9BEF`+`#133A73` 描边）在原图上标注；先出预览再确认。生成不出的词可删。
+
+## AI 生图 prompt
+- 每条**完整可复制**（不只给模板），必须包含：
+  - 固定角色描述（同一人物/发型/服装跨组一致，如「3-year-old East Asian girl, black chin-length bob, yellow t-shirt」）
+  - 排除约束（`ONLY X in frame, Y NOT in frame`）
+  - 规格尾缀：`pure white background, soft even studio lighting, 320x320 pixels, square 1:1, no text, no logo, no watermark`
+- 出完让用户把图片目录路径发来即可。
+
+- 改词库结构/批量迁移：`levels.js` 千余行，别全文读（会被截断）；用 node 脚本在 vm 里加载 `WORDS`/`LEVELS` 转换，再跑单测与 `node tools/preview.js`。
+
+## 接入 checklist
+1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方；依赖 `cwebp` = `brew install webp`，sips/ffmpeg 写不了 WebP），接入 `levels.js` 的 `display`（`.webp` 路径）
+2. 删旧 SVG / 不再引用的资源
+3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
+4. `~/sisiprojects/ccmamaenglish/.venv/bin/python games/balloon-game/tools/gen-voices.py` 增量补生成新句语音（新词 ~4 句/词；CosyVoice 有限速会重试）
+5. `index.html` 对应 `?v=N` +1；更新 `ARCHITECT.md` / `.claude/CLAUDE.md`（只改结构不写死数字）
+6. 跑 `node --test tests/*.test.js`、`BASE=origin/dev node tools/check-versions.js`、`node tools/check-syntax-compat.js`
+7. 提交（单功能一次 commit，文档同 commit）→ 合入 dev；删临时预览页

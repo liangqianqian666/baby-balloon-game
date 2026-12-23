@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Side posts -->
+  <rect x="28" y="52" width="12" height="122" rx="5" fill="#5B7AA8"/>
+  <rect x="160" y="52" width="12" height="122" rx="5" fill="#5B7AA8"/>
+  <!-- Top rails -->
+  <rect x="22" y="46" width="156" height="12" rx="6" fill="#5B7AA8"/>
+  <rect x="34" y="64" width="132" height="8" rx="4" fill="#7A9BC8"/>
+  <!-- Rungs -->
+  <g fill="#7A9BC8">
+    <rect x="58" y="60" width="8" height="40" rx="4"/>
+    <rect x="86" y="60" width="8" height="40" rx="4"/>
+    <rect x="114" y="60" width="8" height="40" rx="4"/>
+    <rect x="142" y="60" width="8" height="18" rx="4"/>
+  </g>
+  <!-- Hanging rings / handles -->
+  <path d="M100,74 Q92,88 100,98 Q108,88 100,74 Z" fill="none" stroke="#FF8833" stroke-width="6"/>
+  <path d="M74,96 Q66,110 74,120 Q82,110 74,96 Z" fill="none" stroke="#4ECDC4" stroke-width="6"/>
+  <!-- Ground -->
+  <rect x="18" y="174" width="164" height="8" rx="4" fill="#81C784"/>
+</svg>

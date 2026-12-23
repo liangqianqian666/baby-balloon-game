@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs><clipPath id="card"><rect x="30" y="38" width="140" height="128" rx="18"/></clipPath></defs>
+  <rect x="30" y="38" width="140" height="128" rx="18" fill="#FF8833"/>
+  <g clip-path="url(#card)"><rect x="30" y="38" width="140" height="34" fill="#000" opacity="0.18"/></g>
+  <rect x="30" y="38" width="140" height="128" rx="18" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+  <circle cx="64" cy="46" r="7" fill="#FFFDF8" stroke="#2B2B2B" stroke-width="4"/>
+  <circle cx="136" cy="46" r="7" fill="#FFFDF8" stroke="#2B2B2B" stroke-width="4"/>
+  <rect x="46" y="80" width="108" height="70" rx="12" fill="#FFFDF8" stroke="#2B2B2B" stroke-width="4"/>
+  <text x="100" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="42" fill="#133A73">FEB</text>
+</svg>

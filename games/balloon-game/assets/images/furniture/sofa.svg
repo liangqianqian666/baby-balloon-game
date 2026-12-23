@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Back -->
+  <rect x="35" y="50" width="130" height="65" rx="16" fill="#FF7043"/>
+  <rect x="45" y="58" width="52" height="50" rx="10" fill="#FF8A65"/>
+  <rect x="103" y="58" width="52" height="50" rx="10" fill="#FF8A65"/>
+  <!-- Seat -->
+  <rect x="40" y="112" width="120" height="28" rx="8" fill="#FF5722"/>
+  <!-- Armrests -->
+  <rect x="20" y="88" width="28" height="58" rx="12" fill="#E64A19"/>
+  <rect x="152" y="88" width="28" height="58" rx="12" fill="#E64A19"/>
+  <!-- Legs -->
+  <rect x="42" y="146" width="10" height="16" rx="2" fill="#5D4037"/>
+  <rect x="148" y="146" width="10" height="16" rx="2" fill="#5D4037"/>
+</svg>

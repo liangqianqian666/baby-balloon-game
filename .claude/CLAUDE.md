@@ -1,24 +1,29 @@
-# Baby Balloon Game
+# CCmama 免费游戏站
 
 ## 项目概述
-幼儿学习游戏，通过摄像头手势（或鼠标/触屏）戳气球来学习词汇。
+CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
+- **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
+- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 隐藏，带 utm + GoatCounter 事件）；只放大厅/家长面板/结算，不放幼儿主画面
+- 当前游戏：`games/balloon-game/`（气球戳单词）；新游戏并列 `games/<game>/`
 
 ## 部署
-- **线上地址**: https://liangqianqian666.github.io/baby-balloon-game/
-- **家长面板**: https://liangqianqian666.github.io/baby-balloon-game/parent.html
+- **线上地址（大厅）**: https://liangqianqian666.github.io/baby-balloon-game/
+- **气球游戏**: .../games/balloon-game/ · **家长面板**: .../games/balloon-game/parent.html
 - **staging 地址**: https://liangqianqian666.github.io/baby-balloon-game-dev/（真机验证先发这里，`git push staging dev:main`）
 - **部署方式**: GitHub Pages（仓库为 public；部署约 1 分钟生效）
 - **自动部署**: push 到 main 分支后自动通过 `.github/workflows/pages.yml` 部署
 - **真机缓存坑**: GitHub Pages `cache-control: max-age=600`，验证新版用 `?nocache=N` 打开或等 10 分钟
 - **GitHub 443 偶发超时**: `git push` 失败先重试；tag 可 `gh api repos/liangqianqian666/baby-balloon-game/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
+- **许可**: 代码 MIT（根 `LICENSE`）；CCmama 品牌素材保留所有权利（根 `NOTICE`）
 
 ## 分支与发布流程
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测 `python3 -m http.server`（localhost 可用摄像头）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
+- **并行会话**：各用 `git worktree` 从 dev 切：`git worktree add ../baby-balloon-game-wt/<name> -b feat/<name> dev`（勿从 origin/main 切；未提交的 `specs/`/`GLOSSARY.md` 与不入库的 `.scratch/` 不随 worktree 带过去，跨 worktree 用绝对路径读）
 - 发布：GitHub 开 PR（dev → main）→ Merge → 本地 `git checkout main && git pull && git tag vX.Y.Z && git push --tags`（main 有 Ruleset 禁直推）
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
-- 发布前冒烟：鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
+- 发布前冒烟：大厅进游戏 → 鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
 - 回滚：Actions 找到上个 tag 的 deploy run → Re-run，或 revert 合入提交
 
 ## 技术栈
@@ -29,46 +34,41 @@
 
 ## 文件结构
 ```
-index.html          — 游戏主页
-parent.html         — 家长面板（学习进度、复习建议）
-stats.html          — 简易统计面板
-style.css           — 样式
-js/
-  config.js         — 全局常量和配比参数
-  levels.js         — 14个专题词汇数据
-  spaced-rep.js     — 艾宾浩斯间隔重复模块
-  balloon.js        — 气球渲染（颜色/图片/文字三种模式）
-  hand-cursor.js    — 手部光标
-  camera.js         — 摄像头 + MediaPipe Hands 手部追踪
-  game.js           — 游戏核心逻辑
-  audio.js          — 语音播报（预录 mp3 优先，TTS 兜底）+ 合成音效
-  analytics.js      — 本地埋点
-  main.js           — 入口胶水层
-assets/images/      — SVG 图片资源（按专题分文件夹）
-assets/voices/      — 预录语音 mp3（manifest.json + phrases/）
-assets/brand/       — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
-tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js
+index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
+shared/            — promo.js 推广位 · brand/ 品牌图
+games/balloon-game/
+  index.html / parent.html / stats.html     — 游戏主页 / 家长面板 / 统计面板
+  style.css
+  js/              — config · levels（扁平 WORDS + WORD_TAGS + LEVELS）· spaced-rep · balloon · hand-cursor · camera · game · render · audio · analytics · main
+  assets/images/   — SVG + 实拍 WebP（320px）
+  assets/voices/   — 预录 mp3（manifest.json + phrases/）
+  assets/brand/    — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
+  tools/           — gen-voices.py（CosyVoice 语音生成）· voice-texts.js · check-versions.js · check-syntax-compat.js · preview.js
+  tests/ · ARCHITECT.md · REFACTORING_TODO.md
+.claude/ · GLOSSARY.md · specs/ · docs/agents/   — 站点规则 / 跨游戏词汇领域 / 规格 / 流程
 ```
 
 ## 视觉与品牌
 - 配色 / 字体 / 描边 / logo 规范 → `~/sisiprojects/ccmamaenglish/docs/BRAND.md`（跨仓唯一来源）
-- 色板 CSS 变量集中在 `style.css :root`；画布内色值与之同步
-- `assets/brand/ccmama-emblem.png` / `ccmama-wordmark.png` 源头在 ccmamaenglish，更新时从那边重新裁取
+- 色板 CSS 变量集中在游戏 `style.css :root`（大厅内联同色值）；画布内色值与之同步
+- `shared/brand/` 与游戏 `assets/brand/` 源头在 ccmamaenglish，更新时从那边重新裁取
 
 ## 关键设计决策
-- 生词/熟词配比：40% 新词 + 40% 复习 + 20% 已掌握
+- 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
-- 图片来源：动物/形状用手绘 SVG，身体部位用 Twemoji
-- 语音：游戏语句全部预录 mp3（macOS say 生成，`node tools/gen-voices.js` 重生成），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
+- 图片来源：手绘 SVG / emoji / 实拍照片（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）
+- 语音：游戏语句全部预录 mp3（CosyVoice `cosyvoice-v3-flash` 音色 `longshanshan_v3` 龙闪闪离线生成，`~/sisiprojects/ccmamaenglish/.venv/bin/python games/balloon-game/tools/gen-voices.py` 重生成，增量只补新句），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
 
 ## 未来扩展（等用户多了再做）
 - 埋点上报到 Cloudflare Workers + D1
 - 用户体系/排行榜
 
 ## 开发规范
+- **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
-- **版本缓存**：每次改动 JS 文件 / style.css 后，index.html 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地跑 `BASE=origin/main node tools/check-versions.js`）
-- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）
+- **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
+- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，该游戏 `index.html` 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地 `cd games/balloon-game && BASE=origin/main node tools/check-versions.js`）
+- **自动检查**：`cd games/balloon-game` 后 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + 跑单测）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Sand base -->
+  <ellipse cx="100" cy="164" rx="76" ry="20" fill="#FFE082"/>
+  <!-- Side towers -->
+  <rect x="44" y="104" width="32" height="52" rx="3" fill="#F0D9A8"/>
+  <rect x="44" y="94" width="10" height="12" fill="#F0D9A8"/>
+  <rect x="60" y="94" width="10" height="12" fill="#F0D9A8"/>
+  <rect x="50" y="118" width="8" height="14" rx="4" fill="#B4793F"/>
+  <rect x="124" y="104" width="32" height="52" rx="3" fill="#F0D9A8"/>
+  <rect x="124" y="94" width="10" height="12" fill="#F0D9A8"/>
+  <rect x="140" y="94" width="10" height="12" fill="#F0D9A8"/>
+  <rect x="142" y="118" width="8" height="14" rx="4" fill="#B4793F"/>
+  <!-- Main tower -->
+  <rect x="72" y="76" width="56" height="80" rx="4" fill="#F5DEB3"/>
+  <rect x="72" y="64" width="14" height="14" fill="#F5DEB3"/>
+  <rect x="93" y="64" width="14" height="14" fill="#F5DEB3"/>
+  <rect x="114" y="64" width="14" height="14" fill="#F5DEB3"/>
+  <path d="M88,156 L88,126 Q100,114 112,126 L112,156 Z" fill="#B4793F"/>
+  <circle cx="84" cy="98" r="6" fill="#FFD700"/>
+  <circle cx="116" cy="98" r="6" fill="#FFD700"/>
+  <!-- Flags -->
+  <line x1="100" y1="34" x2="100" y2="64" stroke="#5D4037" stroke-width="4"/>
+  <path d="M100,34 L128,42 L100,50 Z" fill="#FF6B6B"/>
+  <line x1="60" y1="68" x2="60" y2="94" stroke="#5D4037" stroke-width="3"/>
+  <path d="M60,68 L78,73 L60,78 Z" fill="#4ECDC4"/>
+  <line x1="140" y1="68" x2="140" y2="94" stroke="#5D4037" stroke-width="3"/>
+  <path d="M140,68 L158,73 L140,78 Z" fill="#FFD700"/>
+  <!-- Shells -->
+  <circle cx="38" cy="158" r="6" fill="#FFB0D0"/>
+  <circle cx="164" cy="160" r="5" fill="#B0E0FF"/>
+  <!-- Starfish -->
+  <path d="M154,140 L157,146 L164,146 L158,150 L160,157 L154,153 L148,157 L150,150 L144,146 L151,146 Z" fill="#FF8A65"/>
+</svg>

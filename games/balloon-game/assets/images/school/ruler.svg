@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g transform="rotate(-25 100 100)">
+    <rect x="24" y="84" width="152" height="34" rx="8" fill="#FF8833"/>
+    <rect x="24" y="84" width="152" height="10" rx="5" fill="#FFB074"/>
+    <g stroke="#FFF3C9" stroke-width="3">
+      <line x1="44" y1="84" x2="44" y2="100"/>
+      <line x1="62" y1="84" x2="62" y2="94"/>
+      <line x1="80" y1="84" x2="80" y2="100"/>
+      <line x1="98" y1="84" x2="98" y2="94"/>
+      <line x1="116" y1="84" x2="116" y2="100"/>
+      <line x1="134" y1="84" x2="134" y2="94"/>
+      <line x1="152" y1="84" x2="152" y2="100"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M48,40 H152 Q142,56 122,60 Q132,74 110,78 Q120,94 102,98 Q112,116 96,124 Q104,146 98,164 Q72,150 84,124 Q58,116 72,98 Q48,92 62,78 Q38,72 54,60 Q40,54 48,40 Z" fill="#9FB4C7"/>
+  <g stroke="#7A93AD" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M62,52 Q100,60 138,52"/>
+    <path d="M70,70 Q100,78 128,70"/>
+    <path d="M78,88 Q100,96 120,88"/>
+    <path d="M84,108 Q100,114 114,108"/>
+  </g>
+  <!-- Leaves -->
+  <ellipse cx="40" cy="96" rx="8" ry="4" fill="#81C784" transform="rotate(-30 40 96)"/>
+  <ellipse cx="164" cy="84" rx="8" ry="4" fill="#FFB74D" transform="rotate(30 164 84)"/>
+  <ellipse cx="160" cy="128" rx="7" ry="4" fill="#81C784" transform="rotate(-20 160 128)"/>
+  <ellipse cx="34" cy="140" rx="7" ry="4" fill="#FFB74D" transform="rotate(25 34 140)"/>
+</svg>

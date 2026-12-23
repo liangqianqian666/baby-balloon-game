@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Hat -->
+  <rect x="70" y="40" width="60" height="10" rx="5" fill="#3A3A3A"/>
+  <rect x="80" y="14" width="40" height="30" rx="5" fill="#3A3A3A"/>
+  <!-- Arms -->
+  <line x1="60" y1="120" x2="30" y2="98" stroke="#8B5E3C" stroke-width="6" stroke-linecap="round"/>
+  <line x1="140" y1="120" x2="170" y2="98" stroke="#8B5E3C" stroke-width="6" stroke-linecap="round"/>
+  <!-- Body -->
+  <circle cx="100" cy="144" r="42" fill="#FFFFFF"/>
+  <circle cx="100" cy="84" r="30" fill="#FFFFFF"/>
+  <circle cx="100" cy="144" r="42" fill="none" stroke="#CFE4F5" stroke-width="4"/>
+  <circle cx="100" cy="84" r="30" fill="none" stroke="#CFE4F5" stroke-width="4"/>
+  <!-- Face -->
+  <circle cx="90" cy="78" r="4" fill="#3A3A3A"/>
+  <circle cx="110" cy="78" r="4" fill="#3A3A3A"/>
+  <path d="M100,84 L118,90 L100,95 Z" fill="#FF8833"/>
+  <circle cx="86" cy="92" r="3.5" fill="#FF8A80" opacity="0.6"/>
+  <circle cx="114" cy="92" r="3.5" fill="#FF8A80" opacity="0.6"/>
+  <!-- Scarf -->
+  <rect x="72" y="108" width="56" height="12" rx="6" fill="#FF4444"/>
+  <rect x="112" y="116" width="12" height="30" rx="6" fill="#FF4444"/>
+  <!-- Buttons -->
+  <circle cx="100" cy="134" r="5" fill="#3A3A3A"/>
+  <circle cx="100" cy="152" r="5" fill="#3A3A3A"/>
+  <circle cx="100" cy="170" r="5" fill="#3A3A3A"/>
+</svg>

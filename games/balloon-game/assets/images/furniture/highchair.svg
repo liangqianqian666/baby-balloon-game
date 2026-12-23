@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Back rest -->
+  <rect x="66" y="40" width="68" height="56" rx="14" fill="#CD853F"/>
+  <rect x="74" y="48" width="52" height="40" rx="10" fill="#DEB887"/>
+  <path d="M100,54 L105,64 L116,65 L108,72 L110,83 L100,77 L90,83 L92,72 L84,65 L95,64 Z" fill="#FFD700"/>
+  <!-- Tray -->
+  <rect x="42" y="84" width="116" height="12" rx="6" fill="#FF8A65"/>
+  <!-- Seat -->
+  <rect x="58" y="96" width="84" height="14" rx="6" fill="#DEB887"/>
+  <!-- Front legs -->
+  <rect x="62" y="110" width="11" height="64" rx="3" fill="#A1662F"/>
+  <rect x="127" y="110" width="11" height="64" rx="3" fill="#A1662F"/>
+  <!-- Rear legs -->
+  <rect x="82" y="110" width="9" height="56" rx="3" fill="#8B5E3C"/>
+  <rect x="109" y="110" width="9" height="56" rx="3" fill="#8B5E3C"/>
+  <!-- Footrest -->
+  <rect x="66" y="140" width="68" height="9" rx="4" fill="#A1662F"/>
+  <!-- Cross bar -->
+  <rect x="68" y="162" width="64" height="8" rx="4" fill="#8B5E3C"/>
+</svg>

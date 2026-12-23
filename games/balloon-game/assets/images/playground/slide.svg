@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Ladder -->
+  <rect x="38" y="56" width="10" height="116" rx="5" fill="#5B7AA8"/>
+  <rect x="72" y="56" width="10" height="116" rx="5" fill="#5B7AA8"/>
+  <g fill="#7A9BC8">
+    <rect x="46" y="86" width="28" height="8" rx="4"/>
+    <rect x="46" y="110" width="28" height="8" rx="4"/>
+    <rect x="46" y="134" width="28" height="8" rx="4"/>
+    <rect x="46" y="158" width="28" height="8" rx="4"/>
+  </g>
+  <!-- Platform -->
+  <rect x="34" y="46" width="70" height="12" rx="6" fill="#FF8833"/>
+  <rect x="40" y="30" width="8" height="22" rx="4" fill="#FF8833"/>
+  <rect x="90" y="30" width="8" height="22" rx="4" fill="#FF8833"/>
+  <rect x="38" y="28" width="62" height="6" rx="3" fill="#FF8833"/>
+  <!-- Slide slope -->
+  <path d="M104,52 L172,158 Q176,168 166,168 L146,168 Q136,166 132,156 L86,58 Z" fill="#FFB74D"/>
+  <path d="M104,52 L172,158 Q176,168 166,168 L158,168 L98,56 Z" fill="#FF8A3D"/>
+  <!-- Ground -->
+  <rect x="20" y="172" width="160" height="8" rx="4" fill="#81C784"/>
+</svg>

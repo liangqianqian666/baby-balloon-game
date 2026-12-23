@@ -1,0 +1,58 @@
+# ARCHITECT.md — 架构字典
+
+> 架构唯一事实源；任何代码结构修改后必须同步本文件（见 CLAUDE.md §3）。
+
+## 目录树
+```
+baby-balloon-game/
+├── index.html / parent.html / stats.html  # 游戏主页 / 家长面板 / 统计面板
+├── style.css
+├── js/            # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
+│   ├── config.js → levels.js → spaced-rep.js      # 配置 → 数据 → 算法
+│   ├── balloon.js / hand-cursor.js / camera.js / audio.js  # 实体与设备
+│   ├── game.js    # GameState 状态机 + Game（逻辑/碰撞/计分/特效状态）
+│   ├── render.js  # Renderer（纯渲染，只读状态）+ UI（DOM 垫片）
+│   └── main.js    # 入口胶水 + 渲染循环启停 + 角色管理
+├── tools/         # gen-voices.py CosyVoice 语音生成 · voice-texts.js 语句收集（--json 喂生成器）· check-syntax-compat.js · check-versions.js · preview.js
+└── assets/        # images/ 按专题 SVG+WebP 照片（320px） · voices/ 预录 mp3（manifest.json + phrases/） · brand/ CCmama 徽章+字标
+```
+
+## 架构模式
+- **分层 + 单向数据流**：数据层（config/levels/spaced-rep）→ 逻辑层（Game：状态机/计分/特效状态）→ 渲染层（Renderer 只读绘制、UI 管 DOM）；渲染层永不写回状态
+- **显式状态机**：`IDLE→PLAYING⇄TRANSITION→COMPLETE→IDLE`；`setState` 校验转换表、拦截非法转换；进 IDLE 停 update + 清定时器 + 断语音
+- **代际守卫 + 定时器驱动推进**：`roundId` 切关自增，过期回调作废；定时器统一 `_setTimeout` 托管，切关/回首页/销毁清空；答对推进由自有定时器驱动（`correctProgressDelayMs`），与 TTS 回调完全解耦；补气球槽位防撞兜底（重叠不可能）
+- **生命周期配对**：init↔destroy（Game.destroy / Camera.stop / Analytics.flush）；rAF `startLoop/stopLoop`；`pagehide` 统一拆除
+- **输入模式双分支**：camera（桌面挥手/鼠标）与 touch（移动端手指戳，`pointer:coarse` 判定 + `?input=` 覆盖）；touch 跳过摄像头、仅首指映射光标（双指不参与操作），命中仍是停留判定；禁页面捏合缩放（touch-action + gesturestart）
+
+## 文件职责表
+| 文件 | 职责 | 全局导出 |
+|---|---|---|
+| config.js | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
+| levels.js | 扁平词库（词条 en/label/cn/tags/媒体）+ 受控标签表 + 选题单（显式 wordIds + prompt/correctSay/wrongSay 模板）+ 专题导航 | `WORDS` `WORD_TAGS` `LEVELS` `LEVEL_CATEGORIES` `resolveLevelItems` |
+| spaced-rep.js | 记录/掌握度/遗忘权重选题 + 今日推荐混合词池（`buildTodayLevel`，进度按 item 的 `_levelKey` 写回原组） | `SpacedRep` |
+| game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
+| render.js | 纯渲染（品牌场景/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
+| balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
+| hand-cursor.js | 手掌光标 + 连击光环拖尾 | `HandCursor` |
+| camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
+| audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
+| analytics.js | 本地埋点（幂等 init + flush） | `Analytics` |
+| main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview） | `game` `renderer` `VocabPreview` 等 |
+
+## 核心逻辑流
+1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`（顶部「今日推荐」= `SpacedRep.buildTodayLevel()` 临时关卡对象，`startGame` 可收 key 或 level 对象）
+2. 开局：`startGame` → 预载图片（先清旧缓存）+ `AudioManager.preloadLevel` → `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
+3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
+4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
+5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING；通关：星满→COMPLETE→延迟回首页
+6. 拆除：回首页 `setState(IDLE)` + `stopLoop()`；`pagehide` → destroy + Camera.stop + flush
+
+## 数据流
+- 设置：`CONFIG` ← localStorage 覆盖（starsToWin / currentProfile）
+- 学习数据：`SpacedRep._data` ⇄ `balloon-learning-data-<角色>`；埋点 ⇄ `balloon-analytics-<角色>`
+- 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）；预录由 `tools/gen-voices.py` 用 CosyVoice（`longshanshan_v3` 龙闪闪）离线合成
+- staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
+- 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
+- 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 夜空场景（深蓝渐变天幕/星点/月牙/描边纸云山丘）
+- 视觉：首页与游戏内统一 CCmama 品牌（`ccmamaenglish/docs/BRAND.md` 色板 + `assets/brand/` 徽章/字标；style.css `:root` 变量与画布色值同步）
+- 推广位：`../../shared/promo.js`（`parent.html` 放 `<div data-promo="balloon_parent">`；`PROMO_URL` 空时自动隐藏）；大厅 `../../index.html`
