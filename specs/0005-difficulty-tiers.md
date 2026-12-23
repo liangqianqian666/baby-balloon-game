@@ -44,7 +44,7 @@
 32. As a 开发者, I want 公开档位接口、契约测试、三档 UI 冒烟与最小接线范围, so that 新游戏/新词接入有章可循、现有功能零回归。
 ## Implementation Decisions
 - 公共档位层是一个全局 `Difficulty` 对象（纯静态全局脚本，核心逻辑无 DOM、可 vm 测试），单文件放 `shared/` 根才受现有共享脚本缓存版本校验守护；各页面在 `config.js` 之后、`promo.js` 之前加载；大厅补与游戏同款 `stag:` Storage 包装。
-- 档位元数据：S1 启蒙（2–4 岁 / 蓝思 BR / Pre-A1 / 教练 L1–L2 / 免费）、S2 基础（4–6 岁 / 0L–190L / Pre-Starters / L3 / 免费）、S3 进阶（6–8 岁 / 200L–390L / Starters–Movers / L4–L5 / `paid: true`）；存储键 `freegame-tier-<档案>`、`freegame-journey-<档案>`、`freegame-trial-<档案>`（每游戏试玩是否已用）、`freegame-entitlement`（不按档案，本机；`{ S3: { unlocked } }`）；档案读 `balloon-current-profile` 缺省 `Luna`；所有存储读写 try/catch，坏数据回退 S1 / 空进度 / 未开通。
+- 档位元数据：S1 启蒙（3–5 岁 / 蓝思 BR / Pre-A1 / 教练 L1–L2 / 免费）、S2 基础（5–7 岁 / 0L–190L / Pre-Starters / L3 / 免费）、S3 进阶（7–10 岁 / 200L–390L / Starters–Movers / L4–L5 / `paid: true`）；每游戏每档的能力声明 `GAME_BANDS`（`caps` + `note`，大厅卡片「本档 · …」）见 ADR-0004；存储键 `freegame-tier-<档案>`、`freegame-journey-<档案>`、`freegame-trial-<档案>`（每游戏试玩是否已用）、`freegame-entitlement`（不按档案，本机；`{ S3: { unlocked } }`）；档案读 `balloon-current-profile` 缺省 `Luna`；所有存储读写 try/catch，坏数据回退 S1 / 空进度 / 未开通。
 - 接口形状（由原型定稿精简而来）：
 ```js
 Difficulty = {

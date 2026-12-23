@@ -30,23 +30,29 @@ if (!base) {
 const git = (cmd) => execSync(`git ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 // 游戏在 monorepo 子目录（games/<game>/）：diff 路径相对当前目录，show 需补仓库前缀
 const prefix = git('rev-parse --show-prefix');
+// pre-commit 传 STAGED=1：只看暂存区 + 读暂存内容，避开并行会话留在工作区的改动
+const staged = process.env.STAGED === '1';
 let changed;
-try {
-  changed = git(`diff --name-only --relative ${base}...HEAD`).split('\n').filter(Boolean);
-} catch (e) {
+if (staged) {
+  changed = git('diff --cached --name-only --relative HEAD').split('\n').filter(Boolean);
+} else {
   try {
-    changed = git(`diff --name-only --relative ${base} HEAD`).split('\n').filter(Boolean);
-  } catch (e2) {
-    console.log(`基准 commit ${base} 不存在，跳过版本检查`);
-    process.exit(0);
+    changed = git(`diff --name-only --relative ${base}...HEAD`).split('\n').filter(Boolean);
+  } catch (e) {
+    try {
+      changed = git(`diff --name-only --relative ${base} HEAD`).split('\n').filter(Boolean);
+    } catch (e2) {
+      console.log(`基准 commit ${base} 不存在，跳过版本检查`);
+      process.exit(0);
+    }
   }
+  // 本地 commit 前也要能校验：并入暂存区/工作区相对 HEAD 的改动（含未跟踪新文件）
+  try {
+    const dirty = git('diff --name-only --relative HEAD').split('\n').filter(Boolean);
+    const untracked = git('ls-files --others --exclude-standard').split('\n').filter(Boolean);
+    changed = [...new Set([...changed, ...dirty, ...untracked])];
+  } catch (e) {}
 }
-// 本地 commit 前也要能校验：并入暂存区/工作区相对 HEAD 的改动（含未跟踪新文件）
-try {
-  const dirty = git('diff --name-only --relative HEAD').split('\n').filter(Boolean);
-  const untracked = git('ls-files --others --exclude-standard').split('\n').filter(Boolean);
-  changed = [...new Set([...changed, ...dirty, ...untracked])];
-} catch (e) {}
 
 const version = (html, asset) => {
   const m = html.match(new RegExp(asset.replace(/\./g, '\\.') + '\\?v=(\\d+)'));
@@ -58,7 +64,7 @@ const htmlFiles = git("ls-files '*.html'").split('\n').filter((f) => f && !f.inc
 const headHtml = {};
 const baseHtml = {};
 for (const f of htmlFiles) {
-  headHtml[f] = fs.readFileSync(f, 'utf8');
+  headHtml[f] = staged ? git(`show :${prefix}${f}`) : fs.readFileSync(f, 'utf8');
   try {
     baseHtml[f] = git(`show ${base}:${prefix}${f}`);
   } catch (e) {
