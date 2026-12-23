@@ -10,9 +10,9 @@ const Difficulty = {
   ENTITLEMENT_KEY: 'freegame-entitlement',
 
   LEVELS: {
-    S1: { id: 'S1', order: 1, name: '启蒙', age: '2–4 岁', lexile: 'BR', cefr: 'Pre-A1', coachLevels: 'L1–L2', paid: false },
-    S2: { id: 'S2', order: 2, name: '基础', age: '4–6 岁', lexile: '0L–190L', cefr: 'Pre-Starters', coachLevels: 'L3', paid: false },
-    S3: { id: 'S3', order: 3, name: '进阶', age: '6–8 岁', lexile: '200L–390L', cefr: 'Starters–Movers', coachLevels: 'L4–L5', paid: true },
+    S1: { id: 'S1', order: 1, name: '启蒙', age: '3–5 岁', lexile: 'BR', cefr: 'Pre-A1', coachLevels: 'L1–L2', paid: false },
+    S2: { id: 'S2', order: 2, name: '基础', age: '5–7 岁', lexile: '0L–190L', cefr: 'Pre-Starters', coachLevels: 'L3', paid: false },
+    S3: { id: 'S3', order: 3, name: '进阶', age: '7–10 岁', lexile: '200L–390L', cefr: 'Starters–Movers', coachLevels: 'L4–L5', paid: true },
   },
 
   // 各游戏开局旋钮（按局读取，不永久改写全局 CONFIG；docs/adr/0002）
@@ -31,6 +31,25 @@ const Difficulty = {
       S1: { itemTiers: ['S1'], qtyRange: { min: 1, max: 2 }, templates: ['want'], introDelayMs: 1200, wrongReflow: false },
       S2: { itemTiers: ['S1', 'S2'], qtyRange: { min: 1, max: 3 }, templates: ['want', 'can'], introDelayMs: 800, wrongReflow: false },
       S3: { itemTiers: ['S1', 'S2'], qtyRange: { min: 1, max: 5 }, templates: ['want', 'can'], introDelayMs: 500, wrongReflow: true },
+    },
+  },
+
+  // 每游戏每档「本档能玩什么」（大厅卡片一行说明；未列出的档 = 该档不展示此游戏）
+  GAME_BANDS: {
+    balloon: {
+      S1: { caps: ['image', 'cross'], note: '4 气球 · 跨类干扰 · 中文提示' },
+      S2: { caps: ['image', 'same'], note: '4 气球 · 同类干扰' },
+      S3: { caps: ['image', 'similar', 'reflow'], note: '4 气球 · 形近近音 · 错题回流' },
+    },
+    sentence: {
+      S1: { caps: ['1-slot'], note: '1 槽 · 2 候选' },
+      S2: { caps: ['2-slot'], note: '2 槽 · 3 候选' },
+      S3: { caps: ['2-slot', 'hide-word-label'], note: '2 槽 · 4 候选 · 隐藏英文' },
+    },
+    market: {
+      S1: { caps: ['want'], note: '4 商品 · 数量 1–2' },
+      S2: { caps: ['want', 'can'], note: '8 商品 · 数量 1–3' },
+      S3: { caps: ['want', 'can', 'reflow'], note: '数量 1–5 · 错题回流' },
     },
   },
 
@@ -151,6 +170,13 @@ const Difficulty = {
     const t = this.TIERS.indexOf(tier) >= 0 ? tier : this.current();
     const base = all[t] || all.S1;
     return Object.assign({ tier: t, gameId: gameId }, JSON.parse(JSON.stringify(base)));
+  },
+
+  // 大厅卡片用：某游戏当前档的「本档能玩什么」说明（无则空串）
+  tierNote(gameId, tier) {
+    const all = this.GAME_BANDS[gameId];
+    const t = all && all[this.TIERS.indexOf(tier) >= 0 ? tier : this.current()];
+    return (t && t.note) || '';
   },
 
   // ---- 高阶档 / 试玩 / 闯关 ----

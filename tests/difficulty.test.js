@@ -57,6 +57,21 @@ test('元数据：三档元数据齐全，S3 是高阶档（paid）', () => {
   assert.strictEqual(D.LEVELS.S3.name, '进阶');
 });
 
+test('分龄展示：年龄对齐 3–5 / 5–7 / 7–10；GAME_BANDS 覆盖每个游戏每档', () => {
+  const { D } = load();
+  assert.strictEqual(D.LEVELS.S1.age, '3–5 岁');
+  assert.strictEqual(D.LEVELS.S2.age, '5–7 岁');
+  assert.strictEqual(D.LEVELS.S3.age, '7–10 岁');
+  D.GAMES.forEach((g) => {
+    D.TIERS.forEach((t) => {
+      const b = D.GAME_BANDS[g] && D.GAME_BANDS[g][t];
+      assert.ok(b && b.caps.length > 0 && b.note, `${g}.${t}`);
+      assert.strictEqual(D.tierNote(g, t), b.note);
+    });
+  });
+  assert.strictEqual(D.tierNote('unknown', 'S1'), '');
+});
+
 test('parseTier：合法 s= 解析为大写档位；缺失/非法返回 null', () => {
   const { D } = load();
   assert.strictEqual(D.parseTier('?s=S2'), 'S2');

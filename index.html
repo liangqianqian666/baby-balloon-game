@@ -45,6 +45,11 @@
   .card h2 { font-size: 21px; line-height: 1.3; }
   .card h2 small { display: block; font-size: 13px; font-weight: 600; color: var(--orange-deep); letter-spacing: .4px; margin-bottom: 4px; }
   .card p { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-top: 10px; }
+  .card .tier-line {
+    display: inline-block; margin-top: 10px; font-size: 11.5px; font-weight: 700;
+    color: var(--navy); background: #eaf1fb; border-radius: 999px; padding: 3px 9px;
+  }
+  .card .tier-line:empty { display: none; }
   .card .go {
     align-self: flex-start; margin-top: 18px;
     background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
@@ -100,6 +105,7 @@
     .card h2 { font-size: 15px; }
     .card h2 small { font-size: 11px; margin-bottom: 2px; }
     .card p { font-size: 11.5px; line-height: 1.45; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card .tier-line { font-size: 10px; margin-top: 7px; padding: 2px 7px; }
     .card .go { margin-top: 10px; padding: 6px 12px; font-size: 12px; }
     .promo .ccmama-promo span { font-size: 11.5px; }
     .promo .ccmama-promo .ccmama-promo-cta { padding: 3px 8px; font-size: 10.5px; }
@@ -149,6 +155,7 @@
         <span class="info">
           <h2><small>Pop the Balloon!</small>戳气球学单词</h2>
           <p>学单词 · 举手戳对应颜色的气球 · 摄像头 / 鼠标 / 手指都能玩 · 36 个专题 491 个词</p>
+          <span class="tier-line"></span>
         </span>
         <span class="go">开始玩 →</span>
       </a>
@@ -158,6 +165,7 @@
         <span class="info">
           <h2><small>Bubble Shooter!</small>泡泡枪打气球</h2>
           <p>学单词 · 点一下气球，泡泡炮发射慢飘大泡泡 · 打中得分、打空只出水花 · 手机 / 平板触屏玩</p>
+          <span class="tier-line"></span>
         </span>
         <span class="go">开始玩 →</span>
       </a>
@@ -167,6 +175,7 @@
         <span class="info">
           <h2><small>Sentence Puzzle!</small>句型拼图</h2>
           <p>学句型 · 点词块填进句子空位 · 按水平 1 槽 / 2 槽 · 听整句 · 66 个词</p>
+          <span class="tier-line"></span>
         </span>
         <span class="go">开始玩 →</span>
       </a>
@@ -176,6 +185,7 @@
         <span class="info">
           <h2><small>Little Market!</small>迷你点餐 / 超市打包台</h2>
           <p>学场景 · 听小动物点单，点选商品装进购物篮坑位 · 练礼貌用语、1–5 数词与单复数 · 8 个商品</p>
+          <span class="tier-line"></span>
         </span>
         <span class="go">开始玩 →</span>
       </a>
@@ -200,7 +210,7 @@
       document.getElementById('card-shooter').style.display = 'none';
     }
   </script>
-  <script src="shared/difficulty.js?v=8"></script>
+  <script src="shared/difficulty.js?v=9"></script>
   <script>
     // 全站档位：?s=S2 带入并写回；选择器与游戏卡按钮态随档位/试玩/开通状态刷新
     Difficulty.resolve({ search: location.search });
@@ -211,9 +221,15 @@
         Difficulty.mountPicker(picker);
         const tier = Difficulty.current();
         cards().forEach((card) => {
+          const gameId = card.dataset.game;
+          const line = card.querySelector('.tier-line');
+          if (line) {
+            const note = Difficulty.tierNote(gameId, tier);
+            line.textContent = note ? '本档 · ' + note : '';
+          }
           const go = card.querySelector('.go');
           if (!go) return;
-          const acc = Difficulty.access(card.dataset.game, tier);
+          const acc = Difficulty.access(gameId, tier);
           if (acc === 'free' || acc === 'unlocked') {
             go.textContent = '开始玩 →';
             go.className = 'go';
