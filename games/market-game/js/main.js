@@ -27,15 +27,13 @@ window.addEventListener('DOMContentLoaded', () => {
   const speaker = {
     speak: (text) => AudioManager.speak(text),
     stop: () => AudioManager.stopSpeech(),
+    preload: (orders) => AudioManager.preloadSession(orders),
   };
   game = new Game({ speaker, onChange: renderGame });
   UI.buildShelf((itemId) => {
     if (game) game.tapItem(itemId);
   });
-  bindTap('btn-start', (g) => {
-    if (!g.startSession()) return;
-    AudioManager.preloadSession(g.orders);
-  });
+  bindTap('btn-start', (g) => g.startSession());
   bindTap('customer-bubble', (g) => g.replayOrder());
   bindTap('btn-checkout', (g) => g.tapCheckout());
   document.getElementById('customer-bubble').addEventListener('keydown', (e) => {

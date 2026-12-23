@@ -42,3 +42,12 @@ function checkoutPhrases(rng) {
   const praise = pickOne(rng, PHRASES.praise);
   return [PHRASES.hereYouAre, PHRASES.thankYou, praise];
 }
+
+// 语音池：预载与语音覆盖收集共用同一份短语枚举，避免两处漂移
+function wrongHintTexts() {
+  return Object.keys(ITEMS).map((id) => PHRASES.wrongHint(ITEMS[id]));
+}
+
+function phrasePoolTexts() {
+  return [PHRASES.hereYouAre, PHRASES.thankYou].concat(PHRASES.praise);
+}

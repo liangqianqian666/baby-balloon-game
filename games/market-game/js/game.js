@@ -124,6 +124,7 @@ class Game {
     this.checkoutFeedback = [];
     this.cue = null;
     this.results = [];
+    if (this._speaker.preload) this._speaker.preload(this.orders);
     if (!this.setState(GameState.ORDER_INTRO)) return false;
     this._announceOrder();
     this._scheduleIntro();

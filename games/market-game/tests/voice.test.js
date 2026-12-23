@@ -27,12 +27,15 @@ test('预录音频 fetch 路径指向实际 phrases 目录', async () => {
   vm.runInContext(`
     fetch = (url) => {
       __requested.push(url);
-      if (url.endsWith('manifest.json')) return Promise.resolve({ ok: true, json: () => Promise.resolve(__manifest) });
+      if (url.indexOf('manifest.json') !== -1) return Promise.resolve({ ok: true, json: () => Promise.resolve(__manifest) });
       return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) });
     };
     AudioManager._getCtx = () => ({ decodeAudioData: (ab, res) => res({ duration: 0.1 }) });
   `, ctx);
   await vm.runInContext('AudioManager._getBuffer("Here you are!")', ctx);
+  const manifestPath = requested[0].split('?')[0];
+  assert.strictEqual(manifestPath, 'assets/voices/manifest.json');
+  assert.ok(fs.existsSync(path.join(root, manifestPath)), `manifest 路径不存在: ${manifestPath}`);
   const mp3 = requested.find((u) => u.endsWith('.mp3'));
   assert.ok(mp3, '应请求 mp3');
   assert.ok(fs.existsSync(path.join(root, mp3)), `mp3 路径不存在: ${mp3}`);

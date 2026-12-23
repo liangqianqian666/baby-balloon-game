@@ -13,11 +13,14 @@ function loadGameData() {
   for (const f of ['js/config.js', 'js/catalog.js', 'js/orders.js', 'js/audio.js']) {
     vm.runInContext(read(f), ctx);
   }
-  return vm.runInContext('({ CONFIG, ITEMS, ORDER_TEMPLATES, PHRASES, orderText, splitSentences })', ctx);
+  return vm.runInContext(
+    '({ CONFIG, ITEMS, ORDER_TEMPLATES, orderText, wrongHintTexts, phrasePoolTexts, splitSentences })',
+    ctx,
+  );
 }
 
 function collectTexts() {
-  const { CONFIG, ITEMS, ORDER_TEMPLATES, PHRASES, orderText, splitSentences } = loadGameData();
+  const { CONFIG, ITEMS, ORDER_TEMPLATES, orderText, wrongHintTexts, phrasePoolTexts, splitSentences } = loadGameData();
   const texts = new Set();
   const add = (t) => splitSentences(t).forEach((s) => texts.add(s));
   const range = CONFIG.qtyRange;
@@ -28,11 +31,9 @@ function collectTexts() {
         add(orderText({ lines: [{ itemId: id, qty }], template }));
       }
     }
-    add(PHRASES.wrongHint(ITEMS[id]));
   }
-  add(PHRASES.hereYouAre);
-  add(PHRASES.thankYou);
-  PHRASES.praise.forEach(add);
+  wrongHintTexts().forEach(add);
+  phrasePoolTexts().forEach(add);
   return texts;
 }
 

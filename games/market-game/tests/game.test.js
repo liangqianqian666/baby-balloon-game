@@ -48,8 +48,10 @@ function makeFakeScheduler() {
 function makeSpeaker() {
   return {
     spoken: [],
+    preloaded: [],
     stops: 0,
     speak(text) { this.spoken.push(text); },
+    preload(orders) { this.preloaded.push(clone(orders)); },
     stop() { this.stops += 1; },
   };
 }
@@ -105,6 +107,8 @@ test('最短链路：开始播报 → 点苹果入篮 → 结账反馈 → 约 1
 
   assert.strictEqual(game.startSession(), true);
   assert.strictEqual(game.state, 'order_intro');
+  assert.strictEqual(speaker.preloaded.length, 1);
+  assert.strictEqual(speaker.preloaded[0].length, 5);
   assert.strictEqual(speaker.spoken[0], 'I want one apple, please.');
   let snap = snapshotOf(game);
   assert.strictEqual(snap.orderText, 'I want one apple, please.');

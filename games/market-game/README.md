@@ -26,4 +26,4 @@ python3 -m http.server 8080
 ~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-voices.py
 ```
 
-依赖：ccmamaenglish 的 venv（`livekit-plugins-aliyun`）、`DASHSCOPE_API_KEY`（ccmamaenglish `.env`）、`ffmpeg`。句子清单由 `node tools/voice-texts.js --json` 从真实源码收集（当前 93 句）；增量生成、原子写入、清理过期 mp3，支持 `--force` / `--limit N`。
+依赖：ccmamaenglish 的 venv（`livekit-plugins-aliyun`）、`DASHSCOPE_API_KEY`（ccmamaenglish `.env`）、`ffmpeg`。句子清单由 `node tools/voice-texts.js --json` 从真实源码收集（当前 93 句）；增量生成、原子写入、清理过期 mp3，支持 `--force` / `--limit N`。manifest 有更新时请递增 `js/audio.js` 中 manifest URL 的 `?v=`。

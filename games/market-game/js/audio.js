@@ -59,7 +59,7 @@ const AudioManager = {
 
   _loadManifest() {
     if (this._manifestPromise) return this._manifestPromise;
-    this._manifestPromise = fetch('assets/voices/manifest.json')
+    this._manifestPromise = fetch('assets/voices/manifest.json?v=1')
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((m) => (this._manifest = m || {}))
       .catch(() => {
@@ -98,10 +98,8 @@ const AudioManager = {
     const texts = new Set();
     const add = (t) => splitSentences(t).forEach((s) => texts.add(s));
     (orders || []).forEach((order) => add(orderText(order)));
-    Object.keys(ITEMS).forEach((id) => add(PHRASES.wrongHint(ITEMS[id])));
-    add(PHRASES.hereYouAre);
-    add(PHRASES.thankYou);
-    PHRASES.praise.forEach(add);
+    wrongHintTexts().forEach(add);
+    phrasePoolTexts().forEach(add);
     texts.forEach((t) => { this._getBuffer(t); });
   },
 
@@ -129,7 +127,12 @@ const AudioManager = {
     if (token !== this._speakToken) return false;
     const ctx = this._getCtx();
     if (ctx.state !== 'running') { // iOS 除 suspended 外还会进入 interrupted（来电/切后台）
-      try { await ctx.resume(); } catch (e) {}
+      // resume 在后台可能一直挂起：限时等待，避免播报队列卡死
+      try {
+        const resumed = ctx.resume();
+        const ready = resumed && resumed.catch ? resumed.catch(() => {}) : Promise.resolve();
+        await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 500))]);
+      } catch (e) {}
       if (token !== this._speakToken) return false;
     }
     return new Promise((resolve) => {

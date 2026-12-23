@@ -35,11 +35,11 @@ games/market-game/
 |---|---|---|
 | config.js | 全部可调参数 | `CONFIG` |
 | catalog.js | 商品词条（id/en/plural/article/cn/display）、数词、订单句型、固定短语 | `ITEMS` `NUMBER_WORDS` `ORDER_TEMPLATES` `PHRASES` |
-| orders.js | 订单生成（`lines` 形状，随机源可注入、相邻不同商品）、订单句生成、结账短语 | `generateOrder` `generateSession` `orderText` `checkoutPhrases` |
+| orders.js | 订单生成（`lines` 形状，随机源可注入、相邻不同商品）、订单句生成、结账短语、语音池枚举 | `generateOrder` `generateSession` `orderText` `checkoutPhrases` `wrongHintTexts` `phrasePoolTexts` |
 | audio.js | 预录语音（manifest 查表 + 解码缓存、手势解锁、预载、打断）+ TTS 兜底 | `AudioManager` `splitSentences` |
 | game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、结果统计 | `GameState` `CueKind` `Game` |
 | ui.js | DOM 渲染垫片（只读快照）：气泡/坑位/结账按钮/反馈/温和提示/完成画面/动画线索 | `UI` |
-| main.js | 初始化、事件绑定（开始/货架/气泡重播/结账）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
+| main.js | 初始化、`AudioManager.init`、speaker（含 preload）接 Game、事件绑定（开始/货架/气泡重播/结账）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
 1. 加载：`DOMContentLoaded` → `UI.init` / `AudioManager.init`（手势解锁）→ `new Game({ speaker, onChange })` → 构建 8 商品货架 → 渲染开始画面

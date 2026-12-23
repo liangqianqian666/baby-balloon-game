@@ -78,3 +78,28 @@ test('BASE 中不存在的新页面不误报', () => {
   const r = run(dir, base);
   assert.strictEqual(r.code, 0, r.out);
 });
+
+test('既有页面新增 JS 资源并带 ?v 通过', () => {
+  const { repo, dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'b.js'), '2;\n');
+  fs.writeFileSync(
+    path.join(dir, 'index.html'),
+    '<script src="js/a.js?v=1"></script>\n<script src="js/b.js?v=1"></script>\n',
+  );
+  git(repo, ['add', '.']);
+  const r = run(dir, base);
+  assert.strictEqual(r.code, 0, r.out);
+});
+
+test('既有页面新增 JS 资源漏 ?v 失败', () => {
+  const { repo, dir, base } = makeRepo();
+  fs.writeFileSync(path.join(dir, 'js', 'b.js'), '2;\n');
+  fs.writeFileSync(
+    path.join(dir, 'index.html'),
+    '<script src="js/a.js?v=1"></script>\n<script src="js/b.js"></script>\n',
+  );
+  git(repo, ['add', '.']);
+  const r = run(dir, base);
+  assert.notStrictEqual(r.code, 0);
+  assert.match(r.out, /index\.html 缺少 js\/b\.js 的 \?v= 版本参数/);
+});

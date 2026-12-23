@@ -64,9 +64,10 @@ for (const asset of assets) {
     const before = version(baseHtml[f], asset);
     const after = version(headHtml[f], asset);
     if (f === 'index.html') {
-      if (before === null || after === null) {
+      // 新增资源（基准里没有）只要带上 ?v= 即可，无需递增
+      if (after === null) {
         failures.push(`index.html 缺少 ${asset} 的 ?v= 版本参数`);
-      } else if (!(after > before)) {
+      } else if (before !== null && !(after > before)) {
         failures.push(`改了 ${asset}，但 index.html 的 ${asset}?v 未递增（${before} → ${after}）`);
       }
     } else if (before !== null) {
