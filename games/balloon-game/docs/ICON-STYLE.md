@@ -9,7 +9,7 @@
   `viewBox="0 0 64 64"`，圆形徽章底 `r=29`（`#fff3c9` / `#e3f0ff` 交替），深蓝 `#133a73` 2.4px 描边，内部平涂图标。
 - `ui/*.svg`（home / shuffle / book / player / star / touch / mouse / close）：
   `viewBox="0 0 64 64"`，透明底，深蓝 3px 描边，平涂。
-- 站大厅卡片封面在 `shared/icons/balloon.svg`（同 64×64 规）。
+- 站大厅卡片封面在 `shared/icons/`（`balloon.svg` / `sentence.svg`，同 64×64 规）。
 
 ### 词条图 `assets/images/<tag>/<id>.svg`
 - **有实拍优先用实拍**（320×320 WebP，见 `VOCAB.md`）；没有实拍才用 SVG。

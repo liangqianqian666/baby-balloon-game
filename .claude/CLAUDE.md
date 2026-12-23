@@ -4,7 +4,7 @@
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 家长账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
 - **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 隐藏，带 utm + GoatCounter 事件）；只放大厅/家长面板/结算，不放幼儿主画面
-- 当前游戏：`games/balloon-game/`（气球戳单词）；新游戏并列 `games/<game>/`
+- 当前游戏：`games/balloon-game/`（气球戳单词）· `games/sentence-game/`（句型拼图，词库快照自气球词库）；新游戏并列 `games/<game>/`
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
@@ -36,7 +36,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ## 文件结构
 ```
 index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
-shared/            — promo.js 推广位 · brand/ 品牌图
+shared/            — promo.js 推广位 · brand/ 品牌图 · icons/ 大厅卡片封面
 games/balloon-game/
   index.html / parent.html / stats.html     — 游戏主页 / 家长面板 / 统计面板
   style.css
@@ -47,6 +47,11 @@ games/balloon-game/
   assets/brand/    — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
   tools/           — gen-voices.py（CosyVoice 语音生成）· voice-texts.js · check-versions.js · check-syntax-compat.js · preview.js
   tests/ · ARCHITECT.md · REFACTORING_TODO.md
+games/sentence-game/
+  index.html / style.css                    — 首页(难度/档案) → 游戏(骨架+词块) → 结算层(挂推广位)
+  js/              — config · words(词库快照) · sentences · rounds · state · progress · audio · ui · main
+  assets/          — voices/ 预录 mp3 · images/ 词条 SVG（拷自气球）· icons/ui 品牌图标 · brand/
+  tools/ · tests/ · ARCHITECT.md · REFACTORING_TODO.md · README.md（含 ?words= 协议）
 .claude/ · GLOSSARY.md · specs/ · docs/agents/   — 站点规则 / 跨游戏词汇领域 / 规格 / 流程
 ```
 

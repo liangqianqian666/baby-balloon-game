@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sentence Puzzle! 🧩</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <title>Sentence Puzzle!</title>
+  <link rel="stylesheet" href="style.css?v=3">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -49,7 +49,7 @@
       </header>
       <div class="brand-bar">
         <div class="brand-pill">
-          <span class="brand-pill-label">👤 玩家</span>
+          <span class="brand-pill-label"><img class="pill-icon" src="assets/icons/ui/player.svg" alt=""> 玩家</span>
           <span id="profile-list"></span>
         </div>
       </div>
@@ -62,7 +62,7 @@
   <!-- 游戏画面：句子骨架 + 候选词块 -->
   <div id="play-screen" class="screen" hidden>
     <div class="play-top">
-      <button id="btn-home" class="icon-btn" type="button" aria-label="回首页">🏠</button>
+      <button id="btn-home" class="icon-btn" type="button" aria-label="回首页"><img src="assets/icons/ui/home.svg" alt=""></button>
       <div id="progress" class="progress-pill">1 / 6</div>
     </div>
     <div id="sentence-frame" class="frame-card"></div>
@@ -72,7 +72,7 @@
   <!-- 结算层 -->
   <div id="settle-screen" class="screen" hidden>
     <div class="settle-card">
-      <h2 class="settle-title">Well done! 🎉</h2>
+      <h2 class="settle-title">Well done!</h2>
       <p class="settle-sub">This round:</p>
       <ul id="settle-list" class="settle-list"></ul>
       <div data-promo="sentence_parent"></div>

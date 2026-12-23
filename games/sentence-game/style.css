@@ -127,7 +127,17 @@ body {
 }
 
 .brand-pill-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--muted);
+}
+
+.pill-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
 }
 
 #profile-list {
@@ -237,13 +247,22 @@ body {
 .icon-btn {
   width: 48px;
   height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border-radius: 50%;
   border: 3px solid var(--navy);
   background: var(--paper);
-  font-size: 22px;
   line-height: 1;
   box-shadow: 0 4px 0 var(--navy-shadow);
   cursor: pointer;
+}
+
+.icon-btn img {
+  width: 30px;
+  height: 30px;
+  display: block;
 }
 
 .icon-btn:active {

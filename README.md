@@ -9,13 +9,15 @@ CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习
 | 游戏 | 说明 |
 |---|---|
 | 🎈 [Pop the Balloon!](games/balloon-game/) | 摄像头举手 / 鼠标 / 手指戳气球学英语单词（36 专题 · 491 词） |
+| 🧩 [Sentence Puzzle!](games/sentence-game/) | 点词块拼句子 · 1 槽 / 2 槽两档难度 · 听整句（66 词） |
 
 ## 目录结构
 
 ```
 index.html          免费游戏大厅（游戏卡片 + CCmama 推广位）
-shared/             跨游戏共享：promo.js 推广位、brand/ 品牌图
-games/balloon-game/ 气球游戏（自包含：页面/JS/资源/工具/测试/文档）
+shared/             跨游戏共享：promo.js 推广位、brand/ 品牌图、icons/ 大厅卡片封面
+games/balloon-game/  气球游戏（自包含：页面/JS/资源/工具/测试/文档）
+games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/测试/文档）
 .github/workflows/  CI（游戏检查）+ GitHub Pages 部署
 tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后打 tag）
 ```
@@ -26,7 +28,7 @@ tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后�
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/balloon-game/>（直开游戏）。
+浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/balloon-game/>（气球）/ <http://localhost:8080/games/sentence-game/>（句型拼图）。
 > 摄像头必须走 localhost / HTTPS。
 
 ## CCmama 推广位
@@ -35,7 +37,7 @@ python3 -m http.server 8080
 
 ## 开发与发布流程
 
-- 详见 `.claude/CLAUDE.md`；游戏架构见 `games/balloon-game/ARCHITECT.md`
+- 详见 `.claude/CLAUDE.md`；各游戏架构见 `games/<game>/ARCHITECT.md`
 - 改：`dev` 分支；改了游戏 JS/style 把该游戏 `index.html` 对应 `?v=N` +1
 - 试：`git push staging dev:main` → 预览站 <https://liangqianqian666.github.io/baby-balloon-game-dev/>
 - 发：PR `dev → main` 合并后自动部署；`tools/release.sh vX.Y.Z` 打 tag（含 fetch/push 重试与 main 一致性校验）

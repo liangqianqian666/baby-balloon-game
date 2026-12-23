@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sentence Puzzle!">
+  <g stroke="#133a73" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="6" y="9" width="52" height="46" rx="11" fill="#fffdf8"/>
+    <rect x="13" y="17" width="13" height="13" rx="3.5" fill="#f5a65b"/>
+    <rect x="30" y="17" width="13" height="13" rx="3.5" fill="#fbe08a" stroke-dasharray="3.2 3"/>
+    <path d="M36.5 21 V26 M34 23.5 H39" fill="none" stroke-width="2.2"/>
+    <path d="M15 42 H33" fill="none" stroke-width="3"/>
+    <path d="M38 42 H49" fill="none" stroke-width="3"/>
+  </g>
+</svg>
