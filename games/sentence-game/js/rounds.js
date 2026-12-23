@@ -21,25 +21,79 @@ function templatesForMode(mode) {
   return Object.keys(TEMPLATES).filter((tid) => TEMPLATES[tid].mode === mode);
 }
 
-function buildItem(templateId, rng) {
+// 槽位的静态候选池（配对上游槽位只保留有配对的词条）
+function slotPool(slotKey, tpl) {
+  const slot = tpl.slots[slotKey];
+  let pool = SLOT_DOMAINS[slot.domain] || [];
+  if (slot.pairWith) pool = pool.filter((id) => pairValues(id).length > 0);
+  return pool;
+}
+
+// 本槽位要优先放进候选的词条：域内优先词 + 能配到优先词的配对上游基词
+function preferredForSlot(slotKey, tpl, pool, preferred) {
+  const pref = preferred || [];
+  const pre = [];
+  pool.forEach((id) => { if (pref.indexOf(id) >= 0) pre.push(id); });
+  Object.keys(tpl.slots).forEach((k) => {
+    if (tpl.slots[k].pairedBy !== slotKey) return;
+    const depDomain = SLOT_DOMAINS[tpl.slots[k].domain] || [];
+    const wants = pref.filter((id) => depDomain.indexOf(id) >= 0);
+    pool.forEach((base) => {
+      if (pre.indexOf(base) >= 0) return;
+      const pairs = pairValues(base);
+      if (wants.some((id) => pairs.indexOf(id) >= 0)) pre.push(base);
+    });
+  });
+  return pre;
+}
+
+// 优先词排在前面，剩余候选从池里随机补满
+function takeWithPriority(pool, priority, count, rng) {
+  const pre = [];
+  (priority || []).forEach((id) => {
+    if (pool.indexOf(id) >= 0 && pre.indexOf(id) < 0 && pre.length < count) pre.push(id);
+  });
+  if (pre.length >= count) return pre;
+  const rest = pool.filter((id) => pre.indexOf(id) < 0);
+  return pre.concat(sampleDistinct(rest, count - pre.length, rng));
+}
+
+// 句型是否涉及任一优先词（静态候选池口径：配不上的词/颜色不算）
+function templateMatchesPreferred(tid, preferred) {
+  if (!preferred || !preferred.length) return false;
+  const tpl = TEMPLATES[tid];
+  return Object.keys(tpl.slots).some((slotKey) => {
+    const slot = tpl.slots[slotKey];
+    if (slot.pairedBy) {
+      const basePool = slotPool(slot.pairedBy, tpl);
+      return preferred.some((id) => basePool.some((base) => pairValues(base).indexOf(id) >= 0));
+    }
+    const pool = slotPool(slotKey, tpl);
+    return preferred.some((id) => pool.indexOf(id) >= 0);
+  });
+}
+
+function buildItem(templateId, rng, preferred) {
   const tpl = TEMPLATES[templateId];
   const options = {};
   Object.keys(tpl.slots).forEach((key) => {
     const slot = tpl.slots[key];
     if (slot.pairedBy) { options[key] = []; return; } // 运行时按上游已选值从配对表抽
-    let pool = SLOT_DOMAINS[slot.domain] || [];
-    if (slot.pairWith) pool = pool.filter((id) => pairValues(id).length > 0);
-    options[key] = sampleDistinct(pool, CONFIG.optionsPerSlot, rng);
+    const pool = slotPool(key, tpl);
+    const priority = preferredForSlot(key, tpl, pool, preferred);
+    options[key] = takeWithPriority(pool, priority, CONFIG.optionsPerSlot, rng);
   });
   return { templateId, options };
 }
 
-// 某槽位的候选词块：普通槽位用题目预抽的；pairedBy 槽位按上游已选值从配对表抽样
-function slotOptionsFor(item, picks, slotKey, rng) {
+// 某槽位的候选词块：普通槽位用题目预抽的；pairedBy 槽位按上游已选值从配对表抽样（优先词在前）
+function slotOptionsFor(item, picks, slotKey, rng, preferred) {
   const tpl = TEMPLATES[item.templateId];
   const slot = tpl.slots[slotKey];
   if (slot && slot.pairedBy) {
-    return sampleDistinct(pairValues((picks || {})[slot.pairedBy]), CONFIG.optionsPerSlot, rng);
+    const pool = pairValues((picks || {})[slot.pairedBy]);
+    const priority = (preferred || []).filter((id) => pool.indexOf(id) >= 0);
+    return takeWithPriority(pool, priority, CONFIG.optionsPerSlot, rng);
   }
   return (item.options && item.options[slotKey]) || [];
 }
@@ -51,9 +105,15 @@ function sameOptions(a, b) {
   return ka.every((k) => a.options[k].slice().sort().join(',') === b.options[k].slice().sort().join(','));
 }
 
-// 一局的句型顺序：先随机排一遍所有句型（保证每局都混合到），余下随机补，且不连续重复
-function templateSequence(tids, rng) {
-  const seq = sampleDistinct(tids, Math.min(tids.length, CONFIG.roundLength), rng);
+// 一局的句型顺序：涉及优先词的句型排最前，其余随机排一遍（保证每局都混合到），余下随机补，且不连续重复
+function templateSequence(tids, rng, preferred) {
+  const matched = tids.filter((tid) => templateMatchesPreferred(tid, preferred));
+  const rest = tids.filter((tid) => matched.indexOf(tid) < 0);
+  const cap = Math.min(tids.length, CONFIG.roundLength);
+  let seq = sampleDistinct(matched, Math.min(matched.length, cap), rng);
+  if (seq.length < cap) {
+    seq = seq.concat(sampleDistinct(rest, Math.min(rest.length, cap - seq.length), rng));
+  }
   while (seq.length < CONFIG.roundLength) {
     let tid = pickFrom(tids, rng);
     if (tids.length > 1 && tid === seq[seq.length - 1]) {
@@ -64,15 +124,15 @@ function templateSequence(tids, rng) {
   return seq;
 }
 
-// 出题：一局 roundLength 句；候选集合避免与上一题完全相同
-function buildRound(mode, rng) {
+// 出题：一局 roundLength 句；优先词（?words=）优先句型与候选词块；候选集合避免与上一题完全相同
+function buildRound(mode, rng, preferred) {
   const tids = templatesForMode(mode);
   if (!tids.length) throw new Error('no templates for mode: ' + mode);
   const items = [];
-  templateSequence(tids, rng).forEach((tid) => {
-    let item = buildItem(tid, rng);
+  templateSequence(tids, rng, preferred).forEach((tid) => {
+    let item = buildItem(tid, rng, preferred);
     for (let tries = 0; tries < 16 && items.length && sameOptions(items[items.length - 1], item); tries++) {
-      item = buildItem(tid, rng);
+      item = buildItem(tid, rng, preferred);
     }
     items.push(item);
   });

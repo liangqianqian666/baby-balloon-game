@@ -96,3 +96,27 @@ const COLOR_FRUIT_PAIRS = {
   blue: ['blueberry'],
   brown: ['coconut', 'kiwi'],
 };
+
+// ?words= 词条解析：逗号分隔、URL 解码、去空白、大小写不敏感
+// 先按词条 id 精确匹配，再按 en 唯一匹配；未知 / 歧义 / 空 token 忽略
+function parseWords(raw) {
+  if (!raw) return [];
+  const ids = Object.keys(WORDS);
+  const out = [];
+  String(raw).split(',').forEach((piece) => {
+    let token = piece.trim();
+    if (!token) return;
+    try { token = decodeURIComponent(token); } catch (e) { return; }
+    token = token.trim().toLowerCase();
+    if (!token) return;
+    let id = null;
+    if (Object.prototype.hasOwnProperty.call(WORDS, token)) {
+      id = token;
+    } else {
+      const hits = ids.filter((k) => String(WORDS[k].en || '').toLowerCase() === token);
+      if (hits.length === 1) id = hits[0];
+    }
+    if (id && out.indexOf(id) < 0) out.push(id);
+  });
+  return out;
+}

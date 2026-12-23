@@ -1,11 +1,13 @@
 // state.js — 一局的会话状态（数据转换 + 注入的 rng；不碰 DOM / 计时器）
 
 const SentenceSession = {
-  create(mode, rng) {
+  create(mode, rng, preferred) {
+    const pref = (preferred || []).slice();
     return {
       mode,
       rng,
-      items: buildRound(mode, rng),
+      preferred: pref,  // ?words= 优先词条 id（空表 = 无偏好）
+      items: buildRound(mode, rng, pref),
       index: 0,
       picks: {},        // 当前题已填的槽位：{ [slotKey]: wordId }
       optionsCache: {}, // 依赖上游槽位的候选（如选定颜色后的水果），选定后抽样一次缓存
@@ -58,7 +60,7 @@ const SentenceSession = {
     const item = this.current(session);
     if (!item) return [];
     if (!session.optionsCache[slotKey]) {
-      session.optionsCache[slotKey] = slotOptionsFor(item, session.picks, slotKey, session.rng);
+      session.optionsCache[slotKey] = slotOptionsFor(item, session.picks, slotKey, session.rng, session.preferred);
     }
     return session.optionsCache[slotKey];
   },

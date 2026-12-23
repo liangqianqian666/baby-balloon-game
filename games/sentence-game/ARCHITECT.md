@@ -29,9 +29,9 @@ games/sentence-game/
 | 文件 | 职责 | 全局导出 |
 |---|---|---|
 | config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
-| words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段） | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` |
+| words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段）+ `?words=` 解析 | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` `parseWords` |
 | sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `pairValues` `comboAllowed` `buildSentence` `optionPools` `enumerateSentences` `possibleSentences` |
-| rounds.js | 一局出题抽样 + 配对槽位候选 | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions`） |
+| rounds.js | 一局出题抽样 + 配对槽位候选 + 优先词加权 | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions` `templateSequence` `slotPool` `preferredForSlot` `takeWithPriority` `templateMatchesPreferred`） |
 | state.js | 会话状态转换 | `SentenceSession` |
 | audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
 | ui.js | DOM 渲染与事件 | `UI` |
@@ -44,6 +44,6 @@ games/sentence-game/
 4. 6 句完 → `finishRound` 结算层；点已填槽 `tapSlot` 换词；🏠 `goHome`
 
 ## 数据流
-- 出题：`buildRound(mode, rng)` → `{ templateId, options: { [slotKey]: [wordId×3] } }` × 6；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
+- 出题：`buildRound(mode, rng, preferred)` → `{ templateId, options: { [slotKey]: [wordId×3] } }` × 6；`preferred` 来自 `parseWords(?words=)`，优先句型排前并占对应槽位候选（`pairedBy` 槽位运行时同样优先）；空/无效时与不传一致；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
 - 句子：`buildSentence(templateId, picks)` → `{ text, parts }`；槽位形态可跨槽取值（`countBy` → `counted` 看数字槽定单复数）；语音收集同源 `enumerateSentences`
 - 语音：句子/单词 → `manifest.json` 查文件 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis

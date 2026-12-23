@@ -11,6 +11,7 @@ document.addEventListener('touchmove', (e) => {
 
 let session = null;
 let advanceTimer = null;
+let preferredWords = []; // ?words= 解析出的优先词条（URL 解码交给 URLSearchParams，parseWords 仍容错编码）
 
 function clearAdvanceTimer() {
   if (advanceTimer) {
@@ -100,7 +101,7 @@ function finishRound() {
 function startRound(mode) {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
-  session = SentenceSession.create(mode, Math.random);
+  session = SentenceSession.create(mode, Math.random, preferredWords);
   UI.show('play');
   renderPlay();
   AudioManager.preloadRound(session.items);
@@ -114,6 +115,7 @@ function goHome() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  preferredWords = parseWords(new URLSearchParams(location.search).get('words') || '');
   UI.init();
   AudioManager.init();
   UI.renderModes(startRound);
