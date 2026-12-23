@@ -18,6 +18,36 @@ const UI = {
     this.els.btnSettleHome = document.getElementById('btn-settle-home');
   },
 
+  // 录一句：绑定按钮事件 + 按 VoiceRecord.describe 的展示模型套用 DOM
+  initRecord(handlers) {
+    this.els.recordBar = document.getElementById('record-bar');
+    this.els.btnRecord = document.getElementById('btn-record');
+    this.els.recordLabel = document.getElementById('record-label');
+    this.els.recordActions = document.getElementById('record-actions');
+    this.els.btnPlayMine = document.getElementById('btn-play-mine');
+    this.els.btnRecordAgain = document.getElementById('btn-record-again');
+    this.els.recordHint = document.getElementById('record-hint');
+    if (!this.els.recordBar) return;
+    this.els.btnRecord.addEventListener('click', () => handlers.onTap());
+    this.els.btnPlayMine.addEventListener('click', () => handlers.onPlay());
+    this.els.btnRecordAgain.addEventListener('click', () => handlers.onAgain());
+  },
+
+  renderRecord(view) {
+    const bar = this.els.recordBar;
+    if (!bar) return;
+    if (!view || !view.show) { bar.hidden = true; return; }
+    bar.hidden = false;
+    this.els.btnRecord.hidden = !view.main;
+    this.els.btnRecord.disabled = !!view.mainDisabled;
+    this.els.btnRecord.classList.toggle('recording', !!view.recording);
+    if (view.main) this.els.recordLabel.textContent = view.label || '录一句';
+    this.els.btnRecord.setAttribute('aria-label', view.recording ? '停止录音' : '录一句');
+    this.els.recordActions.hidden = !view.actions;
+    this.els.recordHint.hidden = !view.hint;
+    this.els.recordHint.textContent = view.hint || '';
+  },
+
   show(name) {
     this.els.home.hidden = name !== 'home';
     this.els.play.hidden = name !== 'play';
