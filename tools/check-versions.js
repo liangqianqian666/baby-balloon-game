@@ -41,18 +41,39 @@ const version = (html, asset) => {
   return m ? parseInt(m[1], 10) : null;
 };
 
-const baseHtml = git(`show ${base}:index.html`);
-const headHtml = fs.readFileSync('index.html', 'utf8');
+// 只看受跟踪的根目录 html（排除 _preview.html 等生成文件）
+const htmlFiles = git("ls-files '*.html'").split('\n').filter((f) => f && !f.includes('/'));
+const headHtml = {};
+const baseHtml = {};
+for (const f of htmlFiles) {
+  headHtml[f] = fs.readFileSync(f, 'utf8');
+  try {
+    baseHtml[f] = git(`show ${base}:${f}`);
+  } catch (e) {
+    baseHtml[f] = '';
+  }
+}
 const failures = [];
 
 const assets = changed.filter((f) => /^js\/[^/]+\.js$/.test(f) || f === 'style.css');
 for (const asset of assets) {
-  const before = version(baseHtml, asset);
-  const after = version(headHtml, asset);
-  if (before === null || after === null) {
-    failures.push(`index.html 缺少 ${asset} 的 ?v= 版本参数`);
-  } else if (!(after > before)) {
-    failures.push(`改了 ${asset}，但 index.html 的 ${asset}?v 未递增（${before} → ${after}）`);
+  for (const f of htmlFiles) {
+    const before = version(baseHtml[f], asset);
+    const after = version(headHtml[f], asset);
+    if (f === 'index.html') {
+      if (before === null || after === null) {
+        failures.push(`index.html 缺少 ${asset} 的 ?v= 版本参数`);
+      } else if (!(after > before)) {
+        failures.push(`改了 ${asset}，但 index.html 的 ${asset}?v 未递增（${before} → ${after}）`);
+      }
+    } else if (before !== null) {
+      // 其他页面（如 parent.html）引用过的资源也要同步递增，否则真机吃旧缓存
+      if (after === null) {
+        failures.push(`${f} 缺少 ${asset} 的 ?v= 版本参数`);
+      } else if (!(after > before)) {
+        failures.push(`改了 ${asset}，但 ${f} 的 ${asset}?v 未递增（${before} → ${after}）`);
+      }
+    }
   }
 }
 

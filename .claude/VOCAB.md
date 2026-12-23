@@ -3,9 +3,11 @@
 > 「组内统一画风」的落地流程；改词库前先读这里。
 
 ## 分组
-- 先补全常用词，再出图；新词禁止与既有专题重复 id 或同义图（`orange` 历史白名单除外）。
+- 先补全常用词，再出图；新词禁止与既有专题重复 id 或同义图（`orange` 历史白名单除外）；同组内 `display` 不能重复。
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
 - 新专题必须同步：`LEVELS`、`LEVEL_CATEGORIES`、`WORD_CN` 三处，缺一 `tests/levels.test.js` 会挂。
+- 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
+- 新词先用 emoji 占位时，把混排的 svg/photo 组加进 `tests/levels.test.js` 的 `STYLE_PENDING`；换完图移除。
 
 ## 组内统一画风（每组只选一种）
 | 风格 | 适用 | 规格 |

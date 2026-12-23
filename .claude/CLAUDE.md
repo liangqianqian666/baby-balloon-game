@@ -16,6 +16,7 @@
 - **main** = 线上，永远可玩；只接受 dev 合入，禁止直推
 - **dev** = 日常累积，允许随时坏；本地自测 `python3 -m http.server`（localhost 可用摄像头）
 - **feat/xxx** = 单功能/修复，自测通过后合入 dev
+- **并行会话**：各用 `git worktree`（避免共用工作区混改 `main.js`/`index.html`/`style.css`/`ARCHITECT.md`）
 - 发布：GitHub 开 PR（dev → main）→ Merge → 本地 `git checkout main && git pull && git tag vX.Y.Z && git push --tags`（main 有 Ruleset 禁直推）
 - 版本号（简化 semver）：Z+1 = bug 修复/微调（默认）；Y+1 = 新功能/新专题/新关卡；X 保持 0，用户规模起来再谈 1.0
 - 发布前冒烟：鼠标进一关 → 答对/答错 → 通关 → 摄像头模式 → 刷新后学习数据仍在
@@ -47,7 +48,7 @@ js/
 assets/images/      — 图片资源（SVG + 实拍照片，按专题分文件夹）
 assets/voices/      — 预录语音 mp3（manifest.json + phrases/）
 assets/brand/       — CCmama 徽章 + 字标（裁自 ccmamaenglish web/h5/assets/）
-tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js
+tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集、check-versions.js 版本检查、check-syntax-compat.js iOS 兼容、preview.js 词库预览
 ```
 
 ## 视觉与品牌
@@ -56,7 +57,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 - `assets/brand/ccmama-emblem.png` / `ccmama-wordmark.png` 源头在 ccmamaenglish，更新时从那边重新裁取
 
 ## 关键设计决策
-- 生词/熟词配比：40% 新词 + 40% 复习 + 20% 已掌握
+- 生词/熟词配比：40% 新词 + 40% 复习（reviewing+mastered 同池）+ 20% 兜底（`newItemRatio`/`reviewItemRatio`）；今日推荐另见 `CONFIG.today`
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
 - 图片来源：手绘 SVG / emoji / 实拍照片（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）
 - 语音：游戏语句全部预录 mp3（macOS say 生成，`node tools/gen-voices.js` 重生成），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
@@ -70,7 +71,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
 - **版本缓存**：每次改动 JS 文件 / style.css 后，index.html 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地跑 `BASE=origin/main node tools/check-versions.js`）
-- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）
+- **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + 跑单测）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
 

@@ -7,6 +7,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'js/spaced-rep.js'), 'utf8');
+const levelsSrc = fs.readFileSync(path.join(root, 'js/levels.js'), 'utf8');
 
 function initWith(data) {
   const store = { 'balloon-learning-data-default': JSON.stringify(data) };
@@ -23,6 +24,27 @@ function initWith(data) {
   return JSON.parse(store['balloon-learning-data-default']);
 }
 
+test('迁移表与 LEVELS 一致（旧 key 已删、目标组存在、MOVED 的 id 在目标组内）', () => {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(levelsSrc, ctx);
+  vm.runInContext(src, ctx);
+  const LEVELS = JSON.parse(vm.runInContext('JSON.stringify(LEVELS)', ctx));
+  const MERGED = vm.runInContext('LEGACY_LEVEL_KEYS', ctx);
+  const MOVED = vm.runInContext('LEGACY_MOVED_ITEMS', ctx);
+  const bad = [];
+  for (const [oldKey, newKey] of Object.entries(MERGED)) {
+    if (LEVELS[oldKey]) bad.push(`旧 key 仍在 LEVELS: ${oldKey}`);
+    if (!LEVELS[newKey]) bad.push(`合并目标不存在: ${newKey}`);
+  }
+  for (const [newKey, ids] of Object.entries(MOVED)) {
+    const level = LEVELS[newKey];
+    if (!level) { bad.push(`拆分目标不存在: ${newKey}`); continue; }
+    const have = new Set(level.items.map(it => it.id));
+    for (const id of ids) if (!have.has(id)) bad.push(`${newKey} 不含迁移 id: ${id}`);
+  }
+  assert.deepStrictEqual(bad, []);
+});
 test('daily/furniture 进度并入 home 并删除旧 key', () => {
   const saved = initWith({
     daily: { bed: { correct: 5, wrong: 1, lastSeen: 100, streak: 5 } },

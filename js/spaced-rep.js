@@ -1,5 +1,13 @@
 // spaced-rep.js — 艾宾浩斯间隔重复模块
 
+// 分组调整迁移表：改词库分组（合并/拆分专题）必须同步这里，tests/spaced-rep.test.js 校验与 LEVELS 一致
+const LEGACY_LEVEL_KEYS = { daily: 'home', furniture: 'home', weatherdays: 'weather' };
+const LEGACY_MOVED_ITEMS = {
+  body2: ['knee', 'back', 'eyebrow', 'nail', 'thigh', 'calf', 'palm', 'back of hand', 'wrist', 'elbow', 'ankle', 'cheek', 'chin', 'forehead'],
+  community2: ['astronaut', 'artist', 'singer', 'scientist', 'construction worker', 'mechanic', 'dancer', 'hairdresser', 'librarian', 'magician', 'actor', 'engineer', 'athlete'],
+  insects: ['butterfly', 'bee', 'ladybug', 'snail'],
+};
+
 const SpacedRep = {
   _data: {},  // { [levelKey]: { [itemId]: { correct, wrong, lastSeen, streak } } }
 
@@ -18,17 +26,11 @@ const SpacedRep = {
 
   // 分组调整后的旧进度迁移：整组合并 + 拆分组 item 移动，避免孤儿数据
   _migrateMergedLevels() {
-    const MERGED = { daily: 'home', furniture: 'home', weatherdays: 'weather' };
-    const MOVED = {
-      body2: ['knee', 'back', 'eyebrow', 'nail', 'thigh', 'calf', 'palm', 'back of hand', 'wrist', 'elbow', 'ankle', 'cheek', 'chin', 'forehead'],
-      community2: ['astronaut', 'artist', 'singer', 'scientist', 'construction worker', 'mechanic', 'dancer', 'hairdresser', 'librarian', 'magician', 'actor', 'engineer', 'athlete'],
-      insects: ['butterfly', 'bee', 'ladybug', 'snail'],
-    };
     let changed = false;
-    Object.keys(MERGED).forEach(oldKey => {
+    Object.keys(LEGACY_LEVEL_KEYS).forEach(oldKey => {
       const oldData = this._data[oldKey];
       if (!oldData) return;
-      const target = this._data[MERGED[oldKey]] || (this._data[MERGED[oldKey]] = {});
+      const target = this._data[LEGACY_LEVEL_KEYS[oldKey]] || (this._data[LEGACY_LEVEL_KEYS[oldKey]] = {});
       Object.keys(oldData).forEach(id => {
         const o = oldData[id];
         const t = target[id];
@@ -41,8 +43,8 @@ const SpacedRep = {
       delete this._data[oldKey];
       changed = true;
     });
-    Object.keys(MOVED).forEach(newKey => {
-      MOVED[newKey].forEach(id => {
+    Object.keys(LEGACY_MOVED_ITEMS).forEach(newKey => {
+      LEGACY_MOVED_ITEMS[newKey].forEach(id => {
         Object.keys(this._data).forEach(oldKey => {
           if (oldKey === newKey || !this._data[oldKey]) return;
           const entry = this._data[oldKey][id];

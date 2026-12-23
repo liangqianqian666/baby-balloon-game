@@ -1,0 +1,14 @@
+#!/bin/sh
+# 提交前快检（~0.3s）：暂存区 JS 语法 + 单测；CI check.yml 仍是最终兜底
+set -e
+tmp="${TMPDIR:-/tmp}/precommit-$$.js"
+trap 'rm -f "$tmp"' EXIT
+for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.js$' || true); do
+  git show ":$f" > "$tmp"
+  if ! node --check "$tmp" 2>/dev/null; then
+    echo "❌ pre-commit: 暂存区 $f 语法错误"
+    node --check "$tmp" || true
+    exit 1
+  fi
+done
+node --test tests/*.test.js >/dev/null 2>&1 || { node --test tests/*.test.js; exit 1; }
