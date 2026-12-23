@@ -68,6 +68,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 ## 开发规范
 - **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
+- **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
 - **版本缓存**：每次改动 JS 文件 / style.css 后，index.html 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地跑 `BASE=origin/main node tools/check-versions.js`）
 - **自动检查**：`node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 同步运行）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）

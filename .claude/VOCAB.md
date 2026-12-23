@@ -26,7 +26,7 @@
 - 出完让用户把图片目录路径发来即可。
 
 ## 接入 checklist
-1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方），接入 `levels.js` 的 `display`（`.webp` 路径）
+1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方；依赖 `cwebp` = `brew install webp`，sips/ffmpeg 写不了 WebP），接入 `levels.js` 的 `display`（`.webp` 路径）
 2. 删旧 SVG / 不再引用的资源
 3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
 4. `node tools/gen-voices.js` 重生成语音（新词 ~4 句/词，注意耗时）
