@@ -10,21 +10,23 @@ games/market-game/
 │   ├── config.js                # 可调参数
 │   ├── catalog.js               # 商品目录 ITEMS · 数词 · 订单句型 · 固定短语（纯数据）
 │   ├── orders.js                # 订单生成（随机源可注入）· 订单句生成 · 结账短语（纯函数）
-│   ├── game.js                  # GameState 转换表 + Game 状态机逻辑（5 单/局，注入 rng/scheduler/speaker，无 DOM）
+│   ├── audio.js                 # AudioManager：预录 mp3（manifest + Web Audio 解码缓存）· TTS 兜底 · 手势解锁 · 预载/打断
+│   ├── game.js                  # GameState 转换表 + Game 状态机逻辑（5 单/局，注入 rng/scheduler/speaker/onChange，无 DOM）
 │   ├── ui.js                    # UI DOM 渲染垫片（只读快照）：气泡/坑位/提示/反馈/动画线索
-│   └── main.js                  # 入口胶水：初始化、事件绑定、pagehide 清理
-├── tools/                        # check-versions.js · check-syntax-compat.js（自包含副本）
+│   └── main.js                  # 入口胶水：初始化、AudioManager 接入 speaker、事件绑定、pagehide 清理
+├── tools/                        # voice-texts.js（收集句子）· gen-voices.py（CosyVoice 生成）· check-versions · check-syntax-compat
 ├── assets/
 │   ├── brand/                    # CCmama 徽章 + 字标（自包含副本）
-│   └── images/                   # items/ 商品 SVG · customers/ 动物顾客 SVG
-├── tests/                        # catalog · orders · game · syntax-compat · check-versions 单测（load.js 共用 vm 加载器）
+│   ├── images/                   # items/ 商品 SVG · customers/ 动物顾客 SVG
+│   └── voices/                   # manifest.json + phrases/*.mp3（全预录，CosyVoice longshanshan_v3）
+├── tests/                        # catalog · orders · game · voice · syntax-compat · check-versions 单测（load.js 共用 vm 加载器）
 └── SPEC.md / README.md
 ```
 
 ## 架构模式
 - **分层 + 单向数据流**：数据层（config/catalog/orders）→ 逻辑层（Game 状态机）→ 渲染层（UI 只读快照写 DOM）→ main 胶水；渲染层永不写回状态
 - **显式状态机**：`IDLE → ORDER_INTRO → PICKING → READY → CHECKOUT →（下一单 ORDER_INTRO | COMPLETE）`（任意状态可回 IDLE）；`setState` 按转换表校验，非法转换拦截并返回 false；`orderId` 代际守卫拦截过期回调，托管定时器在切单/回首页/销毁时清空
-- **依赖注入**：`Game` 接收 `rng` / `scheduler` / `speaker` / `onChange`；`scheduler` 默认全局定时器，`speaker` 默认静音占位（ticket 04 接入预录语音），`onChange` 驱动 main 重渲染；测试注入假定时器与假语音断言「该说什么/被停止」，无真实等待
+- **依赖注入**：`Game` 接收 `rng` / `scheduler` / `speaker` / `onChange`；`scheduler` 默认全局定时器，`speaker` 由 main 接到 `AudioManager`（`speak` / `stopSpeech`），`onChange` 驱动 main 重渲染；测试注入假定时器与假语音断言「该说什么/被停止」，无真实等待
 - **可测纯逻辑**：catalog/orders/game 顶层不碰 DOM；测试在 Node `vm` 里加载真实源码，经公共动作/快照断言
 - **真机兜底**：首页自带启动错误层；iOS 禁用语法由 `tools/check-syntax-compat.js`（+ pre-commit 守卫测试）守护；资源引用带 `?v=N`
 
@@ -34,20 +36,22 @@ games/market-game/
 | config.js | 全部可调参数 | `CONFIG` |
 | catalog.js | 商品词条（id/en/plural/article/cn/display）、数词、订单句型、固定短语 | `ITEMS` `NUMBER_WORDS` `ORDER_TEMPLATES` `PHRASES` |
 | orders.js | 订单生成（`lines` 形状，随机源可注入、相邻不同商品）、订单句生成、结账短语 | `generateOrder` `generateSession` `orderText` `checkoutPhrases` |
-| game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、结果统计 | `GameState` `Game` |
+| audio.js | 预录语音（manifest 查表 + 解码缓存、手势解锁、预载、打断）+ TTS 兜底 | `AudioManager` `splitSentences` |
+| game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、结果统计 | `GameState` `CueKind` `Game` |
 | ui.js | DOM 渲染垫片（只读快照）：气泡/坑位/结账按钮/反馈/温和提示/完成画面/动画线索 | `UI` |
 | main.js | 初始化、事件绑定（开始/货架/气泡重播/结账）、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
-1. 加载：`DOMContentLoaded` → `UI.init` → `new Game()` → 构建 8 商品货架 → 渲染初始快照（开始画面）
-2. 开局：点开始 → `startSession()` 生成 5 单、播报订单句、进入 `ORDER_INTRO`；`CONFIG.introDelayMs` 后 `beginPicking()` 进入 `PICKING`
+1. 加载：`DOMContentLoaded` → `UI.init` / `AudioManager.init`（手势解锁）→ `new Game({ speaker, onChange })` → 构建 8 商品货架 → 渲染开始画面
+2. 开局：点开始 → `startSession()` 生成 5 单、播报订单句、进入 `ORDER_INTRO`；`AudioManager.preloadSession(orders)` 预载订单句/放错提示/结账短语；`CONFIG.introDelayMs` 后 `beginPicking()` 进入 `PICKING`
 3. 点选：点对 → `tapItem()` 填坑位（数量 1–5），填满自动转 `READY`；点错 → 不占坑、`wrongTaps+1`、播 `Oh, that's a/an X!`、温和提示；满篮再点 → 忽略 + 抖动线索
 4. 重播：点顾客气泡 → `replayOrder()` 重播当前订单句并给气泡脉冲线索
-5. 结账：点结账 → `tapCheckout()` 进入 `CHECKOUT`，依次播 `Here you are!` → `Thank you!` → 表扬，记录本单 `wrongTaps`/`firstTry`；`CONFIG.orderAdvanceDelayMs` 后 `nextOrder()`
+5. 结账：点结账 → `tapCheckout()` 进入 `CHECKOUT`，依次播 `Here you are!` → `Thank you!` → 表扬（`splitSentences` 按句拼接），记录本单 `wrongTaps`/`firstTry`；`CONFIG.orderAdvanceDelayMs` 后 `nextOrder()`
 6. 下一单：`CHECKOUT → ORDER_INTRO`（第 5 单后 `→ COMPLETE`，显示完成画面）
-7. 拆除：`pagehide` → `game.destroy()` 清定时器、停语音、回 `IDLE`
+7. 拆除：`pagehide` → `game.destroy()` 清定时器、停语音（`AudioManager.stopSpeech`）、回 `IDLE`
 
 ## 数据流
 - 订单：`{ lines: [{ itemId, qty }], template }`（当前 MVP 单品，lines 保留扩展位）；每局由 `generateSession` 生成 5 单
 - 快照：`{ state, order, orderText, slots, filled, checkoutFeedback, wrongTaps, cue }` → UI 只读渲染（`complete` 时 order 为 null；`cue` 驱动温和提示与动画）
 - 统计：`getResults()` → 每单 `{ lines, template, wrongTaps, firstTry }`（供结算结果透传）
+- 语音：句子 → `assets/voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 `speechSynthesis`；句子清单由 `tools/voice-texts.js` 执行真实源码收集，`tools/gen-voices.py` 用 CosyVoice（`longshanshan_v3`）增量生成
