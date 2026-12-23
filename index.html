@@ -51,7 +51,21 @@
     padding: 9px 20px; font-size: 14px; font-weight: 700; color: var(--navy);
     box-shadow: 0 4px 0 var(--orange-deep);
   }
-  .promo { margin-top: 30px; }
+  .promo { margin-bottom: 18px; }
+  .promo .ccmama-promo {
+    flex-direction: row; align-items: center; gap: 14px;
+    background: #fff4cc; border: 2px solid var(--navy); border-radius: 16px;
+    padding: 12px 14px 12px 16px; box-shadow: 0 4px 0 rgba(0, 0, 0, .16);
+  }
+  .promo .ccmama-promo strong {
+    flex: none; background: var(--navy); color: #fff; font-size: 12px;
+    border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+  }
+  .promo .ccmama-promo span { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.5; color: var(--navy); }
+  .promo .ccmama-promo .ccmama-promo-cta {
+    flex: none; align-self: center; margin-top: 0; padding: 8px 16px; font-size: 13px; white-space: nowrap;
+  }
+  .promo .ccmama-promo u { text-decoration-color: var(--orange-deep); text-underline-offset: 3px; font-weight: 700; }
   [data-promo]:empty { display: none; }
   footer { margin-top: 30px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
   footer a { color: #8da7cf; }
@@ -93,6 +107,8 @@
       </div>
     </header>
 
+    <div class="promo" data-promo="hub"></div>
+
     <div class="grid">
       <a class="card" href="games/pop-balloon/index.html">
         <span class="icon" aria-hidden="true"><img src="shared/icons/balloon.svg" alt=""></span>
@@ -122,12 +138,10 @@
       </a>
     </div>
 
-    <div class="promo" data-promo="hub"></div>
-
     <footer>
       学习记录只保存在本机浏览器，不上传、不需要账号 · 代码 MIT 开源（品牌素材除外，见 NOTICE）
     </footer>
   </main>
-  <script src="shared/promo.js"></script>
+  <script src="shared/promo.js?v=1"></script>
 </body>
 </html>
