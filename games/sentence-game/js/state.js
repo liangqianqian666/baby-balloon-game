@@ -12,6 +12,8 @@ const SentenceSession = {
       picks: {},        // 当前题已填的槽位：{ [slotKey]: wordId }
       optionsCache: {}, // 依赖上游槽位的候选（如选定颜色后的水果），选定后抽样一次缓存
       built: [],        // 本局拼完的句子文本（按完成先后）
+      heard: [],        // 本局点词块听过的词条 id（按点按顺序，可重复）
+      used: [],         // 本局拼进过句子的词条 id（按完成顺序，可重复）
     };
   },
 
@@ -40,6 +42,7 @@ const SentenceSession = {
     const key = this.currentSlot(session);
     if (!key) return null;
     session.picks[key] = wordId;
+    session.heard.push(wordId);
     session.optionsCache = {};
     return key;
   },
@@ -74,6 +77,10 @@ const SentenceSession = {
   // 结束当前句并前进：记录拼完的句子 → 下一句；一局结束返回 true
   advance(session) {
     if (!this.complete(session)) return false;
+    const item = this.current(session);
+    slotKeys(item.templateId).forEach((k) => {
+      if (session.picks[k]) session.used.push(session.picks[k]);
+    });
     session.built.push(this.sentence(session).text);
     session.index += 1;
     session.picks = {};

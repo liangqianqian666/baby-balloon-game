@@ -8,6 +8,7 @@ const UI = {
     this.els.play = document.getElementById('play-screen');
     this.els.settle = document.getElementById('settle-screen');
     this.els.modeButtons = document.getElementById('mode-buttons');
+    this.els.profileList = document.getElementById('profile-list');
     this.els.progress = document.getElementById('progress');
     this.els.frame = document.getElementById('sentence-frame');
     this.els.options = document.getElementById('options');
@@ -21,6 +22,28 @@ const UI = {
     this.els.home.hidden = name !== 'home';
     this.els.play.hidden = name !== 'play';
     this.els.settle.hidden = name !== 'settle';
+  },
+
+  // 首页本机档案：切换 + 新增按钮
+  renderProfiles(profiles, current, handlers) {
+    const container = this.els.profileList;
+    container.textContent = '';
+    profiles.forEach((name) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'profile-btn' + (name === current ? ' active' : '');
+      btn.textContent = name;
+      btn.addEventListener('click', () => handlers.onSwitch(name));
+      container.appendChild(btn);
+    });
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'profile-add-btn';
+    add.textContent = '+';
+    add.title = '添加新玩家';
+    add.setAttribute('aria-label', '添加新玩家');
+    add.addEventListener('click', () => handlers.onAdd());
+    container.appendChild(add);
   },
 
   renderModes(onPick) {

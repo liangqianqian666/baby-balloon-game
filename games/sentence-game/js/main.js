@@ -12,6 +12,29 @@ document.addEventListener('touchmove', (e) => {
 let session = null;
 let advanceTimer = null;
 let preferredWords = []; // ?words= 解析出的优先词条（URL 解码交给 URLSearchParams，parseWords 仍容错编码）
+let currentProfile = Progress.DEFAULT_PROFILE;
+
+function refreshProfiles() {
+  currentProfile = Progress.currentProfile(localStorage);
+  UI.renderProfiles(Progress.getProfiles(localStorage), currentProfile, {
+    onSwitch: (name) => {
+      Progress.setCurrentProfile(localStorage, name);
+      refreshProfiles();
+    },
+    onAdd: () => {
+      const input = prompt('输入新玩家名字：');
+      if (!input || !input.trim()) return;
+      const name = input.trim();
+      if (Progress.getProfiles(localStorage).indexOf(name) >= 0) {
+        alert('该玩家已存在');
+        return;
+      }
+      if (!Progress.addProfile(localStorage, name)) return;
+      Progress.setCurrentProfile(localStorage, name);
+      refreshProfiles();
+    },
+  });
+}
 
 function clearAdvanceTimer() {
   if (advanceTimer) {
@@ -89,6 +112,9 @@ function tapSlot(slotKey) {
 function finishRound() {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
+  if (session) {
+    Progress.recordRound(localStorage, currentProfile, { heard: session.heard, used: session.used });
+  }
   const built = session ? session.built.slice() : [];
   UI.renderSettle(built, {
     onReplay: (text) => AudioManager.speak(text),
@@ -118,6 +144,7 @@ window.addEventListener('DOMContentLoaded', () => {
   preferredWords = parseWords(new URLSearchParams(location.search).get('words') || '');
   UI.init();
   AudioManager.init();
+  refreshProfiles();
   UI.renderModes(startRound);
   UI.show('home');
   UI.els.btnHome.addEventListener('click', goHome);

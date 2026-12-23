@@ -32,6 +32,12 @@ python3 -m http.server 8080
 
 （CosyVoice `cosyvoice-v3-flash` / 龙闪闪；增量只补新句；生成后 `node --test tests/*.test.js` 验证覆盖）
 
+## 档案、进度与推广位
+
+- 本机档案与气球游戏共用（`balloon-profiles` / `balloon-current-profile`）；首页可切换、新增。
+- 每局结束写 `sentence-progress-<档案>`：局数 + 词条听过/用过次数（`{ rounds, words: { [id]: { heard, used } } }`），不存掌握度、不上传。
+- 结算层挂 `<div data-promo="sentence_parent">`，由 `../../shared/promo.js` 挂载（推广链接为空时自动隐藏）；首页与游戏画面不放推广位。
+
 ## 开发
 
 架构 → `ARCHITECT.md`；词库快照来自 `../balloon-game/js/levels.js`（契约测试守一致性）；改 JS/CSS 记得把 `index.html` 对应 `?v=N` +1。

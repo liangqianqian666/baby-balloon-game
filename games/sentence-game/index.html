@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Sentence Puzzle! 🧩</title>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -47,6 +47,12 @@
           <p class="brand-sub">For Luna, my everything · Made by Luna's mama Sisi</p>
         </div>
       </header>
+      <div class="brand-bar">
+        <div class="brand-pill">
+          <span class="brand-pill-label">👤 玩家</span>
+          <span id="profile-list"></span>
+        </div>
+      </div>
       <h2 class="home-h2">Pick a Level!</h2>
       <div id="mode-buttons"></div>
       <p class="home-hint">点词块 → 填进空位 → 听整句</p>
@@ -69,6 +75,7 @@
       <h2 class="settle-title">Well done! 🎉</h2>
       <p class="settle-sub">This round:</p>
       <ul id="settle-list" class="settle-list"></ul>
+      <div data-promo="sentence_parent"></div>
       <div class="settle-actions">
         <button id="btn-again" class="action-btn primary" type="button">再玩一次</button>
         <button id="btn-settle-home" class="action-btn" type="button">回首页</button>
@@ -80,9 +87,11 @@
   <script src="js/words.js?v=6"></script>
   <script src="js/sentences.js?v=7"></script>
   <script src="js/rounds.js?v=6"></script>
-  <script src="js/state.js?v=5"></script>
+  <script src="js/state.js?v=6"></script>
+  <script src="js/progress.js?v=1"></script>
   <script src="js/audio.js?v=2"></script>
-  <script src="js/ui.js?v=2"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/main.js?v=4"></script>
+  <script src="../../shared/promo.js"></script>
 </body>
 </html>
