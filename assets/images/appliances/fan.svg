@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Cage -->
+  <circle cx="100" cy="78" r="56" fill="#E3F0FF" stroke="#5B7AA8" stroke-width="5"/>
+  <!-- Blades -->
+  <g fill="#4ECDC4">
+    <path d="M100,78 Q118,44 100,32 Q84,44 100,78 Z"/>
+    <path d="M100,78 Q134,96 146,78 Q134,60 100,78 Z"/>
+    <path d="M100,78 Q82,112 100,124 Q116,112 100,78 Z"/>
+    <path d="M100,78 Q66,60 54,78 Q66,96 100,78 Z"/>
+  </g>
+  <!-- Hub -->
+  <circle cx="100" cy="78" r="12" fill="#FFD700"/>
+  <circle cx="100" cy="78" r="5" fill="#5B7AA8"/>
+  <!-- Grill lines -->
+  <circle cx="100" cy="78" r="40" fill="none" stroke="#A7C8F2" stroke-width="3"/>
+  <circle cx="100" cy="78" r="24" fill="none" stroke="#A7C8F2" stroke-width="3"/>
+  <!-- Stand -->
+  <rect x="93" y="134" width="14" height="34" rx="4" fill="#5B7AA8"/>
+  <ellipse cx="100" cy="172" rx="42" ry="10" fill="#5B7AA8"/>
+  <ellipse cx="100" cy="169" rx="34" ry="7" fill="#7A9BC8"/>
+</svg>

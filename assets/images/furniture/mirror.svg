@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Frame -->
+  <ellipse cx="100" cy="82" rx="56" ry="66" fill="#CD853F"/>
+  <ellipse cx="100" cy="82" rx="46" ry="56" fill="#B0E0FF"/>
+  <!-- Reflection shine -->
+  <path d="M76,52 Q68,78 80,106" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <path d="M94,42 Q86,56 88,68" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <!-- Stand -->
+  <rect x="94" y="146" width="12" height="22" fill="#A1662F"/>
+  <ellipse cx="100" cy="172" rx="38" ry="8" fill="#8B4513"/>
+</svg>

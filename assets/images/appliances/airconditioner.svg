@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Unit -->
+  <rect x="18" y="46" width="164" height="62" rx="16" fill="#FFFFFF" stroke="#A7C8F2" stroke-width="5"/>
+  <!-- Vent -->
+  <rect x="34" y="88" width="132" height="10" rx="5" fill="#A7C8F2"/>
+  <g stroke="#5B7AA8" stroke-width="2" stroke-linecap="round">
+    <line x1="50" y1="88" x2="50" y2="98"/>
+    <line x1="70" y1="88" x2="70" y2="98"/>
+    <line x1="90" y1="88" x2="90" y2="98"/>
+    <line x1="110" y1="88" x2="110" y2="98"/>
+    <line x1="130" y1="88" x2="130" y2="98"/>
+    <line x1="150" y1="88" x2="150" y2="98"/>
+  </g>
+  <!-- Display -->
+  <rect x="140" y="60" width="26" height="14" rx="4" fill="#E3F0FF"/>
+  <circle cx="44" cy="67" r="5" fill="#44CC44"/>
+  <!-- Cool air -->
+  <g stroke="#4488FF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8">
+    <path d="M60,118 Q54,134 60,150"/>
+    <path d="M100,118 Q94,134 100,150"/>
+    <path d="M140,118 Q134,134 140,150"/>
+  </g>
+  <g fill="#87CEEB" opacity="0.8">
+    <circle cx="78" cy="140" r="5"/>
+    <circle cx="122" cy="136" r="4"/>
+  </g>
+</svg>

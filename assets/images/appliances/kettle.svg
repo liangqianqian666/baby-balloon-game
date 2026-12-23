@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Body -->
+  <path d="M58,74 L142,74 L134,150 Q100,162 66,150 Z" fill="#FF8833"/>
+  <path d="M70,84 L84,84 L80,146 L72,144 Z" fill="#FFBB77"/>
+  <!-- Lid -->
+  <rect x="66" y="64" width="68" height="12" rx="6" fill="#E2670F"/>
+  <circle cx="100" cy="58" r="8" fill="#5D4037"/>
+  <!-- Spout -->
+  <path d="M142,84 L168,72 L164,92 L140,112 Z" fill="#FF8833"/>
+  <!-- Handle -->
+  <path d="M58,84 Q26,96 30,124 Q36,144 62,140" stroke="#5D4037" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- Base -->
+  <rect x="58" y="154" width="84" height="14" rx="7" fill="#5B7AA8"/>
+  <!-- Steam -->
+  <g stroke="#A7C8F2" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M120,52 Q114,40 120,30"/>
+    <path d="M136,50 Q130,38 136,28"/>
+  </g>
+</svg>

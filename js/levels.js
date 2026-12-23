@@ -320,6 +320,82 @@ const LEVELS = {
     correctSay: (item) => item.id,
     wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
   },
+
+  school: {
+    name: 'School',
+    icon: '🎒',
+    items: [
+      { id: 'pencil',     label: 'PENCIL',     color: '#FFD700', lightColor: '#FFED88', display: '✏️' },
+      { id: 'pen',        label: 'PEN',        color: '#4488FF', lightColor: '#88BBFF', display: '🖊️' },
+      { id: 'crayon',     label: 'CRAYON',     color: '#FF6B6B', lightColor: '#FF9999', display: '🖍️' },
+      { id: 'ruler',      label: 'RULER',      color: '#FF8833', lightColor: '#FFBB77', display: '📏' },
+      { id: 'scissors',   label: 'SCISSORS',   color: '#44CC44', lightColor: '#88EE88', display: '✂️' },
+      { id: 'backpack',   label: 'BACKPACK',   color: '#AA55FF', lightColor: '#CC99FF', display: '🎒' },
+      { id: 'notebook',   label: 'NOTEBOOK',   color: '#4ECDC4', lightColor: '#7EDDD7', display: '📓' },
+      { id: 'paper',      label: 'PAPER',      color: '#F5F5F5', lightColor: '#FFFFFF', display: '📄' },
+      { id: 'paintbrush', label: 'PAINTBRUSH', color: '#FF69B4', lightColor: '#FFB0D0', display: '🖌️' },
+      { id: 'school',     label: 'SCHOOL',     color: '#FFD700', lightColor: '#FFED88', display: '🏫' },
+    ],
+    prompt: (item) => `Find the ${item.id}!`,
+    correctSay: (item) => item.id,
+    wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
+  },
+
+  nature: {
+    name: 'Nature',
+    icon: '🌿',
+    items: [
+      { id: 'tree',      label: 'TREE',      color: '#44CC44', lightColor: '#88EE88', display: '🌳' },
+      { id: 'flower',    label: 'FLOWER',    color: '#FF69B4', lightColor: '#FFB0D0', display: '🌸' },
+      { id: 'leaf',      label: 'LEAF',      color: '#6BCB77', lightColor: '#99DDA2', display: '🍃' },
+      { id: 'grass',     label: 'GRASS',     color: '#44CC44', lightColor: '#88EE88', display: '🌿' },
+      { id: 'mountain',  label: 'MOUNTAIN',  color: '#888888', lightColor: '#BBBBBB', display: '⛰️' },
+      { id: 'river',     label: 'RIVER',     color: '#4488FF', lightColor: '#88BBFF', display: '🏞️' },
+      { id: 'sea',       label: 'SEA',       color: '#1ABC9C', lightColor: '#76D7C4', display: '🌊' },
+      { id: 'butterfly', label: 'BUTTERFLY', color: '#AA55FF', lightColor: '#CC99FF', display: '🦋' },
+      { id: 'bee',       label: 'BEE',       color: '#FFD700', lightColor: '#FFED88', display: '🐝' },
+      { id: 'rock',      label: 'ROCK',      color: '#607D8B', lightColor: '#90A4AE', display: '🪨' },
+    ],
+    prompt: (item) => `Find the ${item.id}!`,
+    correctSay: (item) => item.id,
+    wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
+  },
+
+  furniture: {
+    name: 'Furniture',
+    icon: '🛋️',
+    items: [
+      { id: 'sofa',     label: 'SOFA',     color: '#FF6B6B', lightColor: '#FF9999', display: 'assets/images/furniture/sofa.svg' },
+      { id: 'shelf',    label: 'SHELF',    color: '#DEB887', lightColor: '#F5DEB3', display: 'assets/images/furniture/shelf.svg' },
+      { id: 'desk',     label: 'DESK',     color: '#CD853F', lightColor: '#DEB887', display: 'assets/images/furniture/desk.svg' },
+      { id: 'stool',    label: 'STOOL',    color: '#8B4513', lightColor: '#CD853F', display: 'assets/images/furniture/stool.svg' },
+      { id: 'wardrobe', label: 'WARDROBE', color: '#8B4513', lightColor: '#CD853F', display: 'assets/images/furniture/wardrobe.svg' },
+      { id: 'mirror',   label: 'MIRROR',   color: '#87CEEB', lightColor: '#B0E0FF', display: 'assets/images/furniture/mirror.svg' },
+      { id: 'cabinet',  label: 'CABINET',  color: '#DEB887', lightColor: '#F5DEB3', display: 'assets/images/furniture/cabinet.svg' },
+      { id: 'rug',      label: 'RUG',      color: '#FF8833', lightColor: '#FFBB77', display: 'assets/images/furniture/rug.svg' },
+    ],
+    prompt: (item) => `Find the ${item.id}!`,
+    correctSay: (item) => item.id,
+    wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
+  },
+
+  appliances: {
+    name: 'Appliances',
+    icon: '🔌',
+    items: [
+      { id: 'fridge',          label: 'FRIDGE',          color: '#87CEEB', lightColor: '#B0E0FF', display: 'assets/images/appliances/fridge.svg' },
+      { id: 'washing machine', label: 'WASHING MACHINE', color: '#4488FF', lightColor: '#88BBFF', display: 'assets/images/appliances/washingmachine.svg' },
+      { id: 'fan',             label: 'FAN',             color: '#4ECDC4', lightColor: '#7EDDD7', display: 'assets/images/appliances/fan.svg' },
+      { id: 'air conditioner', label: 'AIR CONDITIONER', color: '#F5F5F5', lightColor: '#FFFFFF', display: 'assets/images/appliances/airconditioner.svg' },
+      { id: 'microwave',       label: 'MICROWAVE',       color: '#888888', lightColor: '#BBBBBB', display: 'assets/images/appliances/microwave.svg' },
+      { id: 'vacuum',          label: 'VACUUM',          color: '#FF6B6B', lightColor: '#FF9999', display: 'assets/images/appliances/vacuum.svg' },
+      { id: 'kettle',          label: 'KETTLE',          color: '#FF8833', lightColor: '#FFBB77', display: 'assets/images/appliances/kettle.svg' },
+      { id: 'oven',            label: 'OVEN',            color: '#333333', lightColor: '#555555', display: 'assets/images/appliances/oven.svg' },
+    ],
+    prompt: (item) => `Find the ${item.id}!`,
+    correctSay: (item) => item.id,
+    wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
+  },
 };
 
 // 关卡分类：每个主题有基础玩法和进阶玩法
@@ -436,6 +512,34 @@ const LEVEL_CATEGORIES = [
     advancedName: 'Clean Up',
     advancedIcon: '🧹',
   },
+  {
+    topic: 'School', icon: '🎒',
+    basic: 'school',
+    advanced: null,
+    advancedName: 'Pack Up',
+    advancedIcon: '📚',
+  },
+  {
+    topic: 'Nature', icon: '🌿',
+    basic: 'nature',
+    advanced: null,
+    advancedName: 'Explore',
+    advancedIcon: '🧭',
+  },
+  {
+    topic: 'Furniture', icon: '🛋️',
+    basic: 'furniture',
+    advanced: null,
+    advancedName: 'Tidy Room',
+    advancedIcon: '🧺',
+  },
+  {
+    topic: 'Appliances', icon: '🔌',
+    basic: 'appliances',
+    advanced: null,
+    advancedName: 'Power On',
+    advancedIcon: '⚡',
+  },
 ];
 
 // 提示语音/中文释义表（原 game.js 内嵌 cnMap，生成预录语音也要读它）
@@ -469,4 +573,12 @@ const WORD_CN = {
   rainbow:'彩虹', thunder:'雷',
   happy:'开心', sad:'伤心', angry:'生气', surprised:'惊讶',
   scared:'害怕', sleepy:'困了', silly:'傻傻的', love:'爱',
+  pencil:'铅笔', pen:'钢笔', crayon:'蜡笔', ruler:'尺子', scissors:'剪刀',
+  backpack:'书包', notebook:'笔记本', paper:'纸', paintbrush:'画笔', school:'学校',
+  tree:'树', flower:'花', leaf:'叶子', grass:'草', mountain:'山',
+  river:'河', sea:'大海', butterfly:'蝴蝶', bee:'蜜蜂', rock:'石头',
+  sofa:'沙发', shelf:'架子', desk:'书桌', stool:'凳子', wardrobe:'衣柜',
+  mirror:'镜子', cabinet:'柜子', rug:'地毯',
+  fridge:'冰箱', 'washing machine':'洗衣机', fan:'风扇', 'air conditioner':'空调',
+  microwave:'微波炉', vacuum:'吸尘器', kettle:'水壶', oven:'烤箱',
 };

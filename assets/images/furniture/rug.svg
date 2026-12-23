@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <clipPath id="rug-body">
+      <rect x="36" y="46" width="128" height="100" rx="14"/>
+    </clipPath>
+  </defs>
+  <g transform="rotate(-14 100 100)">
+    <!-- Tassels left -->
+    <g fill="#E8481C">
+      <path d="M38,54 L26,58 L38,62 Z"/>
+      <path d="M38,66 L24,70 L38,74 Z"/>
+      <path d="M38,78 L26,82 L38,86 Z"/>
+      <path d="M38,90 L23,94 L38,98 Z"/>
+      <path d="M38,102 L26,106 L38,110 Z"/>
+      <path d="M38,114 L24,118 L38,122 Z"/>
+      <path d="M38,126 L26,130 L38,134 Z"/>
+      <path d="M38,138 L28,142 L38,146 Z"/>
+    </g>
+    <!-- Tassels right -->
+    <g fill="#E8481C">
+      <path d="M162,54 L174,58 L162,62 Z"/>
+      <path d="M162,66 L176,70 L162,74 Z"/>
+      <path d="M162,78 L174,82 L162,86 Z"/>
+      <path d="M162,90 L177,94 L162,98 Z"/>
+      <path d="M162,102 L174,106 L162,110 Z"/>
+      <path d="M162,114 L176,118 L162,122 Z"/>
+      <path d="M162,126 L174,130 L162,134 Z"/>
+      <path d="M162,138 L172,142 L162,146 Z"/>
+    </g>
+    <!-- Rug body -->
+    <rect x="36" y="46" width="128" height="100" rx="14" fill="#FFB56B"/>
+    <g clip-path="url(#rug-body)">
+      <!-- Triangle rows -->
+      <g fill="#E8481C">
+        <path d="M58,56 L58,82 L82,69 Z"/>
+        <path d="M94,56 L94,82 L118,69 Z"/>
+        <path d="M130,56 L130,82 L154,69 Z"/>
+
+        <path d="M42,88 L42,114 L66,101 Z"/>
+        <path d="M76,88 L76,114 L100,101 Z"/>
+        <path d="M112,88 L112,114 L136,101 Z"/>
+        <path d="M148,88 L148,114 L172,101 Z"/>
+
+        <path d="M58,120 L58,146 L82,133 Z"/>
+        <path d="M94,120 L94,146 L118,133 Z"/>
+        <path d="M130,120 L130,146 L154,133 Z"/>
+      </g>
+      <!-- End bands -->
+      <rect x="36" y="46" width="10" height="100" fill="#E8481C"/>
+      <rect x="154" y="46" width="10" height="100" fill="#E8481C"/>
+    </g>
+  </g>
+</svg>
