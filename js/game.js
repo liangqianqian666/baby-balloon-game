@@ -135,10 +135,10 @@ class Game {
     return -1;
   }
 
-  // 智能选 item（带生词/熟词配比）
+  // 智能选 item（带生词/熟词配比）；传 level 对象以支持今日推荐的混合词池
   _pickNewItem() {
     const usedIds = this.balloons.filter(b => !b.popping).map(b => b.item.id);
-    return SpacedRep.pickWeightedItem(this.levelKey, usedIds);
+    return SpacedRep.pickWeightedItem(this.level, usedIds);
   }
 
   // 添加一个新气球
@@ -160,16 +160,20 @@ class Game {
     return b;
   }
 
-  // 设置关卡并开始
-  setLevel(levelKey) {
+  // 设置关卡并开始；levelKeyOrLevel 可为关 key 或关卡对象（今日推荐）
+  setLevel(levelKeyOrLevel) {
     // 回合切换生命周期：清空挂起定时器/残留语音，推进回合代际使旧回调失效
     this._clearTimers();
     AudioManager.stopSpeech();
     this.roundId++;
     this._speaking = false;
 
-    this.level = LEVELS[levelKey];
-    this.levelKey = levelKey;
+    const isObj = typeof levelKeyOrLevel === 'object' && levelKeyOrLevel !== null;
+    const level = isObj ? levelKeyOrLevel : LEVELS[levelKeyOrLevel];
+    const key = isObj ? level.key : levelKeyOrLevel;
+    if (!level.key) level.key = key; // SpacedRep 用 level.key 回填原组
+    this.level = level;
+    this.levelKey = key;
     this.levelItems = this.level.items;
     this.score = 0;
     this.streak = 0;
@@ -193,7 +197,7 @@ class Game {
     const aliveItems = this.balloons.filter(b => !b.popping).map(b => b.item);
     if (aliveItems.length === 0) return;
 
-    this.targetItem = SpacedRep.pickTarget(this.levelKey, aliveItems);
+    this.targetItem = SpacedRep.pickTarget(this.level, aliveItems);
     this.setState(GameState.PLAYING);
     this.hintTimer = 0;
     this.hintLevel = 0;
@@ -336,9 +340,10 @@ class Game {
     // 立即清掉旧单词
     UI.showStar();
 
-    // 记录学习数据
-    SpacedRep.record(this.levelKey, balloon.item.id, true);
-    Analytics.track('correct', { level: this.levelKey, item: balloon.item.id });
+    // 记录学习数据（今日推荐写回词的原组）
+    const recordKey = balloon.item._levelKey || this.levelKey;
+    SpacedRep.record(recordKey, balloon.item.id, true);
+    Analytics.track('correct', { level: recordKey, item: balloon.item.id });
 
     // 立即说单词
     this.streak++;
@@ -399,8 +404,9 @@ class Game {
     balloon.shake();
     this.streak = 0;
     this.handCursor.downgrade(); // 答错降一级特效，不直接清零
-    LearningTracker.record(this.levelKey, balloon.item.id, false);
-    Analytics.track('wrong', { level: this.levelKey, item: balloon.item.id, target: this.targetItem.id });
+    const wrongKey = balloon.item._levelKey || this.levelKey;
+    LearningTracker.record(wrongKey, balloon.item.id, false);
+    Analytics.track('wrong', { level: wrongKey, item: balloon.item.id, target: this.targetItem.id });
     AudioManager.playWrong();
     this._speaking = true;
     const round = this.roundId;

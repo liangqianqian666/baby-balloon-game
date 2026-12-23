@@ -114,6 +114,19 @@ function showLevelSelect() {
     return btn;
   }
 
+  // 今日推荐：每次回首页重算（到期/最近复习词 + 一组新词）
+  const today = SpacedRep.buildTodayLevel();
+  if (today) {
+    const btn = document.createElement('button');
+    btn.className = 'level-btn today-btn';
+    const sub = [];
+    if (today.reviewCount) sub.push(`复习 ${today.reviewCount}`);
+    if (today.newCount) sub.push(`新词 ${today.newCount}`);
+    btn.innerHTML = `<span class="level-icon">🌟</span><span class="level-name">今日推荐</span><span class="today-sub">${sub.join(' · ')}</span>`;
+    btn.onclick = () => startGame(SpacedRep.buildTodayLevel() || today);
+    container.appendChild(btn);
+  }
+
   LEVEL_CATEGORIES.forEach(cat => {
     if (!LEVELS[cat.basic]) return;
     container.appendChild(makeBtn(cat.basic, cat.icon, cat.topic));
@@ -166,15 +179,17 @@ function bindTouchInput(game) {
   canvas.addEventListener('touchcancel', onEnd);
 }
 
-async function startGame(levelKey) {
+// levelKeyOrLevel：普通关卡传 key，今日推荐传临时关卡对象
+async function startGame(levelKeyOrLevel) {
+  const level = typeof levelKeyOrLevel === 'string' ? LEVELS[levelKeyOrLevel] : levelKeyOrLevel;
   document.getElementById('level-screen').style.display = 'none';
   document.getElementById('game-canvas').style.display = 'block';
   document.getElementById('score-display').style.display = 'block';
   document.getElementById('game-buttons').style.display = 'flex';
 
   // 预加载图片
-  await preloadLevelImages(levelKey);
-  AudioManager.preloadLevel(LEVELS[levelKey]); // 预录语音后台预热，不阻塞开局
+  await preloadLevelImages(level);
+  AudioManager.preloadLevel(level); // 预录语音后台预热，不阻塞开局
 
   const canvas = document.getElementById('game-canvas');
   canvas.width = window.innerWidth;
@@ -199,8 +214,8 @@ async function startGame(levelKey) {
   }
 
   startLoop();
-  game.setLevel(levelKey);
-  Analytics.track('level_start', { level: levelKey });
+  game.setLevel(levelKeyOrLevel);
+  Analytics.track('level_start', { level: typeof levelKeyOrLevel === 'string' ? levelKeyOrLevel : (level.key || '__today__') });
 }
 
 // === 主循环生命周期：显式启停，首页/退出不空转 ===

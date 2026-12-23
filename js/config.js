@@ -50,6 +50,12 @@ const CONFIG = {
   // target 选择偏好：70% 概率从生词/学习中选
   targetPreferNew: 0.7,
 
+  // 今日推荐：混合关卡里复习词/新词的数量上限
+  today: {
+    reviewMax: 8,   // 到期或最近学过的词（跨组）
+    newMax: 6,      // 新词（只来自 1 个推荐组）
+  },
+
   // === 提示系统（帧 @60fps）===
   hint: {
     lightFrames: 240,   // ~4s → 轻提示（目标气球闪烁 + 中文提示）

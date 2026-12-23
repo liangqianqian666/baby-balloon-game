@@ -151,9 +151,9 @@ const SpacedRep = {
 
   // ===== 智能选择 =====
 
-  // 选下一个关卡
-  pickNextLevel() {
-    const keys = Object.keys(LEVELS);
+  // 选下一个关卡（可限定候选组）
+  pickNextLevel(candidateKeys) {
+    const keys = candidateKeys && candidateKeys.length ? candidateKeys : Object.keys(LEVELS);
     const now = Date.now();
     const f = CONFIG.forgetting;
 
@@ -172,9 +172,10 @@ const SpacedRep = {
     return this._weightedRandom(keys, weights);
   },
 
-  // 选一个 item（带生词/熟词配比）
-  pickWeightedItem(levelKey, excludeIds = [], options = {}) {
-    const items = LEVELS[levelKey].items;
+  // 选一个 item（带生词/熟词配比）；levelOrKey 可为关 key 或关卡对象（今日推荐）
+  pickWeightedItem(levelOrKey, excludeIds = [], options = {}) {
+    const level = typeof levelOrKey === 'string' ? LEVELS[levelOrKey] : levelOrKey;
+    const items = level.items;
     const available = items.filter(item => !excludeIds.includes(item.id));
     if (available.length === 0) return items[Math.floor(Math.random() * items.length)];
 
@@ -184,7 +185,7 @@ const SpacedRep = {
     // 按状态分组
     const groups = { new: [], learning: [], reviewing: [], mastered: [] };
     available.forEach(item => {
-      const status = this.getItemStatus(levelKey, item.id);
+      const status = this.getItemStatus(this._originKey(levelOrKey, item), item.id);
       groups[status].push(item);
     });
 
@@ -208,7 +209,7 @@ const SpacedRep = {
     const f = CONFIG.forgetting;
     const now = Date.now();
     const weights = pool.map(item => {
-      const entry = this._getEntry(levelKey, item.id);
+      const entry = this._getEntry(this._originKey(levelOrKey, item), item.id);
       if (!entry) return 4; // 全新词高权重
       const accuracy = entry.correct / (entry.correct + entry.wrong);
       const hoursSince = (now - entry.lastSeen) / (1000 * 60 * 60);
@@ -221,12 +222,12 @@ const SpacedRep = {
   },
 
   // 选 target：优先选生词/学习中的
-  pickTarget(levelKey, balloonItems) {
+  pickTarget(levelOrKey, balloonItems) {
     if (balloonItems.length === 0) return null;
 
     // 按状态分
     const newOrLearning = balloonItems.filter(item => {
-      const s = this.getItemStatus(levelKey, item.id);
+      const s = this.getItemStatus(this._originKey(levelOrKey, item), item.id);
       return s === 'new' || s === 'learning';
     });
 
@@ -238,7 +239,66 @@ const SpacedRep = {
     return balloonItems[Math.floor(Math.random() * balloonItems.length)];
   },
 
+  // 今日推荐：跨组挑「到期/最近学过的复习词 + 1 个推荐组的新词」，拼成临时关卡（不写入 LEVELS）
+  // 只用 wrongSay 为标准模板的组：预录语音按句切分，跨组拼接仍能命中 manifest，无需新增语音
+  buildTodayLevel() {
+    const cfg = CONFIG.today || { reviewMax: 8, newMax: 6 };
+    const isVoiceSafe = (lv) => lv && typeof lv.wrongSay === 'function' &&
+      lv.wrongSay({ id: 'x' }, { id: 'y' }) === "That's a x. Find the y!";
+    const keys = Object.keys(LEVELS).filter(k => isVoiceSafe(LEVELS[k]));
+
+    const due = [], recent = [];
+    keys.forEach(k => {
+      LEVELS[k].items.forEach(item => {
+        const status = this.getItemStatus(k, item.id);
+        if (status === 'new') return;
+        const entry = this._getEntry(k, item.id);
+        if (this.isDue(k, item.id)) {
+          due.push({ k, item, retention: this._getRetention(entry) });
+        } else if (status === 'learning' || status === 'reviewing') {
+          recent.push({ k, item, lastSeen: entry.lastSeen || 0 });
+        }
+      });
+    });
+    due.sort((a, b) => a.retention - b.retention);   // 最忘的排前面
+    recent.sort((a, b) => b.lastSeen - a.lastSeen);  // 最近学过的排前面
+    const reviewPicked = due.concat(recent).slice(0, cfg.reviewMax);
+
+    // 新词组：有 new 词的可用组里按关卡遗忘权重选 1 个（保持主题一致），组内取前 newMax 个
+    const pickedIds = new Set(reviewPicked.map(x => x.k + ':' + x.item.id));
+    const freshKeys = keys.filter(k => LEVELS[k].items.some(it =>
+      this.getItemStatus(k, it.id) === 'new' && !pickedIds.has(k + ':' + it.id)));
+    let fresh = [];
+    if (freshKeys.length) {
+      const k = this.pickNextLevel(freshKeys);
+      fresh = LEVELS[k].items
+        .filter(it => this.getItemStatus(k, it.id) === 'new' && !pickedIds.has(k + ':' + it.id))
+        .slice(0, cfg.newMax)
+        .map(item => ({ k, item }));
+    }
+
+    const picked = reviewPicked.concat(fresh);
+    if (picked.length === 0) return null;
+    return {
+      key: '__today__',
+      name: '今日推荐',
+      icon: '🌟',
+      reviewCount: reviewPicked.length,
+      newCount: fresh.length,
+      items: picked.map(x => ({ ...x.item, _levelKey: x.k })),
+      prompt: (item) => `Find the ${item.id}!`,
+      correctSay: (item) => item.id,
+      wrongSay: (item, target) => `That's a ${item.id}. Find the ${target.id}!`,
+    };
+  },
+
   // ===== 内部辅助 =====
+
+  // 今日推荐里的 item 带 _levelKey 指回原组；普通关卡回落到 levelKey / level.key
+  _originKey(levelOrKey, item) {
+    if (item._levelKey) return item._levelKey;
+    return typeof levelOrKey === 'string' ? levelOrKey : levelOrKey.key;
+  },
 
   _getEntry(levelKey, itemId) {
     return this._data[levelKey]?.[itemId] || null;

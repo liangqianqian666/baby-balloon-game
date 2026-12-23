@@ -29,7 +29,7 @@ baby-balloon-game/
 |---|---|---|
 | config.js | 全部可调参数（玩法/提示/连击/特效/星星瓶/移动端半径） | `CONFIG` |
 | levels.js | 全部专题词汇（唯一源）+ prompt/correctSay/wrongSay 模板 + 提示中文释义 WORD_CN | `LEVELS` `LEVEL_CATEGORIES` `WORD_CN` |
-| spaced-rep.js | 记录/掌握度/遗忘权重选题 | `SpacedRep` |
+| spaced-rep.js | 记录/掌握度/遗忘权重选题 + 今日推荐混合词池（`buildTodayLevel`，进度按 item 的 `_levelKey` 写回原组） | `SpacedRep` |
 | game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式、短按提示 | `GameState` `Game` |
 | render.js | 纯渲染（品牌场景/星星瓶/气球/特效/提示文字）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
@@ -40,7 +40,7 @@ baby-balloon-game/
 | main.js | 初始化、rAF 循环启停、关卡 UI、角色/设置、输入模式检测与触屏绑定 | `game` `renderer` 等 |
 
 ## 核心逻辑流
-1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`
+1. 加载：`DOMContentLoaded` → UI.init/恢复设置 → `showLevelSelect()`（顶部「今日推荐」= `SpacedRep.buildTodayLevel()` 临时关卡对象，`startGame` 可收 key 或 level 对象）
 2. 开局：`startGame` → 预载图片（先清旧缓存）+ `AudioManager.preloadLevel` → `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
 3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
 4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
