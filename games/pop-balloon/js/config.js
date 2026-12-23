@@ -93,7 +93,8 @@ const CONFIG = {
 
   // === 泡泡枪射击模式（pop-balloon 低龄变体）===
   shooter: {
-    muzzleBottom: 118,       // 炮口中心距屏幕底部高度
+    muzzleBottom: 118,       // 炮台转轴中心距屏幕底部高度
+    muzzleLength: 52,        // 炮管长度（泡泡从炮口而不是炮身圆心喷出）
     idleSway: 0.06,          // 待机枪口摆动幅度（弧度）
     idleSwaySpeed: 0.03,
     turnFactor: 0.3,         // 炮口每帧向目标转过的角度比例

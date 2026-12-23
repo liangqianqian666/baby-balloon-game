@@ -129,3 +129,38 @@ test('三路分类：目标是 correct、错球是 wrong、空白是 empty', () 
   assert.strictEqual(Shooter.classify(other, 'apple'), 'wrong');
   assert.strictEqual(Shooter.classify(null, 'apple'), 'empty');
 });
+
+test('拖尾小泡泡：刚发射时不显示，飞行中落后于主泡泡并跟随摆动弹道', () => {
+  const shot = {
+    phase: 'flying', x0: 0, y0: 100, x1: 200, y1: 100,
+    frame: 0, flightFrames: 10, wobbleAmp: 14, wobbleSpeed: 0.4, bubbleRadius: 26,
+    trailCount: 3, trailGap: 0.08,
+  };
+  assert.strictEqual(Shooter.trailPoint(shot, 1).r, 0);
+  const mid = Object.assign({}, shot, { frame: 8 });
+  const main = Shooter.flightPoint(mid);
+  const trail = Shooter.trailPoint(mid, 1);
+  assert.ok(trail.r > 0 && trail.r < main.r);
+  assert.ok(trail.x < main.x);
+  assert.ok(Math.abs(trail.y - 100) > 1);
+});
+
+test('发射起点在炮口：距转轴约炮管长度，方向对准目标', () => {
+  const dest = { x: 100, y: 200 };
+  const muzzle = { x: 200, y: 700 };
+  let shot = Shooter.newShot({
+    angle: -Math.PI / 2, dest, balloon: null,
+    flightFrames: 3, bubbleRadius: 26, wobbleAmp: 0, wobbleSpeed: 0, trailCount: 0, trailGap: 0,
+    muzzleLength: 50,
+  });
+  const ctx = { aimAngle: Shooter.aimAngle(muzzle, dest), dest, muzzle, turnFactor: 0.5, aimTolerance: 0.05, maxAimFrames: 10 };
+  let res = null;
+  for (let i = 0; i < 10; i++) {
+    res = Shooter.step(shot, ctx);
+    shot = res.shot;
+    if (res.launched) break;
+  }
+  assert.strictEqual(res.launched, true);
+  assert.ok(Math.abs(Math.hypot(shot.x0 - muzzle.x, shot.y0 - muzzle.y) - 50) < 1e-9);
+  assert.ok(Math.abs(Shooter.angleDiff(shot.angle, ctx.aimAngle)) < 0.05);
+});

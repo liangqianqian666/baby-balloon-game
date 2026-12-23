@@ -32,9 +32,7 @@ class Game {
     this.streak = 0;
     this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
     this.playMode = 'classic'; // 玩法模式：classic=经典戳戳，shooter=泡泡枪（startGame 时覆盖）
-    this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 }; // 泡泡枪炮台状态
-    this.shot = null;         // 泡泡枪当前单发（瞄准/飞行中；null = 可开火）
-    this.splashes = [];       // 泡泡枪水花粒子
+    this._resetShooterState();
 
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
@@ -132,9 +130,16 @@ class Game {
     return positions[index % positions.length];
   }
 
-  // 泡泡枪炮口中心位置（底部居中）
+  // 泡泡枪炮台转轴位置（底部居中）
   turretPos() {
     return { x: this.canvas.width / 2, y: this.canvas.height - CONFIG.shooter.muzzleBottom };
+  }
+
+  // 泡泡枪单局状态重置（构造与每关开局共用）
+  _resetShooterState() {
+    this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 }; // 炮台状态
+    this.shot = null;     // 当前单发（瞄准/飞行中；null = 可开火）
+    this.splashes = [];   // 水花粒子
   }
 
   // 找一个空的位置 slot（只统计存活气球，爆裂中的不算占用）
@@ -190,9 +195,7 @@ class Game {
     this.streak = 0;
     this.starsToWin = CONFIG.starsToWin;
     this.jarBubbles = [];
-    this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 };
-    this.shot = null;
-    this.splashes = [];
+    this._resetShooterState();
     UI.setScore(0);
     this.startRound();
   }
@@ -472,6 +475,7 @@ class Game {
       wobbleSpeed: s.wobbleSpeed,
       trailCount: s.trailCount,
       trailGap: s.trailGap,
+      muzzleLength: s.muzzleLength,
     });
     return true;
   }
@@ -493,7 +497,6 @@ class Game {
       // 落点跟随气球当前位置（气球在轻轻晃动）；气球途中没了就留在原地
       const b = this.shot.balloon;
       const dest = b && !b.popping && b.alive ? { x: b.x, y: b.y } : this.shot.dest;
-      if (b && !b.popping && b.alive) this.shot.dest = dest;
       const res = Shooter.step(this.shot, {
         aimAngle: Shooter.aimAngle(muzzle, dest),
         dest,

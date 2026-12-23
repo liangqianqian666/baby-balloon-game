@@ -356,14 +356,14 @@ const AudioManager = {
     const ctx = this._getCtx();
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
-    const og = ctx.createGain();
+    const oscGain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(300, t);
     osc.frequency.exponentialRampToValueAtTime(620, t + 0.09);
-    og.gain.setValueAtTime(0.16, t);
-    og.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
-    osc.connect(og);
-    og.connect(ctx.destination);
+    oscGain.gain.setValueAtTime(0.16, t);
+    oscGain.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
     osc.start(t);
     osc.stop(t + 0.14);
 
@@ -379,12 +379,12 @@ const AudioManager = {
     filter.type = 'bandpass';
     filter.frequency.value = 900;
     filter.Q.value = 0.8;
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.18, t);
-    ng.gain.exponentialRampToValueAtTime(0.01, t + 0.07);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.18, t);
+    noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.07);
     noise.connect(filter);
-    filter.connect(ng);
-    ng.connect(ctx.destination);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
     noise.start(t);
     noise.stop(t + 0.07);
   },
@@ -404,24 +404,24 @@ const AudioManager = {
     const filter = ctx.createBiquadFilter();
     filter.type = 'highpass';
     filter.frequency.value = 1200;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.14, t);
-    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.14, t);
+    noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
     noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
     noise.start(t);
     noise.stop(t + 0.14);
 
     const osc = ctx.createOscillator();
-    const og = ctx.createGain();
+    const oscGain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(700, t);
     osc.frequency.exponentialRampToValueAtTime(380, t + 0.12);
-    og.gain.setValueAtTime(0.1, t);
-    og.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
-    osc.connect(og);
-    og.connect(ctx.destination);
+    oscGain.gain.setValueAtTime(0.1, t);
+    oscGain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
     osc.start(t);
     osc.stop(t + 0.12);
   }

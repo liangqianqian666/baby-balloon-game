@@ -7,8 +7,9 @@
 ### 界面图标 `assets/icons/`
 - `levels/<key>.svg`（36 张专题封面，`LEVEL_GROUPS` 复用对应专题封面）：
   `viewBox="0 0 64 64"`，圆形徽章底 `r=29`（`#fff3c9` / `#e3f0ff` 交替），深蓝 `#133a73` 2.4px 描边，内部平涂图标。
-- `ui/*.svg`（home / shuffle / book / player / star / touch / mouse / close）：
+- `ui/*.svg`（home / shuffle / book / player / star / touch / mouse / close / bubble）：
   `viewBox="0 0 64 64"`，透明底，深蓝 3px 描边，平涂。
+  - 画布内放大绘制素材（`cannon-base.svg` / `cannon-barrel.svg`，132px 绘制）：`viewBox="0 0 64 64"`、深蓝描边 `stroke-width="2.4"`（放大后屏幕约 5px，与炮台原型线条一致），透明底、平涂。
 - 站大厅卡片封面在 `shared/icons/`（`balloon.svg` / `sentence.svg`，同 64×64 规）。
 
 ### 词条图 `assets/images/<tag>/<id>.svg`

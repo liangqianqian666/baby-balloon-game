@@ -623,19 +623,25 @@ body {
   background: url("assets/brand/ccmama-emblem.png") center / contain no-repeat;
 }
 
-/* 泡泡枪模式：底部居中放炮台，目标提示卡挪到顶部（快捷按钮下方，避开星星瓶） */
+/* 泡泡枪模式：底部居中放炮台，目标提示卡挪到顶部（快捷按钮下方，左右留出星星瓶与边距） */
 #color-hint.shooter-top {
   top: 72px;
   bottom: auto;
-  max-width: calc(100vw - 24px);
-  font-size: 30px;
+  max-width: calc(100vw - 180px);
+  font-size: 26px;
   letter-spacing: 1px;
-  padding: 5px 16px 7px 52px;
+  padding: 5px 14px 7px 50px;
+  overflow-wrap: break-word;
 }
 #color-hint.shooter-top::before {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   left: 6px;
+}
+#color-hint.shooter-top .hint-sub {
+  font-size: 18px;
+  letter-spacing: 0;
+  white-space: normal;
 }
 
 /* 中文提示副行（Find the X!） */

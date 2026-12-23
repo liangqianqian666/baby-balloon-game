@@ -39,6 +39,7 @@ const Shooter = {
       wobbleSpeed: opts.wobbleSpeed,
       trailCount: opts.trailCount,
       trailGap: opts.trailGap,
+      muzzleLength: opts.muzzleLength || 0,
     };
   },
 
@@ -49,17 +50,19 @@ const Shooter = {
     if (!shot) return { shot: null, launched: false, landed: null };
 
     if (shot.phase === 'aiming') {
-      const diff = this.angleDiff(shot.angle, ctx.aimAngle);
+      const angle = this.turnToward(shot.angle, ctx.aimAngle, ctx.turnFactor);
       const next = Object.assign({}, shot, {
-        angle: shot.angle + diff * ctx.turnFactor,
+        angle,
         aimFrames: shot.aimFrames + 1,
       });
-      const aligned = Math.abs(diff) < ctx.aimTolerance || next.aimFrames >= ctx.maxAimFrames;
+      const aligned = Math.abs(this.angleDiff(angle, ctx.aimAngle)) < ctx.aimTolerance ||
+        next.aimFrames >= ctx.maxAimFrames;
       if (!aligned) return { shot: next, launched: false, landed: null };
       next.phase = 'flying';
       next.frame = 0;
-      next.x0 = ctx.muzzle.x;
-      next.y0 = ctx.muzzle.y;
+      // 从炮口（转轴沿瞄准方向前移 muzzleLength）喷出
+      next.x0 = ctx.muzzle.x + Math.cos(angle) * next.muzzleLength;
+      next.y0 = ctx.muzzle.y + Math.sin(angle) * next.muzzleLength;
       next.x1 = ctx.dest.x;
       next.y1 = ctx.dest.y;
       return { shot: next, launched: true, landed: null };
@@ -77,29 +80,40 @@ const Shooter = {
     return { shot: next, launched: false, landed: null };
   },
 
-  // 飞行中的泡泡位置（含左右摆动；摆动在起落点归零、中段最大）
-  flightPoint(shot) {
-    if (!shot || shot.phase !== 'flying') return null;
-    const t = Math.min(1, shot.frame / shot.flightFrames);
+  // 弹道位置（含左右摆动；摆动在起落点归零、中段最大）
+  _pathPoint(shot, frame) {
+    const t = Math.max(0, Math.min(1, frame / shot.flightFrames));
     const dx = shot.x1 - shot.x0;
     const dy = shot.y1 - shot.y0;
     const len = Math.hypot(dx, dy) || 1;
-    const wob = Math.sin(shot.frame * shot.wobbleSpeed) * shot.wobbleAmp * Math.sin(t * Math.PI);
+    const wob = Math.sin(frame * shot.wobbleSpeed) * shot.wobbleAmp * Math.sin(t * Math.PI);
     return {
       t,
       x: shot.x0 + dx * t + (-dy / len) * wob,
       y: shot.y0 + dy * t + (dx / len) * wob,
-      r: shot.bubbleRadius * (0.7 + 0.3 * Math.sin(t * Math.PI)),
     };
   },
 
-  // 拖尾小泡泡：沿弹道落后于主泡泡的第 i 个位置
-  trailPoint(shot, i) {
-    const t = Math.max(0, Math.min(1, shot.frame / shot.flightFrames) - i * shot.trailGap);
+  // 飞行中的泡泡位置
+  flightPoint(shot) {
+    if (!shot || shot.phase !== 'flying') return null;
+    const p = this._pathPoint(shot, Math.min(shot.frame, shot.flightFrames));
     return {
-      x: shot.x0 + (shot.x1 - shot.x0) * t,
-      y: shot.y0 + (shot.y1 - shot.y0) * t,
-      r: shot.bubbleRadius * 0.7 - i * 4,
+      t: p.t,
+      x: p.x,
+      y: p.y,
+      r: shot.bubbleRadius * (0.7 + 0.3 * Math.sin(p.t * Math.PI)),
+    };
+  },
+
+  // 拖尾小泡泡：沿同一摆动弹道落后于主泡泡的第 i 个位置；出生前（进度为负）不显示
+  trailPoint(shot, i) {
+    const frame = shot.frame - i * shot.trailGap * shot.flightFrames;
+    const p = this._pathPoint(shot, Math.max(0, frame));
+    return {
+      x: p.x,
+      y: p.y,
+      r: frame > 0 ? shot.bubbleRadius * 0.7 - i * 4 : 0,
       alpha: 0.45,
     };
   },
