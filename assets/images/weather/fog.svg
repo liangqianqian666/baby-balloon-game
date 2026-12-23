@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <clipPath id="fog-bg">
+      <rect x="16" y="28" width="168" height="144" rx="22"/>
+    </clipPath>
+  </defs>
+  <!-- Hazy sky -->
+  <rect x="16" y="28" width="168" height="144" rx="22" fill="#C5D8E8"/>
+  <!-- Distant silhouettes -->
+  <g clip-path="url(#fog-bg)" fill="#9FB4C7">
+    <circle cx="52" cy="96" r="22"/>
+    <rect x="48" y="104" width="8" height="34"/>
+    <path d="M132,66 L152,118 L112,118 Z"/>
+    <rect x="128" y="116" width="8" height="26"/>
+    <rect x="76" y="104" width="40" height="34" rx="4"/>
+  </g>
+  <!-- Fog bands -->
+  <g clip-path="url(#fog-bg)" fill="none" stroke-linecap="round">
+    <path d="M4,84 Q38,74 72,84 T140,84 T204,84" stroke="#FFFFFF" stroke-width="16" opacity="0.92"/>
+    <path d="M0,110 Q34,100 68,110 T136,110 T204,110" stroke="#EAF2F9" stroke-width="16" opacity="0.95"/>
+    <path d="M4,136 Q38,126 72,136 T140,136 T204,136" stroke="#FFFFFF" stroke-width="16" opacity="0.92"/>
+    <path d="M10,160 Q44,152 78,160 T146,160 T204,160" stroke="#DCE7F2" stroke-width="14" opacity="0.9"/>
+  </g>
+</svg>

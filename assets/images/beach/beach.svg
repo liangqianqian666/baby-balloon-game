@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Sun -->
+  <circle cx="146" cy="48" r="20" fill="#FFD700"/>
+  <g stroke="#FFD700" stroke-width="4" stroke-linecap="round">
+    <line x1="146" y1="16" x2="146" y2="8"/>
+    <line x1="174" y1="48" x2="182" y2="48"/>
+    <line x1="166" y1="28" x2="172" y2="22"/>
+  </g>
+  <!-- Sea -->
+  <path d="M16,110 Q38,100 60,110 T104,110 T148,110 T192,110 L192,140 H16 Z" fill="#4ECDC4"/>
+  <path d="M16,122 Q38,114 60,122 T104,122 T148,122 T192,122" stroke="#A7ECEA" stroke-width="4" fill="none"/>
+  <!-- Sand -->
+  <path d="M16,138 H192 V168 Q192,180 180,180 H28 Q16,180 16,168 Z" fill="#FFE082"/>
+  <path d="M16,150 Q60,140 104,150 T192,150" stroke="#F5D06A" stroke-width="4" fill="none"/>
+  <!-- Umbrella -->
+  <line x1="64" y1="94" x2="64" y2="170" stroke="#8A97A8" stroke-width="4"/>
+  <path d="M30,96 Q64,52 98,96 Z" fill="#FF6B6B"/>
+  <path d="M52,96 Q62,66 64,64 Q60,78 58,96 Z" fill="#FFFDF8"/>
+  <path d="M76,96 Q68,76 64,64 Q72,76 84,96 Z" fill="#FFFDF8"/>
+  <!-- Shell -->
+  <path d="M146,164 Q152,152 160,164 Z" fill="#FFB0D0"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Folded layers -->
+  <rect x="30" y="116" width="140" height="50" rx="14" fill="#FF6B6B"/>
+  <rect x="36" y="96" width="128" height="40" rx="14" fill="#4ECDC4"/>
+  <rect x="42" y="76" width="116" height="38" rx="14" fill="#FFB74D"/>
+  <!-- Pattern on top layer -->
+  <g fill="#FFF3C9">
+    <circle cx="64" cy="96" r="5"/>
+    <circle cx="92" cy="90" r="5"/>
+    <circle cx="120" cy="96" r="5"/>
+    <circle cx="140" cy="86" r="4"/>
+    <circle cx="78" cy="102" r="4"/>
+    <circle cx="106" cy="102" r="4"/>
+  </g>
+  <!-- Stitch lines -->
+  <g stroke="#FFF3C9" stroke-width="3" stroke-dasharray="6 5" fill="none">
+    <line x1="46" y1="128" x2="154" y2="128"/>
+    <line x1="50" y1="106" x2="150" y2="106"/>
+  </g>
+  <!-- Folded corner -->
+  <path d="M42,76 L74,76 L42,100 Z" fill="#FFD93D"/>
+</svg>

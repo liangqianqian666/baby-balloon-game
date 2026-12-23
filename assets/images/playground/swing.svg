@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Top bar -->
+  <rect x="26" y="38" width="148" height="12" rx="6" fill="#5B7AA8"/>
+  <!-- Left A-frame -->
+  <rect x="30" y="44" width="11" height="126" rx="5" fill="#5B7AA8" transform="rotate(11 36 44)"/>
+  <rect x="30" y="44" width="11" height="126" rx="5" fill="#7A9BC8" transform="rotate(-23 60 44)"/>
+  <!-- Right A-frame -->
+  <rect x="159" y="44" width="11" height="126" rx="5" fill="#5B7AA8" transform="rotate(-11 164 44)"/>
+  <rect x="159" y="44" width="11" height="126" rx="5" fill="#7A9BC8" transform="rotate(23 140 44)"/>
+  <!-- Ropes -->
+  <line x1="78" y1="50" x2="78" y2="116" stroke="#8A97A8" stroke-width="4"/>
+  <line x1="122" y1="50" x2="122" y2="116" stroke="#8A97A8" stroke-width="4"/>
+  <!-- Seat -->
+  <rect x="64" y="114" width="72" height="13" rx="6" fill="#FF6B6B"/>
+  <rect x="64" y="114" width="72" height="5" rx="2.5" fill="#FF9999"/>
+</svg>

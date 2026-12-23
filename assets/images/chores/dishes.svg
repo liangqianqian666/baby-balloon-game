@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Plate -->
+  <ellipse cx="100" cy="128" rx="72" ry="34" fill="#D9E4EE"/>
+  <ellipse cx="100" cy="122" rx="72" ry="34" fill="#FFFDF8"/>
+  <ellipse cx="100" cy="122" rx="50" ry="22" fill="#E3F0FF"/>
+  <!-- Fork & spoon beside? bubbles -->
+  <g fill="#B0E0FF">
+    <circle cx="60" cy="60" r="14"/>
+    <circle cx="84" cy="44" r="10"/>
+    <circle cx="140" cy="56" r="12"/>
+    <circle cx="40" cy="84" r="8"/>
+  </g>
+  <g fill="white" opacity="0.8">
+    <circle cx="56" cy="56" r="4"/>
+    <circle cx="137" cy="52" r="3.5"/>
+  </g>
+  <!-- Sparkle -->
+  <path d="M150,94 L154,104 L164,108 L154,112 L150,122 L146,112 L136,108 L146,104 Z" fill="#FFD700"/>
+</svg>

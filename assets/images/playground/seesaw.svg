@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Base -->
+  <rect x="56" y="168" width="88" height="10" rx="5" fill="#5B7AA8"/>
+  <!-- Fulcrum -->
+  <path d="M100,124 L130,170 Q132,174 127,174 L73,174 Q68,174 70,170 Z" fill="#FFD700"/>
+  <circle cx="100" cy="128" r="9" fill="#5B7AA8"/>
+  <!-- Plank -->
+  <g transform="rotate(-12 100 128)">
+    <rect x="24" y="120" width="152" height="14" rx="7" fill="#FF8A65"/>
+    <rect x="24" y="120" width="152" height="5" rx="2.5" fill="#FFBB99"/>
+    <!-- Handles -->
+    <rect x="42" y="100" width="9" height="26" rx="4" fill="#5D4037"/>
+    <rect x="149" y="100" width="9" height="26" rx="4" fill="#5D4037"/>
+    <!-- Seats -->
+    <rect x="58" y="114" width="22" height="8" rx="4" fill="#4ECDC4"/>
+    <rect x="120" y="114" width="22" height="8" rx="4" fill="#4ECDC4"/>
+  </g>
+</svg>

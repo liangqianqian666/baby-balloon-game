@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Clouds -->
+  <g fill="#CFE8FF">
+    <ellipse cx="42" cy="32" rx="18" ry="9"/>
+    <ellipse cx="30" cy="37" rx="11" ry="6"/>
+    <ellipse cx="54" cy="37" rx="11" ry="6"/>
+    <ellipse cx="158" cy="42" rx="16" ry="8"/>
+    <ellipse cx="148" cy="46" rx="10" ry="5"/>
+    <ellipse cx="168" cy="46" rx="10" ry="5"/>
+  </g>
+  <!-- Grass -->
+  <rect x="8" y="152" width="184" height="30" rx="14" fill="#81C784"/>
+  <circle cx="22" cy="154" r="12" fill="#66BB6A"/>
+  <circle cx="180" cy="154" r="12" fill="#66BB6A"/>
+  <!-- School wings -->
+  <rect x="34" y="100" width="40" height="48" fill="#FFF3C9"/>
+  <rect x="126" y="100" width="40" height="48" fill="#FFF3C9"/>
+  <path d="M28,104 L54,84 L78,104 Z" fill="#5B9BEF"/>
+  <path d="M122,104 L146,84 L172,104 Z" fill="#5B9BEF"/>
+  <!-- Wing windows -->
+  <g fill="#B0E0FF">
+    <rect x="40" y="110" width="12" height="16" rx="2"/>
+    <rect x="56" y="110" width="12" height="16" rx="2"/>
+    <rect x="132" y="110" width="12" height="16" rx="2"/>
+    <rect x="148" y="110" width="12" height="16" rx="2"/>
+  </g>
+  <!-- Center block -->
+  <rect x="70" y="76" width="60" height="72" fill="#FFF3C9"/>
+  <path d="M64,80 L100,50 L136,80 Z" fill="#5B9BEF"/>
+  <!-- Flag -->
+  <line x1="100" y1="50" x2="100" y2="26" stroke="#5D4037" stroke-width="3"/>
+  <path d="M100,26 L122,33 L100,40 Z" fill="#FF6B6B"/>
+  <!-- Clock -->
+  <circle cx="100" cy="96" r="12" fill="white" stroke="#133A73" stroke-width="3"/>
+  <line x1="100" y1="96" x2="100" y2="88" stroke="#133A73" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="100" y1="96" x2="107" y2="96" stroke="#133A73" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Door -->
+  <rect x="88" y="118" width="24" height="30" rx="4" fill="#FF8833"/>
+  <circle cx="106" cy="134" r="2.5" fill="#FFF3C9"/>
+  <!-- Steps -->
+  <rect x="76" y="148" width="48" height="8" rx="3" fill="#FFB74D"/>
+  <rect x="66" y="156" width="68" height="8" rx="3" fill="#FFB74D"/>
+  <!-- Boy waving (left) -->
+  <rect x="53" y="178" width="8" height="12" rx="3" fill="#5B7AA8"/>
+  <rect x="71" y="178" width="8" height="12" rx="3" fill="#5B7AA8"/>
+  <rect x="50" y="156" width="32" height="26" rx="9" fill="#44CC44"/>
+  <circle cx="66" cy="138" r="17" fill="#FFD9B3"/>
+  <path d="M49,136 Q50,118 66,118 Q82,118 83,136 Q72,126 60,129 Q54,131 49,136 Z" fill="#6D4C41"/>
+  <circle cx="60" cy="139" r="2.5" fill="#3A3A3A"/>
+  <circle cx="72" cy="139" r="2.5" fill="#3A3A3A"/>
+  <path d="M60,147 Q66,152 72,147" stroke="#3A3A3A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Boy waving arm -->
+  <path d="M80,164 Q92,156 96,142" stroke="#FFD9B3" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M96,142 Q104,146 108,154" stroke="#FFD9B3" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- Girl waving (right) -->
+  <circle cx="114" cy="136" r="8" fill="#8D6E63"/>
+  <circle cx="154" cy="136" r="8" fill="#8D6E63"/>
+  <path d="M134,158 L119,184 Q134,190 149,184 Z" fill="#FF8FB8"/>
+  <rect x="126" y="184" width="7" height="8" rx="3" fill="#FFD9B3"/>
+  <rect x="136" y="184" width="7" height="8" rx="3" fill="#FFD9B3"/>
+  <circle cx="134" cy="138" r="16" fill="#FFD9B3"/>
+  <path d="M118,136 Q119,120 134,120 Q149,120 150,136 Q140,126 128,128 Q122,130 118,136 Z" fill="#8D6E63"/>
+  <circle cx="129" cy="139" r="2.5" fill="#3A3A3A"/>
+  <circle cx="140" cy="139" r="2.5" fill="#3A3A3A"/>
+  <path d="M129,147 Q134.5,151 140,147" stroke="#3A3A3A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="124" cy="144" rx="4" ry="2.5" fill="#FF8A80" opacity="0.6"/>
+  <ellipse cx="144" cy="144" rx="4" ry="2.5" fill="#FF8A80" opacity="0.6"/>
+  <!-- Girl waving arm -->
+  <path d="M120,163 Q108,156 104,142" stroke="#FFD9B3" stroke-width="7" fill="none" stroke-linecap="round"/>
+</svg>

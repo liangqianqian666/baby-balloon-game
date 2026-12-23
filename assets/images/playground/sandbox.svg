@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Sand mound -->
+  <ellipse cx="100" cy="122" rx="66" ry="24" fill="#FFE082"/>
+  <!-- Sandcastle -->
+  <rect x="78" y="92" width="44" height="34" rx="3" fill="#F5DEB3"/>
+  <rect x="78" y="86" width="12" height="10" fill="#F5DEB3"/>
+  <rect x="94" y="86" width="12" height="10" fill="#F5DEB3"/>
+  <rect x="110" y="86" width="12" height="10" fill="#F5DEB3"/>
+  <path d="M94,126 L94,108 Q100,102 106,108 L106,126 Z" fill="#B4793F"/>
+  <!-- Flag -->
+  <line x1="100" y1="56" x2="100" y2="86" stroke="#5D4037" stroke-width="3"/>
+  <path d="M100,56 L122,63 L100,70 Z" fill="#FF6B6B"/>
+  <!-- Bucket -->
+  <path d="M140,118 L166,118 L162,142 Q153,146 144,142 Z" fill="#FF6B6B"/>
+  <path d="M142,118 Q153,102 164,118" stroke="#5D4037" stroke-width="3" fill="none"/>
+  <!-- Shovel -->
+  <line x1="40" y1="82" x2="52" y2="116" stroke="#8A97A8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M48,112 L62,118 L56,132 L42,124 Z" fill="#4ECDC4"/>
+  <rect x="32" y="70" width="14" height="16" rx="4" fill="#FF8A65" transform="rotate(22 39 78)"/>
+  <!-- Wooden box -->
+  <rect x="26" y="134" width="148" height="34" rx="6" fill="#CD853F"/>
+  <g stroke="#A1662F" stroke-width="3">
+    <line x1="64" y1="136" x2="64" y2="166"/>
+    <line x1="100" y1="136" x2="100" y2="166"/>
+    <line x1="136" y1="136" x2="136" y2="166"/>
+  </g>
+  <rect x="26" y="134" width="148" height="8" rx="4" fill="#DEB887"/>
+</svg>

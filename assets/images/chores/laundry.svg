@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Clothes peeking -->
+  <rect x="54" y="62" width="34" height="30" rx="8" fill="#4488FF" transform="rotate(-14 71 77)"/>
+  <rect x="98" y="54" width="34" height="34" rx="10" fill="#FF8FB8" transform="rotate(10 115 71)"/>
+  <rect x="132" y="70" width="24" height="24" rx="8" fill="#FFD700" transform="rotate(18 144 82)"/>
+  <!-- Basket -->
+  <path d="M36,92 H164 L150,166 Q148,176 138,176 H62 Q52,176 50,166 Z" fill="#CD853F"/>
+  <rect x="32" y="80" width="136" height="16" rx="8" fill="#A1662F"/>
+  <g stroke="#A1662F" stroke-width="4" fill="none">
+    <line x1="64" y1="108" x2="70" y2="168"/>
+    <line x1="88" y1="108" x2="90" y2="170"/>
+    <line x1="112" y1="108" x2="110" y2="170"/>
+    <line x1="136" y1="108" x2="130" y2="168"/>
+    <line x1="46" y1="132" x2="154" y2="132"/>
+    <line x1="50" y1="154" x2="150" y2="154"/>
+  </g>
+</svg>

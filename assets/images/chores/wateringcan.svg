@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Body -->
+  <path d="M62,84 L142,84 L132,146 Q102,158 72,146 Z" fill="#4ECDC4"/>
+  <path d="M72,92 L84,92 L80,142 L76,142 Z" fill="#7EDDD7"/>
+  <!-- Top rim -->
+  <rect x="56" y="76" width="92" height="14" rx="7" fill="#2FA8A0"/>
+  <!-- Spout -->
+  <path d="M140,96 L178,74 L172,92 L136,118 Z" fill="#4ECDC4"/>
+  <!-- Rose head -->
+  <ellipse cx="176" cy="80" rx="14" ry="9" transform="rotate(-32 176 80)" fill="#2FA8A0"/>
+  <g fill="#B0E0FF">
+    <circle cx="171" cy="77" r="2"/>
+    <circle cx="177" cy="79" r="2"/>
+    <circle cx="174" cy="84" r="2"/>
+  </g>
+  <!-- Handle -->
+  <path d="M62,90 Q28,100 32,130 Q38,154 70,148" stroke="#2FA8A0" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- Water drops -->
+  <g fill="#4488FF">
+    <path d="M186,98 Q192,108 186,113 Q180,108 186,98 Z"/>
+    <path d="M176,112 Q182,122 176,127 Q170,122 176,112 Z"/>
+    <path d="M192,122 Q197,131 192,135 Q187,131 192,122 Z"/>
+  </g>
+</svg>

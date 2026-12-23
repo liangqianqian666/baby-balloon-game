@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="58" fill="none" stroke="#FF6B6B" stroke-width="16"/>
+  <path d="M100,42 A58,58 0 0 1 158,100" fill="none" stroke="#FFD700" stroke-width="16"/>
+  <path d="M158,100 A58,58 0 0 1 100,158" fill="none" stroke="#4ECDC4" stroke-width="16"/>
+  <path d="M100,158 A58,58 0 0 1 42,100" fill="none" stroke="#AA55FF" stroke-width="16"/>
+  <!-- Shine -->
+  <path d="M70,56 Q84,46 96,44" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Rope loop -->
+  <circle cx="100" cy="92" r="54" fill="none" stroke="#FF8833" stroke-width="7"/>
+  <path d="M72,44 Q84,38 96,36" stroke="#FFB74D" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Handles -->
+  <g transform="rotate(32 62 148)">
+    <rect x="50" y="128" width="24" height="44" rx="12" fill="#5B7AA8"/>
+    <rect x="56" y="134" width="7" height="30" rx="3.5" fill="#7A9BC8"/>
+  </g>
+  <g transform="rotate(-32 138 148)">
+    <rect x="126" y="128" width="24" height="44" rx="12" fill="#5B7AA8"/>
+    <rect x="137" y="134" width="7" height="30" rx="3.5" fill="#7A9BC8"/>
+  </g>
+  <!-- Motion lines -->
+  <path d="M34,92 Q30,104 34,116" stroke="#FFB74D" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M166,92 Q170,104 166,116" stroke="#FFB74D" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

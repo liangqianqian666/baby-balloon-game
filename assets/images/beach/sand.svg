@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Sand mound -->
+  <path d="M22,152 Q100,62 178,152 Z" fill="#FFE082"/>
+  <path d="M52,152 Q100,104 148,152 Z" fill="#FFD54F" opacity="0.55"/>
+  <!-- Grains -->
+  <g fill="#E0A94F">
+    <circle cx="62" cy="132" r="3"/>
+    <circle cx="84" cy="112" r="3"/>
+    <circle cx="102" cy="126" r="3"/>
+    <circle cx="120" cy="106" r="3"/>
+    <circle cx="136" cy="132" r="3"/>
+    <circle cx="78" cy="142" r="2.5"/>
+    <circle cx="112" cy="142" r="2.5"/>
+    <circle cx="96" cy="96" r="2.5"/>
+    <circle cx="146" cy="144" r="2.5"/>
+  </g>
+  <!-- Base shadow -->
+  <ellipse cx="100" cy="154" rx="82" ry="10" fill="#E8B95C" opacity="0.6"/>
+  <!-- Tiny shell -->
+  <path d="M150,154 Q156,142 164,154 Z" fill="#FFB0D0"/>
+  <path d="M157,154 L157,145" stroke="#E88AAE" stroke-width="2"/>
+</svg>
