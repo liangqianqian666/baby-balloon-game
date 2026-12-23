@@ -31,6 +31,8 @@ class Game {
     this.balloonCount = CONFIG.balloonCount;
     this.streak = 0;
     this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
+    this.playMode = 'classic'; // 玩法模式：classic=经典戳戳，shooter=泡泡枪（startGame 时覆盖）
+    this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 }; // 泡泡枪炮台状态
 
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
@@ -110,12 +112,14 @@ class Game {
     const w = this.canvas.width;
     const h = this.canvas.height;
     // 移动端 2×2 网格（避开左上星星瓶、手指不易遮挡）；桌面菱形
+    // 泡泡枪模式：底排上移给底部居中炮台让位（顶排不动，避开左上星星瓶）
+    const shooterBottomY = Math.min(h * 0.70, h - CONFIG.shooter.muzzleBottom - 140);
     const positions = this.inputMode === 'touch'
       ? [
           { x: w * 0.30, y: h * 0.36 },  // 左上
           { x: w * 0.70, y: h * 0.36 },  // 右上
-          { x: w * 0.30, y: h * 0.70 },  // 左下
-          { x: w * 0.70, y: h * 0.70 },  // 右下
+          { x: w * 0.30, y: this.playMode === 'shooter' ? shooterBottomY : h * 0.70 },  // 左下
+          { x: w * 0.70, y: this.playMode === 'shooter' ? shooterBottomY : h * 0.70 },  // 右下
         ]
       : [
           { x: w * 0.12, y: h * 0.45 },  // 左
@@ -124,6 +128,11 @@ class Game {
           { x: w * 0.88, y: h * 0.45 },  // 右
         ];
     return positions[index % positions.length];
+  }
+
+  // 泡泡枪炮口中心位置（底部居中）
+  turretPos() {
+    return { x: this.canvas.width / 2, y: this.canvas.height - CONFIG.shooter.muzzleBottom };
   }
 
   // 找一个空的位置 slot（只统计存活气球，爆裂中的不算占用）
@@ -179,6 +188,7 @@ class Game {
     this.streak = 0;
     this.starsToWin = CONFIG.starsToWin;
     this.jarBubbles = [];
+    this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 };
     UI.setScore(0);
     this.startRound();
   }
@@ -274,6 +284,15 @@ class Game {
     this.jarBubbles.forEach(b => { b.y -= 0.3; b.life -= 0.01; b.x += Math.sin(this.time * 0.05 + b.offset) * 0.3; });
     this.jarBubbles = this.jarBubbles.filter(b => b.life > 0);
 
+    // 泡泡枪模式：炮台待机轻摆 + 后坐/闪光衰减
+    if (this.playMode === 'shooter') {
+      const s = CONFIG.shooter;
+      const idle = -Math.PI / 2 + Math.sin(this.time * s.idleSwaySpeed) * s.idleSway;
+      this.turret.angle += (idle - this.turret.angle) * 0.05;
+      if (this.turret.recoil > 0) this.turret.recoil *= 0.85;
+      if (this.turret.flash > 0) this.turret.flash *= 0.88;
+    }
+
     // 找不到提示计时
     if (this.state === GameState.PLAYING) {
       this.hintTimer++;
@@ -289,8 +308,8 @@ class Game {
       }
     }
 
-    // 碰撞检测（需要停留才触发）
-    if (this.state === GameState.PLAYING) {
+    // 碰撞检测（需要停留才触发；泡泡枪模式走自己的点按开火，不参与停留判定）
+    if (this.state === GameState.PLAYING && this.playMode !== 'shooter') {
       const hands = this.handCursor.getActivePositions();
       for (const balloon of this.balloons) {
         if (balloon.popping) continue;

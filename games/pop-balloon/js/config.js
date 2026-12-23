@@ -91,6 +91,13 @@ const CONFIG = {
   // === 星星瓶几何 ===
   starJar: { x: 20, topY: 70, w: 60, h: 220, cornerR: 12, starSize: 16, cols: 3, mouthX: 55, mouthY: 80 },
 
+  // === 泡泡枪射击模式（pop-balloon 低龄变体）===
+  shooter: {
+    muzzleBottom: 118,       // 炮口中心距屏幕底部高度
+    idleSway: 0.06,          // 待机枪口摆动幅度（弧度）
+    idleSwaySpeed: 0.03,
+  },
+
   // === 用户偏好（localStorage 可覆盖）===
   currentProfile: 'Luna',
 };

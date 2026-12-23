@@ -142,8 +142,76 @@ class Renderer {
     // 正向刺激特效
     this._drawEffects(ctx);
 
+    // 泡泡枪炮台（底部居中）
+    if (g.playMode === 'shooter') this._drawShooterTurret(ctx);
+
     // 手部高亮光标
     g.handCursor.draw(ctx);
+  }
+
+  // === 泡泡枪炮台：圆顶带轮简易绘制（品牌描边扁平画风） ===
+
+  _drawShooterTurret(ctx) {
+    const g = this.game;
+    const m = g.turretPos();
+    const t = g.turret;
+    ctx.save();
+    ctx.translate(m.x, m.y);
+
+    // 两个小轮子（浅色轮面 + 深蓝描边，深色山丘背景上也看得清）
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = '#133a73';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(-46, 46, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(46, 46, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fbe08a';
+    ctx.beginPath(); ctx.arc(-46, 46, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(46, 46, 7, 0, Math.PI * 2); ctx.fill();
+
+    // 圆顶炮身
+    ctx.fillStyle = '#f5a65b';
+    ctx.strokeStyle = '#133a73';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, 58, Math.PI, 0);
+    ctx.lineTo(58, 44);
+    ctx.lineTo(-58, 44);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 泡泡窗
+    ctx.fillStyle = '#a7c8f2';
+    ctx.beginPath(); ctx.arc(0, 4, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.arc(-7, -3, 6, 0, Math.PI * 2); ctx.fill();
+
+    // 炮口短管（跟随目标角度旋转，开火时后坐）
+    ctx.rotate(t.angle);
+    ctx.translate(t.recoil * -10, 0);
+    ctx.fillStyle = '#a7c8f2';
+    ctx.strokeStyle = '#133a73';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, -18);
+    ctx.lineTo(52, -14);
+    ctx.lineTo(52, 14);
+    ctx.lineTo(-6, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fbe08a';
+    ctx.beginPath(); ctx.arc(56, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 开火闪光
+    if (t.flash > 0.05) {
+      ctx.globalAlpha = t.flash;
+      ctx.fillStyle = '#fff3c9';
+      ctx.beginPath(); ctx.arc(66, 0, 14 + (1 - t.flash) * 16, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   // === 背景渲染：有摄像头就全屏镜像，无摄像头（移动端/权限拒绝）降级童趣背景 ===
