@@ -14,7 +14,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 - **staging 地址**: https://liangqianqian666.github.io/freegame-dev/（真机验证用，`git push staging dev:main`）
 - **部署方式**: GitHub Pages（仓库为 public；push 到 main 后自动通过 `.github/workflows/pages.yml` 部署，约 1 分钟生效）
 - **Pages 部署失败重发**: 用 `gh workflow run pages.yml --ref main` 新起一次运行；别用 `gh run rerun --failed`（会重复上传 artifact 再次失败）
-- **发版后验证**: `curl -s https://liangqianqian666.github.io/freegame/games/pop-balloon/index.html | grep -o 'style.css?v=[0-9]*'` 与本地 `index.html` 一致即生效（手机端用 `?nocache=1`；GitHub Pages `cache-control: max-age=600`）
+- **发版后验证**: 等 Pages 任务成功（`gh run list --workflow=pages.yml -L 1`）后 `curl -s --max-time 20 https://liangqianqian666.github.io/freegame/games/pop-balloon/index.html | grep -o 'style.css?v=[0-9]*'` 与本地 `index.html` 一致即生效（手机端用 `?nocache=1`；GitHub Pages `cache-control: max-age=600`；curl 不加 `--max-time` 会挂满 2 分钟）
 - **GitHub 443 偶发超时**: `git fetch`/`git push` 失败先重试（fetch 可能挂 2 分钟；判领先用 `git rev-parse dev origin/dev`，不必 fetch）；tag 可 `gh api repos/liangqianqian666/freegame/git/refs -X POST -f ref=refs/tags/vX.Y.Z -f sha=<main sha>` 补建
 - **许可**: 代码 MIT（根 `LICENSE`）；CCmama 品牌素材保留所有权利（根 `NOTICE`）
 
@@ -77,11 +77,11 @@ games/sentence-game/
 - **新增/修改词汇** → 先读 `.claude/VOCAB.md`（分组 / 组内统一画风 / AI prompt / 接入清单），预览用 `node tools/preview.js [levelKey]`
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）
-- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，该游戏 `index.html` 里**对应那个文件**的 `?v=N` +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）
+- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）
 - **自动检查**：各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（CI `check.yml` 遍历 `games/*/` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容 + 单测 + 缓存版本检查）
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
-- **UI 冒烟**：起本地服务后按 390×844 用 Playwright（系统 Chrome、**headless**）自动走流程；要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
+- **UI 冒烟**：先跑 `python3 tools/ui-smoke.py`（起本地服务 + 系统 Chrome headless，走 pop-balloon 泡泡枪/经典流程并截图到 `/tmp/pop-balloon-smoke`；改游戏界面后必跑）；别的游戏或临时流程用 Playwright（系统 Chrome、**headless**）按 390×844 走，要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）
