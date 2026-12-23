@@ -13,23 +13,23 @@ function loadGameData() {
   vm.runInContext(read('js/levels.js'), ctx);
   vm.runInContext(read('js/config.js'), ctx);
   vm.runInContext(read('js/audio.js'), ctx);
-  return vm.runInContext('({ LEVELS, WORD_CN, CONFIG, PRAISE_TIERS, splitSentences })', ctx);
+  return vm.runInContext('({ LEVELS, WORDS, WORD_TAGS, resolveLevelItems, CONFIG, PRAISE_TIERS, splitSentences })', ctx);
 }
 
 function collectTexts() {
-  const { LEVELS, WORD_CN, CONFIG, PRAISE_TIERS, splitSentences } = loadGameData();
+  const { LEVELS, resolveLevelItems, CONFIG, PRAISE_TIERS, splitSentences } = loadGameData();
   const texts = new Set();
   const add = (t) => splitSentences(t).forEach((s) => texts.add(s));
 
   for (const key of Object.keys(LEVELS)) {
     const lv = LEVELS[key];
-    for (const it of lv.items) {
+    const items = resolveLevelItems(lv);
+    for (const it of items) {
       add(lv.prompt(it));
       add(lv.correctSay(it));
-      add(`Find the ${it.id}!`);
-      const cn = WORD_CN[it.id];
-      if (cn) texts.add(`意思是${cn}`);
-      for (const other of lv.items) {
+      add(`Find the ${it.en}!`);
+      if (it.cn) texts.add(`意思是${it.cn}`);
+      for (const other of items) {
         if (other === it) continue;
         add(`No! ${lv.wrongSay(it, other)}`);
       }

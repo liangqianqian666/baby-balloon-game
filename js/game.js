@@ -174,7 +174,7 @@ class Game {
     if (!level.key) level.key = key; // SpacedRep 用 level.key 回填原组
     this.level = level;
     this.levelKey = key;
-    this.levelItems = this.level.items;
+    this.levelItems = resolveLevelItems(this.level);
     this.score = 0;
     this.streak = 0;
     this.starsToWin = CONFIG.starsToWin;
@@ -455,8 +455,8 @@ class Game {
   // === 中文提示 ===
 
   _showChineseHint() {
-    const en = this.targetItem.id;
-    const cn = WORD_CN[en];
+    const en = this.targetItem.en;
+    const cn = this.targetItem.cn;
     UI.setHintHTML(`${this.targetItem.label}<br><span class="hint-sub">👆 Find the ${en}! 👆</span>`);
     if (cn) {
       AudioManager.speakHint(en, cn);
