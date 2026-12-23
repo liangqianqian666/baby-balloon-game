@@ -1,5 +1,5 @@
 #!/bin/sh
-# 提交前快检（~0.3s）：暂存区 JS 语法 + 单测；CI check.yml 仍是最终兜底
+# 提交前快检：暂存区 JS 语法 + 单测 + iOS 语法兼容 + 缓存版本；CI check.yml 仍是最终兜底
 set -e
 tmp="${TMPDIR:-/tmp}/precommit-$$.js"
 trap 'rm -f "$tmp"' EXIT
@@ -11,10 +11,13 @@ for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.js$' || 
     exit 1
   fi
 done
-run_tests() {
+# 钩子会导出 GIT_DIR 等变量；子进程测试里的临时 git 调用必须隔离
+run_clean() {
   env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR \
-      -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_PREFIX \
-      node --test "$@"
+      -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_PREFIX "$@"
+}
+run_tests() {
+  run_clean node --test "$@"
 }
 for d in games/*/; do
   [ -e "$d"tests ] || continue
@@ -22,4 +25,8 @@ for d in games/*/; do
     (cd "$d" && node tools/check-syntax-compat.js >/dev/null) || { (cd "$d" && node tools/check-syntax-compat.js); exit 1; }
   fi
   run_tests "$d"tests/*.test.js >/dev/null 2>&1 || { run_tests "$d"tests/*.test.js; exit 1; }
+done
+for d in games/*/; do
+  [ -f "${d}tools/check-versions.js" ] || continue
+  (cd "$d" && run_clean env BASE=HEAD node tools/check-versions.js) || exit 1
 done

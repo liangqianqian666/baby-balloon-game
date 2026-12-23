@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Little Market! · CCmama</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
+  <script>
+    (function () {
+      function show(msg) {
+        var d = document.createElement('pre');
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:10px;background:#fff;color:#c00;font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-all;';
+        d.textContent = 'ERROR: ' + msg;
+        var add = function () { document.body.appendChild(d); };
+        if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+      }
+      window.addEventListener('error', function (e) {
+        var where = (e.filename || '').split('/').pop();
+        show((e.message || 'script error') + ' @ ' + where + ':' + (e.lineno || 0) + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        show('unhandled promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
+      });
+    })();
+  </script>
+  <!-- 访问量统计：GoatCounter（无 Cookie；仅正式站计数，预览站不统计） -->
+  <script>
+    if (!location.pathname.includes('baby-balloon-game-dev')) {
+      var gc = document.createElement('script');
+      gc.async = true;
+      gc.src = 'https://cdn.jsdelivr.net/gh/arp242/goatcounter/public/count.js';
+      gc.setAttribute('data-goatcounter', 'https://sisi.goatcounter.com/count');
+      document.head.appendChild(gc);
+    }
+  </script>
+</head>
+<body>
+  <div id="start-screen" class="screen">
+    <div class="start-card">
+      <header class="brand">
+        <img class="brand-emblem" src="assets/brand/ccmama-emblem.png" alt="CCmama">
+        <img class="brand-wordmark" src="assets/brand/ccmama-wordmark.png" alt="CCmama">
+      </header>
+      <h1>Little Market!</h1>
+      <p class="subtitle">迷你点餐 · 超市打包台</p>
+      <button id="btn-start" class="btn-primary" type="button">开始玩</button>
+    </div>
+  </div>
+
+  <div id="complete-screen" class="screen" hidden>
+    <div class="start-card">
+      <h1>All done!</h1>
+      <p class="subtitle">Great job!</p>
+      <div class="settlement-actions">
+        <button id="btn-play-again" class="btn-primary" type="button">Play Again</button>
+        <button id="btn-back" class="btn-secondary" type="button">Back</button>
+      </div>
+      <a class="parent-entry" href="parent.html">家长</a>
+    </div>
+  </div>
+
+  <main id="game-screen" hidden>
+    <section class="customer-card">
+      <img class="customer" src="assets/images/customers/bear.svg" alt="Bear customer">
+      <div class="bubble" id="customer-bubble" role="button" tabindex="0" aria-label="Replay order">
+        <p id="order-text"></p>
+      </div>
+    </section>
+
+    <div id="hint-text" class="hint-text" hidden></div>
+
+    <section class="basket-area">
+      <h2 class="section-label"><img class="section-icon" src="assets/icons/basket.svg" alt="">Basket</h2>
+      <div id="basket-slots" class="basket-slots"></div>
+      <div id="checkout-feedback" class="checkout-feedback" hidden></div>
+      <button id="btn-checkout" class="btn-primary" type="button" disabled><img class="btn-icon" src="assets/icons/checkout.svg" alt="">Checkout</button>
+    </section>
+
+    <section class="shelf-area">
+      <h2 class="section-label"><img class="section-icon" src="assets/icons/shelf.svg" alt="">Shelf</h2>
+      <div id="shelf" class="shelf"></div>
+    </section>
+  </main>
+
+  <script src="js/config.js?v=3"></script>
+  <script src="js/catalog.js?v=4"></script>
+  <script src="js/orders.js?v=10"></script>
+  <script src="js/audio.js?v=2"></script>
+  <script src="js/transport.js?v=2"></script>
+  <script src="js/game.js?v=11"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/main.js?v=10"></script>
+</body>
+</html>

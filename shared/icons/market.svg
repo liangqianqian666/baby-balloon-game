@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Little Market!">
+  <g stroke="#133a73" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M21 25 C21 13 43 13 43 25" fill="none"/>
+    <path d="M9 25 H55 L50 53 H14 Z" fill="#f5a65b"/>
+    <path d="M23 33 L25 45 M32 33 V45 M41 33 L39 45" fill="none" stroke="#fffdf8" stroke-width="2.4"/>
+    <circle cx="32" cy="19" r="6" fill="#e05a4f"/>
+  </g>
+</svg>

@@ -8,6 +8,7 @@
 - **ticket**：每票一个文件 `.scratch/<feature-slug>/issues/<NN>-<slug>.md`，从 `01` 编号，绝不合并成单一 tickets 文件。`.scratch/` 已 gitignore。
 - 状态用文件顶部的 `Status:` 行记录（角色字符串见 `triage-labels.md`）。
 - 评论与对话历史追加在文件底部 `## Comments` 标题下。
+- 并行分支可能同时创建同号 `specs/000N-*`：合入时由集成者按 dev 现有最大编号重排；spec 同样受仓库 Markdown ≤80 行约束，用户故事需压缩。
 
 ## 现有 ticket 形态
 
