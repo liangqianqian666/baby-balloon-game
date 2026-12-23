@@ -162,6 +162,79 @@ test('词条图片统一为实拍或品牌 SVG，不使用 emoji', () => {
   assert.deepStrictEqual(bad, []);
 });
 
+const LEGACY_STYLE_SVGS = new Set(
+  JSON.parse(fs.readFileSync(path.join(__dirname, 'legacy-svg-style.json'), 'utf8'))
+);
+
+test('词条与界面 SVG 契约：viewBox、无外链、新版品牌描边', () => {
+  const bad = [];
+  const wordSvgs = [...new Set(
+    Object.values(WORDS).map((w) => w.display || '').filter((d) => /\.svg$/i.test(d))
+  )];
+  const iconSvgs = [];
+  for (const sub of ['assets/icons/levels', 'assets/icons/ui']) {
+    const dir = path.join(root, sub);
+    if (fs.existsSync(dir)) {
+      for (const f of fs.readdirSync(dir)) {
+        if (f.endsWith('.svg')) iconSvgs.push(`${sub}/${f}`);
+      }
+    }
+  }
+  const checks = [
+    ...wordSvgs.map((rel) => [rel, 200]),
+    ...iconSvgs.map((rel) => [rel, 64]),
+  ];
+  for (const [rel, box] of checks) {
+    const file = path.join(root, rel);
+    if (!fs.existsSync(file)) { bad.push(`${rel}: 缺文件`); continue; }
+    const src = fs.readFileSync(file, 'utf8').trim();
+    if (!src.startsWith('<svg') || !src.endsWith('</svg>')) bad.push(`${rel}: 非完整 SVG`);
+    if (!src.includes(`viewBox="0 0 ${box} ${box}"`)) bad.push(`${rel}: viewBox 应为 0 0 ${box} ${box}`);
+    if (/<script|<image|<foreignObject|\bhref=|xlink:|url\(\s*['"]?https?:/i.test(src)) bad.push(`${rel}: 含外链/嵌入`);
+    if (/https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(src)) bad.push(`${rel}: 含外部 URL`);
+    if (rel.startsWith('assets/icons/') && !/#133a73/i.test(src)) bad.push(`${rel}: 缺品牌描边 #133a73`);
+    if (rel.startsWith('assets/images/') && !LEGACY_STYLE_SVGS.has(rel)) {
+      if (!/#133a73/i.test(src)) bad.push(`${rel}: 缺品牌描边 #133a73`);
+      if (!/stroke-width="6"/.test(src)) bad.push(`${rel}: 缺 stroke-width="6"`);
+      if (/<text/i.test(src)) bad.push(`${rel}: 不应含 <text>`);
+    }
+  }
+  const sharedBalloon = path.join(root, '../../shared/icons/balloon.svg');
+  if (!fs.existsSync(sharedBalloon)) bad.push('shared/icons/balloon.svg: 缺文件');
+  else {
+    const s = fs.readFileSync(sharedBalloon, 'utf8');
+    if (!s.includes('viewBox="0 0 64 64"') || !/#133a73/i.test(s)) bad.push('shared/icons/balloon.svg: 规格不符');
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+test('界面文件不回流 emoji（控件/提示统一品牌 SVG 或 Canvas）', () => {
+  // Extended_Pictographic 不含 ✓ / ✕ 等排版符号
+  const emoji = /\p{Extended_Pictographic}/u;
+  const files = [
+    'index.html',
+    'style.css',
+    ...fs.readdirSync(path.join(root, 'js'))
+      .filter((f) => f.endsWith('.js') && f !== 'levels.js')
+      .map((f) => `js/${f}`),
+    'parent.html',
+    'stats.html',
+  ];
+  const hits = [];
+  for (const rel of files) {
+    fs.readFileSync(path.join(root, rel), 'utf8').split('\n').forEach((line, i) => {
+      if (emoji.test(line)) hits.push(`${rel}:${i + 1}`);
+    });
+  }
+  const rootIndex = path.join(root, '../../index.html');
+  if (fs.existsSync(rootIndex)) {
+    fs.readFileSync(rootIndex, 'utf8').split('\n').forEach((line, i) => {
+      if (emoji.test(line)) hits.push(`../../index.html:${i + 1}`);
+    });
+  }
+  assert.deepStrictEqual(hits, []);
+});
+
 test('同组内 display 不重复（空 display 除外）', () => {
   const dups = [];
   for (const k of Object.keys(LEVELS)) {

@@ -1,0 +1,53 @@
+# ARCHITECT.md — 架构字典
+
+> 架构唯一事实源；任何代码结构修改后必须同步本文件（见根 CLAUDE.md §3）。
+
+## 目录树
+```
+games/sentence-game/
+├── index.html / style.css      # 首页(难度) → 游戏(骨架+词块) → 结算层
+├── js/                         # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
+│   ├── config.js               # CONFIG + staging Storage 前缀隔离
+│   ├── words.js                # 词库快照（词条 + 槽位域；补 plural/article）
+│   ├── sentences.js            # 槽位形态 + 句型模板 + 组句/枚举纯函数
+│   ├── rounds.js               # 一局出题抽样（注入 rng）
+│   ├── state.js                # SentenceSession 会话状态（纯数据转换）
+│   ├── progress.js             # 本机档案（共用气球 key）+ 轻进度（sentence-progress-<档案>）
+│   ├── audio.js                # AudioManager 预录播放（manifest + Web Audio）
+│   ├── ui.js                   # UI DOM 渲染与事件
+│   └── main.js                 # 入口胶水：点按流程编排 + 计时器
+├── tools/                      # voice-texts.js · gen-voices.py · check-syntax-compat.js · check-versions.js
+└── assets/                     # voices/ 预录 mp3 · images/ 词条 SVG（拷自气球）· icons/ui 品牌按钮图标 · brand/ 徽章+字标
+```
+
+## 架构模式
+- 数据层（config/words/sentences/rounds）→ 会话层（state）→ 渲染层（ui）→ 胶水（main）；纯函数可单测
+- 开放式槽位替换：同域词块都合法、无对错（配对句型的依赖槽位按现实配色表受限）；点词块读单词 → 填下一个空槽（2 槽按模板顺序逐槽出候选）→ 填满读整句 → ~2s 自动下一句
+- 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
+- 一局 6 句 → 结算层列出本局句子 + `data-promo="sentence_parent"` 推广位（共享 `shared/promo.js`）+ 再玩一次/回首页；🏠 随时回首页
+- 首页档案沿用气球本机档案 key；每局结束写 `sentence-progress-<档案>`（局数 + 词条 heard/used 次数，不存掌握度）；首页/游戏画面无推广位
+
+## 文件职责表
+| 文件 | 职责 | 全局导出 |
+|---|---|---|
+| config.js | 可调参数 + staging 存储隔离 | `CONFIG` |
+| words.js | 词库快照（词条 + 槽位域 + 现实配色表；补 plural / article / 色块字段）+ `?words=` 解析 | `WORDS` `SLOT_DOMAINS` `COLOR_FRUIT_PAIRS` `parseWords` |
+| sentences.js | 槽位形态、句型模板、组句/枚举 | `SLOT_FORMS` `TEMPLATES` `templateFor` `slotKeys` `pairValues` `comboAllowed` `buildSentence` `cartesian` `sentencesFromLists` `optionPools` `enumerateSentences` `possibleSentences` |
+| rounds.js | 一局出题抽样 + 配对槽位候选 + 优先词加权 | `buildRound` `slotOptionsFor`（辅助 `pickFrom` `sampleDistinct` `templatesForMode` `buildItem` `sameOptions` `templateSequence` `slotPool` `preferredForSlot` `takeWithPriority` `templateMatchesPreferred`） |
+| state.js | 会话状态转换（含 heard/used 记录） | `SentenceSession` |
+| progress.js | 本机档案 + 轻进度存储（注入 storage） | `Progress` |
+| audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
+| ui.js | DOM 渲染与事件 | `UI` |
+| main.js | 入口与流程编排 | — |
+
+## 核心逻辑流
+1. 加载 → `parseWords(?words=)` → `UI.init` → `AudioManager.init` → `refreshProfiles`（档案）→ `renderModes` → 首页
+2. 开局 `startRound(mode)` → `SentenceSession.create(mode, rng, preferred)` → `preloadRound` → 渲染首句
+3. 点词块 `pickWord` → 读单词 → 填槽（记 heard）；填满 → 读整句，读完回调后 2s → `advanceRound`（记 used）
+4. 6 句完 → `finishRound` → `Progress.recordRound` + 结算层；点已填槽 `tapSlot` 换词；🏠 `goHome`
+
+## 数据流
+- 出题：`buildRound(mode, rng, preferred)` → `{ templateId, options: { [slotKey]: [wordId×3] } }` × 6；`preferred` 来自 `parseWords(?words=)`，优先句型排前并占对应槽位候选（`pairedBy` 槽位运行时同样优先）；空/无效时与不传一致；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
+- 句子：`buildSentence(templateId, picks)` → `{ text, parts }`；槽位形态可跨槽取值（`countBy` → `counted` 看数字槽定单复数）；语音收集同源 `enumerateSentences`
+- 语音：句子/单词 → `manifest.json` 查文件 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis
+- 进度：`Progress` 注入 storage；档案 `balloon-profiles` / `balloon-current-profile`，进度 `sentence-progress-<档案>` = `{ rounds, words: { [id]: { heard, used } } }`；staging 路径 `stag:` 前缀走 config.js

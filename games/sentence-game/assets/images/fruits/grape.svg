@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="grape">
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 62 C100 48 104 38 112 32" fill="none" stroke="#8b5a2b" stroke-width="8"/>
+    <path d="M112 44 C126 28 148 28 158 36 C148 54 126 58 112 44 Z" fill="#7bc47f"/>
+    <circle cx="84" cy="74" r="16" fill="#9b6fd0"/>
+    <circle cx="116" cy="74" r="16" fill="#9b6fd0"/>
+    <circle cx="68" cy="98" r="16" fill="#9b6fd0"/>
+    <circle cx="100" cy="98" r="16" fill="#9b6fd0"/>
+    <circle cx="132" cy="98" r="16" fill="#9b6fd0"/>
+    <circle cx="84" cy="122" r="16" fill="#9b6fd0"/>
+    <circle cx="116" cy="122" r="16" fill="#9b6fd0"/>
+    <circle cx="100" cy="146" r="17" fill="#9b6fd0"/>
+    <circle cx="76" cy="68" r="4" fill="#c3a4e8" stroke="none"/>
+    <circle cx="92" cy="92" r="4" fill="#c3a4e8" stroke="none"/>
+  </g>
+</svg>

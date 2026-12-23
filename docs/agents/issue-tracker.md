@@ -33,4 +33,4 @@
 
 ## 跨 worktree
 
-`specs/` 入库可随分支走；`.scratch/` 不入库、不随 worktree 带过去，新 worktree 里用绝对路径读主工作区的 ticket。
+`specs/` 入库可随分支走；`.scratch/` 不入库、不随 worktree 带过去，新 worktree 里用绝对路径读主工作区的 ticket。在 worktree 里跑 `/to-tickets` 时把票写进主仓库的 `.scratch/<feature>/issues/`（绝对路径）；若写在了 worktree 里，收尾 `git worktree remove` 前先拷回主检出（`.scratch/` gitignore，删 worktree 即删票）。

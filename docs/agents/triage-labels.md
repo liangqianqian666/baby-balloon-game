@@ -11,3 +11,7 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+
+## 完成状态
+
+ticket 实现并合入 dev 后，把顶部 `Status:` 改为 `done`（不在上面 5 个 triage 角色里，是本仓的关闭状态），并在 `## Comments` 记 commit / 验证结果。
