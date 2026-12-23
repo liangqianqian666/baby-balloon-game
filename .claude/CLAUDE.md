@@ -58,7 +58,7 @@ tools/              — gen-voices.js 语音生成、voice-texts.js 语句收集
 ## 关键设计决策
 - 生词/熟词配比：40% 新词 + 40% 复习 + 20% 已掌握
 - 掌握判定：连续正确 ≥3 次 且 正确率 ≥85% 且 总正确 ≥5 次
-- 图片来源：动物/形状用手绘 SVG，身体部位用 Twemoji
+- 图片来源：手绘 SVG / emoji / 实拍照片（320×320 WebP，生成 prompt 默认要 320×320 小图省 token）
 - 语音：游戏语句全部预录 mp3（macOS say 生成，`node tools/gen-voices.js` 重生成），Web Audio 解码播放；speechSynthesis 仅兜底（iPad Chrome 的 TTS 全程静音）；改文案后必须重跑生成并通过 `tests/voice.test.js`
 
 ## 未来扩展（等用户多了再做）

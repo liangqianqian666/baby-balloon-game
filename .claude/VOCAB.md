@@ -12,20 +12,21 @@
 |---|---|---|
 | emoji | 抽象/有丰富 emoji 的主题（食物/运动/动物/户外…） | `display: '🍎'` |
 | 扁平 SVG | 无合适 emoji 的实物（家具/电器/日历/沙滩…） | 200×200、无描边、统一色板，放 `assets/images/<levelKey>/<id>.svg` |
-| 实拍照片 | 人物/身体/表情/实物升级 | 512×512 jpg，纯白底，放 `assets/images/<levelKey>/<id>.jpg` |
+| 实拍照片 | 人物/身体/表情/实物升级 | 320×320 WebP（q80），纯白底，放 `assets/images/<levelKey>/<id>.webp` |
 
-- 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.jpg`）；用户只给文件夹路径，我负责识别映射与命名。
+- 照片命名：id 小写、空格→下划线、去撇号（`washing_machine.webp`）；用户只给文件夹路径，我负责识别映射与命名。
+- 尺寸：气球显示最大 130 CSS px（2x 屏 260 设备 px），320 已够；生成即要小图（prompt 写 320×320），省生图/读图 token。
 - 标注：目标部位藏在整图里时，用红框 `0xFF3B30` 或可爱蓝箭头（`#5B9BEF`+`#133A73` 描边）在原图上标注；先出预览再确认。生成不出的词可删。
 
 ## AI 生图 prompt
 - 每条**完整可复制**（不只给模板），必须包含：
   - 固定角色描述（同一人物/发型/服装跨组一致，如「3-year-old East Asian girl, black chin-length bob, yellow t-shirt」）
   - 排除约束（`ONLY X in frame, Y NOT in frame`）
-  - 规格尾缀：`pure white background, soft even studio lighting, 512x512 pixels, square 1:1, no text, no logo, no watermark`
+  - 规格尾缀：`pure white background, soft even studio lighting, 320x320 pixels, square 1:1, no text, no logo, no watermark`
 - 出完让用户把图片目录路径发来即可。
 
 ## 接入 checklist
-1. 看图识别映射 → `ffmpeg` 裁/缩成 512×512 jpg（`-q:v 3`），接入 `levels.js` 的 `display`
+1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方），接入 `levels.js` 的 `display`（`.webp` 路径）
 2. 删旧 SVG / 不再引用的资源
 3. `node tools/preview.js [levelKey]` 生成预览页给用户核对（`_preview.html` 已 gitignore）
 4. `node tools/gen-voices.js` 重生成语音（新词 ~4 句/词，注意耗时）
