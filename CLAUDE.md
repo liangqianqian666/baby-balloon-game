@@ -32,3 +32,17 @@
 | `.claude/CLAUDE.md` | 项目背景 / 部署 / 开发规范（唯一事实源） | — |
 | `.claude/VOCAB.md` | 新增/修改词汇规范（分组/画风/prompt/接入） | 80 |
 | `AGENTS.md` | 符号链接 → `.claude/CLAUDE.md`，供 Qoder/Cursor 等工具读取 | — |
+
+## Agent skills
+
+### Issue tracker
+
+规格在 `specs/000N-*.md`，ticket 在 `.scratch/<feature>/issues/`（本地 markdown）。See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+五个标准角色与标签字符串同名（`ready-for-agent` 等）。See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+单上下文：根 `GLOSSARY.md` + `docs/adr/`。See `docs/agents/domain.md`.

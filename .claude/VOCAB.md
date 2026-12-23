@@ -3,7 +3,7 @@
 > 「组内统一画风」的落地流程；改词库前先读这里。
 
 ## 分组
-- 先补全常用词，再出图；新词禁止与既有专题重复 id 或同义图（`orange` 历史白名单除外）；同组内 `display` 不能重复。
+- 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
 - 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
@@ -26,6 +26,8 @@
   - 排除约束（`ONLY X in frame, Y NOT in frame`）
   - 规格尾缀：`pure white background, soft even studio lighting, 320x320 pixels, square 1:1, no text, no logo, no watermark`
 - 出完让用户把图片目录路径发来即可。
+
+- 改词库结构/批量迁移：`levels.js` 千余行，别全文读（会被截断）；用 node 脚本在 vm 里加载 `WORDS`/`LEVELS` 转换，再跑单测与 `node tools/preview.js`。
 
 ## 接入 checklist
 1. 看图识别映射 → 转 320×320 WebP（`cwebp -quiet -resize 320 320 -q 80 in -o assets/images/<levelKey>/<id>.webp`，非方图先裁方；依赖 `cwebp` = `brew install webp`，sips/ffmpeg 写不了 WebP），接入 `levels.js` 的 `display`（`.webp` 路径）
