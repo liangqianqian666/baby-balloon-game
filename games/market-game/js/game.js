@@ -6,18 +6,24 @@ const GameState = {
   PICKING: 'picking',
   READY: 'ready',
   CHECKOUT: 'checkout',
+  COMPLETE: 'complete',
   TRANSITIONS: {
     idle: ['order_intro'],
     order_intro: ['picking', 'idle'],
     picking: ['ready', 'idle'],
     ready: ['checkout', 'idle'],
-    checkout: ['idle'],
+    checkout: ['order_intro', 'complete', 'idle'],
+    complete: ['idle'],
   },
 };
 
 class Game {
-  constructor() {
+  constructor(options) {
+    const opts = options || {};
+    this._rng = opts.rng || Math.random;
     this.state = GameState.IDLE;
+    this.orders = [];
+    this.orderIndex = 0;
     this.order = null;
     this.filled = 0;
     this.checkoutFeedback = [];
@@ -33,7 +39,9 @@ class Game {
 
   startSession() {
     if (this.state !== GameState.IDLE) return false;
-    this.order = makeOrder();
+    this.orders = generateSession(this._rng);
+    this.orderIndex = 0;
+    this.order = this.orders[0];
     this.filled = 0;
     this.checkoutFeedback = [];
     return this.setState(GameState.ORDER_INTRO);
@@ -59,13 +67,26 @@ class Game {
     return this.setState(GameState.CHECKOUT);
   }
 
+  nextOrder() {
+    if (this.state !== GameState.CHECKOUT) return false;
+    this.checkoutFeedback = [];
+    if (this.orderIndex + 1 >= this.orders.length) {
+      return this.setState(GameState.COMPLETE);
+    }
+    this.orderIndex += 1;
+    this.order = this.orders[this.orderIndex];
+    this.filled = 0;
+    return this.setState(GameState.ORDER_INTRO);
+  }
+
   snapshot() {
+    const complete = this.state === GameState.COMPLETE;
     return {
       state: this.state,
-      order: this.order,
-      orderText: this.order ? orderText(this.order) : '',
-      slots: this.order ? this.order.lines[0].qty : 0,
-      filled: this.filled,
+      order: complete ? null : this.order,
+      orderText: !complete && this.order ? orderText(this.order) : '',
+      slots: !complete && this.order ? this.order.lines[0].qty : 0,
+      filled: complete ? 0 : this.filled,
       checkoutFeedback: this.checkoutFeedback.slice(),
     };
   }

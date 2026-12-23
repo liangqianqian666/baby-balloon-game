@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="fish">
+  <rect width="200" height="200" rx="32" fill="#fffdf8"/>
+  <path d="M48 108 L18 82 L18 134 Z" fill="#a7c8f2"/>
+  <ellipse cx="108" cy="108" rx="66" ry="42" fill="#a7c8f2"/>
+  <circle cx="136" cy="98" r="7" fill="#133a73"/>
+  <path d="M92 78 C100 64 116 60 128 66" fill="none" stroke="#133a73" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -5,6 +5,7 @@ const UI = {
   init() {
     this.els = {
       startScreen: document.getElementById('start-screen'),
+      completeScreen: document.getElementById('complete-screen'),
       gameScreen: document.getElementById('game-screen'),
       orderText: document.getElementById('order-text'),
       shelf: document.getElementById('shelf'),
@@ -42,7 +43,8 @@ const UI = {
 
   render(snap) {
     this.els.startScreen.hidden = snap.state !== GameState.IDLE;
-    this.els.gameScreen.hidden = snap.state === GameState.IDLE;
+    this.els.completeScreen.hidden = snap.state !== GameState.COMPLETE;
+    this.els.gameScreen.hidden = snap.state === GameState.IDLE || snap.state === GameState.COMPLETE;
     if (!snap.order) return;
 
     this.els.orderText.textContent = snap.orderText;

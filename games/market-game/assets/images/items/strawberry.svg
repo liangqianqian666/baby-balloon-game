@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="strawberry">
+  <rect width="200" height="200" rx="32" fill="#fffdf8"/>
+  <path d="M100 56 C142 66 150 108 100 160 C50 108 58 66 100 56 Z" fill="#e05a4f"/>
+  <path d="M78 62 L100 48 L122 62 L100 74 Z" fill="#6bcb77"/>
+  <circle cx="86" cy="96" r="4" fill="#fff3c9"/>
+  <circle cx="112" cy="104" r="4" fill="#fff3c9"/>
+  <circle cx="98" cy="124" r="4" fill="#fff3c9"/>
+</svg>

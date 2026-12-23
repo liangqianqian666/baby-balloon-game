@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="tomato">
+  <rect width="200" height="200" rx="32" fill="#fffdf8"/>
+  <circle cx="100" cy="112" r="62" fill="#e2873a"/>
+  <path d="M100 66 L112 48 L100 54 L88 48 Z" fill="#6bcb77"/>
+  <rect x="96" y="48" width="8" height="22" rx="4" fill="#133a73"/>
+</svg>
