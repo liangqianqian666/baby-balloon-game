@@ -91,6 +91,27 @@ const CONFIG = {
   // === 星星瓶几何 ===
   starJar: { x: 20, topY: 70, w: 60, h: 220, cornerR: 12, starSize: 16, cols: 3, mouthX: 55, mouthY: 80 },
 
+  // === 泡泡枪射击模式（pop-balloon 低龄变体）===
+  shooter: {
+    muzzleBottom: 118,       // 炮台转轴中心距屏幕底部高度
+    muzzleLength: 52,        // 炮管长度（泡泡从炮口而不是炮身圆心喷出）
+    idleSway: 0.06,          // 待机枪口摆动幅度（弧度）
+    idleSwaySpeed: 0.03,
+    turnFactor: 0.3,         // 炮口每帧向目标转过的角度比例
+    aimTolerance: 0.08,      // 对准容差（弧度）
+    maxAimFrames: 10,        // 瞄准最多等多少帧（~0.17s）后强制发射
+    flightFrames: 30,        // 大泡泡飞行帧数（~0.5s @60fps）
+    bubbleRadius: 26,        // 大泡泡半径
+    trailCount: 3,           // 拖尾小泡泡个数
+    trailGap: 0.08,          // 拖尾间距（进度比）
+    wobbleAmp: 14,           // 飞行左右摆动幅度（px）
+    wobbleSpeed: 0.25,       // 飞行摆动速度
+    tapHitFactor: 1.6,       // 点选气球的宽容命中倍数（× 气球半径）
+    splashGravity: 0.14,     // 水花粒子重力
+    hitSplashCount: 16,      // 命中目标的水花粒子数
+    missSplashCount: 8,      // 打错/打空的水花粒子数
+  },
+
   // === 用户偏好（localStorage 可覆盖）===
   currentProfile: 'Luna',
 };

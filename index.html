@@ -127,6 +127,15 @@
         <span class="go">开始玩 →</span>
       </a>
 
+      <a class="card" id="card-shooter" href="games/pop-balloon/index.html?shooter=1">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/shooter.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Bubble Shooter!</small>泡泡枪打气球</h2>
+          <p>点一下气球，泡泡炮发射慢飘大泡泡 · 打中得分、打空只出水花 · 手机 / 平板触屏玩</p>
+        </span>
+        <span class="go">开始玩 →</span>
+      </a>
+
       <a class="card" href="games/sentence-game/index.html">
         <span class="icon" aria-hidden="true"><img src="shared/icons/sentence.svg" alt=""></span>
         <span class="info">
@@ -150,6 +159,12 @@
       学习记录只保存在本机浏览器，不上传、不需要账号 · 代码 MIT 开源（品牌素材除外，见 NOTICE）
     </footer>
   </main>
+  <script>
+    // 泡泡枪只支持触屏：电脑（非 coarse 指针）不显示这张卡
+    if (!matchMedia('(pointer: coarse)').matches) {
+      document.getElementById('card-shooter').style.display = 'none';
+    }
+  </script>
   <script src="shared/promo.js?v=4"></script>
 </body>
 </html>

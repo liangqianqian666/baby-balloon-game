@@ -31,6 +31,8 @@ class Game {
     this.balloonCount = CONFIG.balloonCount;
     this.streak = 0;
     this.inputMode = 'camera'; // 输入模式（touch 时网格布局+大半径），startGame 时覆盖
+    this.playMode = 'classic'; // 玩法模式：classic=经典戳戳，shooter=泡泡枪（startGame 时覆盖）
+    this._resetShooterState();
 
     // 正向刺激特效
     this.flyingStars = [];    // 飞向计分板的星星
@@ -110,12 +112,14 @@ class Game {
     const w = this.canvas.width;
     const h = this.canvas.height;
     // 移动端 2×2 网格（避开左上星星瓶、手指不易遮挡）；桌面菱形
+    // 泡泡枪模式：底排上移给底部居中炮台让位（顶排不动，避开左上星星瓶）
+    const shooterBottomY = Math.min(h * 0.70, h - CONFIG.shooter.muzzleBottom - 140);
     const positions = this.inputMode === 'touch'
       ? [
           { x: w * 0.30, y: h * 0.36 },  // 左上
           { x: w * 0.70, y: h * 0.36 },  // 右上
-          { x: w * 0.30, y: h * 0.70 },  // 左下
-          { x: w * 0.70, y: h * 0.70 },  // 右下
+          { x: w * 0.30, y: this.playMode === 'shooter' ? shooterBottomY : h * 0.70 },  // 左下
+          { x: w * 0.70, y: this.playMode === 'shooter' ? shooterBottomY : h * 0.70 },  // 右下
         ]
       : [
           { x: w * 0.12, y: h * 0.45 },  // 左
@@ -124,6 +128,18 @@ class Game {
           { x: w * 0.88, y: h * 0.45 },  // 右
         ];
     return positions[index % positions.length];
+  }
+
+  // 泡泡枪炮台转轴位置（底部居中）
+  turretPos() {
+    return { x: this.canvas.width / 2, y: this.canvas.height - CONFIG.shooter.muzzleBottom };
+  }
+
+  // 泡泡枪单局状态重置（构造与每关开局共用）
+  _resetShooterState() {
+    this.turret = { angle: -Math.PI / 2, recoil: 0, flash: 0 }; // 炮台状态
+    this.shot = null;     // 当前单发（瞄准/飞行中；null = 可开火）
+    this.splashes = [];   // 水花粒子
   }
 
   // 找一个空的位置 slot（只统计存活气球，爆裂中的不算占用）
@@ -179,6 +195,7 @@ class Game {
     this.streak = 0;
     this.starsToWin = CONFIG.starsToWin;
     this.jarBubbles = [];
+    this._resetShooterState();
     UI.setScore(0);
     this.startRound();
   }
@@ -274,6 +291,9 @@ class Game {
     this.jarBubbles.forEach(b => { b.y -= 0.3; b.life -= 0.01; b.x += Math.sin(this.time * 0.05 + b.offset) * 0.3; });
     this.jarBubbles = this.jarBubbles.filter(b => b.life > 0);
 
+    // 泡泡枪模式：单发推进（瞄准→飞行→落地结算）与待机轻摆
+    if (this.playMode === 'shooter') this._updateShooter();
+
     // 找不到提示计时
     if (this.state === GameState.PLAYING) {
       this.hintTimer++;
@@ -289,8 +309,8 @@ class Game {
       }
     }
 
-    // 碰撞检测（需要停留才触发）
-    if (this.state === GameState.PLAYING) {
+    // 碰撞检测（需要停留才触发；泡泡枪模式走自己的点按开火，不参与停留判定）
+    if (this.state === GameState.PLAYING && this.playMode !== 'shooter') {
       const hands = this.handCursor.getActivePositions();
       for (const balloon of this.balloons) {
         if (balloon.popping) continue;
@@ -429,6 +449,113 @@ class Game {
         this._showHoldHint();
         break;
       }
+    }
+  }
+
+  // === 泡泡枪模式：点按开火 → 瞄准 → 慢飘大泡泡 → 三路结算 ===
+
+  // 当前能否开火（触屏输入绑定用它拦锁定期间的点击）
+  canShooterFire() {
+    return this.playMode === 'shooter' && this.state === GameState.PLAYING && Shooter.canFire(this.shot);
+  }
+
+  // 点按请求开火：宽容选中最近气球（可为空），炮台转向并发射单发
+  requestFire(x, y) {
+    if (!this.canShooterFire()) return false;
+    const s = CONFIG.shooter;
+    const balloon = Shooter.pickBalloon(this.balloons, x, y, s.tapHitFactor);
+    const dest = balloon ? { x: balloon.x, y: balloon.y } : { x, y };
+    this.shot = Shooter.newShot({
+      angle: this.turret.angle,
+      dest,
+      balloon,
+      flightFrames: s.flightFrames,
+      bubbleRadius: s.bubbleRadius,
+      wobbleAmp: s.wobbleAmp,
+      wobbleSpeed: s.wobbleSpeed,
+      trailCount: s.trailCount,
+      trailGap: s.trailGap,
+      muzzleLength: s.muzzleLength,
+    });
+    return true;
+  }
+
+  _updateShooter() {
+    const s = CONFIG.shooter;
+
+    // 水花粒子
+    this.splashes.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += s.splashGravity;
+      p.life -= 0.025;
+    });
+    this.splashes = this.splashes.filter(p => p.life > 0);
+
+    if (this.shot) {
+      const muzzle = this.turretPos();
+      // 落点跟随气球当前位置（气球在轻轻晃动）；气球途中没了就留在原地
+      const b = this.shot.balloon;
+      const dest = b && !b.popping && b.alive ? { x: b.x, y: b.y } : this.shot.dest;
+      const res = Shooter.step(this.shot, {
+        aimAngle: Shooter.aimAngle(muzzle, dest),
+        dest,
+        muzzle,
+        turnFactor: s.turnFactor,
+        aimTolerance: s.aimTolerance,
+        maxAimFrames: s.maxAimFrames,
+      });
+      this.shot = res.shot;
+      if (res.shot) this.turret.angle = res.shot.angle;
+      if (res.launched) {
+        this.turret.recoil = 1;
+        this.turret.flash = 1;
+        AudioManager.playFire();
+      }
+      if (res.landed) this._resolveShot(res.landed);
+    } else {
+      // 待机：炮口轻微呼吸摆动
+      const idle = -Math.PI / 2 + Math.sin(this.time * s.idleSwaySpeed) * s.idleSway;
+      this.turret.angle += (idle - this.turret.angle) * 0.05;
+    }
+    if (this.turret.recoil > 0) this.turret.recoil *= 0.85;
+    if (this.turret.flash > 0) this.turret.flash *= 0.88;
+  }
+
+  // 泡泡落地：三路结算（对→现有答对流程；错→水花+现有温柔答错；空→只出水花）
+  _resolveShot(impact) {
+    const b = impact.balloon;
+    const alive = b && !b.popping && b.alive ? b : null;
+    const kind = Shooter.classify(alive, this.targetItem && this.targetItem.id);
+    this._spawnSplash(impact.x, impact.y, kind);
+    AudioManager.playSplash();
+    if (kind === 'correct') {
+      // 命中点闪光：复用现有彩虹波纹（单圈奶油色）+ 现有连击特效（都在 onCorrect 里以命中点为中心）
+      this.ripples.push({
+        x: impact.x, y: impact.y,
+        radius: 10, life: 1, color: '#fff3c9', lineWidth: 6,
+      });
+      this.onCorrect(alive);
+    } else if (kind === 'wrong') {
+      this.onWrong(alive);
+    }
+  }
+
+  _spawnSplash(x, y, kind) {
+    const s = CONFIG.shooter;
+    // 泡泡只打中了位置（没点中气球）时不需要水花弹得那么高
+    const n = kind === 'correct' ? s.hitSplashCount : s.missSplashCount;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6;
+      const sp = 1.5 + Math.random() * 3.5;
+      this.splashes.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 1,
+        life: 1,
+        size: 3 + Math.random() * 4,
+        color: kind === 'correct' ? '#a7c8f2' : '#fffdf8',
+      });
     }
   }
 

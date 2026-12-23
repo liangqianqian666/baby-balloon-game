@@ -4,6 +4,8 @@ let game;
 let renderer;
 let rafId = null; // 主循环句柄：显式 start/stop，首页不空转
 let inputMode = 'camera'; // 输入模式：camera=桌面挥手/鼠标，touch=移动端手指戳
+let levelScreenView = 'home'; // 选关屏视图：home=开始页，shooter=泡泡枪版选主题页
+let shooterEntry = false; // 从大厅「泡泡枪打气球」卡进入（?shooter=1）：返回/通关回大厅
 
 // 兼容旧代码：LearningTracker 指向 SpacedRep
 const LearningTracker = {
@@ -56,9 +58,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 输入模式：手机/平板手指戳，桌面摄像头挥手（?input= 可覆盖）
   inputMode = detectInputMode();
-  document.getElementById('device-note').innerHTML = inputMode === 'touch'
-    ? `${iconImg('assets/icons/ui/touch.svg', 'note-icon')} 手机/平板：直接用手指戳气球`
-    : `${iconImg('assets/icons/ui/mouse.svg', 'note-icon')} 电脑：挥手或用鼠标戳气球`;
+  shooterEntry = new URLSearchParams(location.search).get('shooter') === '1';
 
   // 从 localStorage 恢复通关星星数
   const savedStars = localStorage.getItem('starsToWin');
@@ -70,21 +70,24 @@ window.addEventListener('DOMContentLoaded', () => {
   initStarsToggle();
   initKeyboardNav();
   VocabPreview.init();
-  showLevelSelect();
+  showLevelSelect(shooterEntry ? 'shooter' : 'home');
+
+  // 泡泡枪选主题页 → 返回（大厅卡进入回大厅，否则回气球开始页）
+  document.getElementById('shooter-back-btn').addEventListener('click', () => leaveToStart());
 
   // 游戏中按钮
   document.getElementById('btn-back').addEventListener('click', () => {
     // 回首页先进 IDLE：暂停游戏更新，避免画布隐藏后仍持续消耗
     if (game) game.setState(GameState.IDLE);
     stopLoop(); // 渲染循环同步停止
-    showLevelSelect();
+    leaveToStart();
   });
   document.getElementById('btn-skip').addEventListener('click', () => {
     // 随机选一个不同的关卡
     const keys = Object.keys(LEVELS);
     const others = keys.filter(k => k !== (game && game.levelKey));
     const next = others[Math.floor(Math.random() * others.length)];
-    startGame(next);
+    startGame(next, game && game.playMode === 'shooter' ? 'shooter' : 'classic');
   });
 });
 
@@ -96,15 +99,29 @@ window.addEventListener('pagehide', () => {
   Analytics.flush();
 });
 
-function showLevelSelect() {
+function showLevelSelect(view) {
+  levelScreenView = view === 'shooter' ? 'shooter' : 'home';
+  const isShooter = levelScreenView === 'shooter';
   document.getElementById('level-screen').style.display = 'flex';
   document.getElementById('game-canvas').style.display = 'none';
   document.getElementById('score-display').style.display = 'none';
   document.getElementById('color-hint').style.display = 'none';
   document.getElementById('game-buttons').style.display = 'none';
 
+  // 开始页 / 泡泡枪版选主题页：标题、返回按钮、输入提示不同，其余列表完全一致
+  document.getElementById('level-title').textContent = isShooter ? '泡泡枪打气球' : 'Pop the Balloon!';
+  document.title = isShooter ? '泡泡枪打气球' : 'Pop the Balloon!';
+  document.getElementById('shooter-back-btn').style.display = isShooter ? 'inline-flex' : 'none';
+  document.getElementById('device-note').innerHTML = isShooter
+    ? `${iconImg('assets/icons/ui/touch.svg', 'note-icon')} 手机/平板：点气球，泡泡炮会发射泡泡`
+    : (inputMode === 'touch'
+      ? `${iconImg('assets/icons/ui/touch.svg', 'note-icon')} 手机/平板：直接用手指戳气球`
+      : `${iconImg('assets/icons/ui/mouse.svg', 'note-icon')} 电脑：挥手或用鼠标戳气球`);
+
   const container = document.getElementById('level-buttons');
   container.innerHTML = '';
+
+  const startSelected = (levelOrKey) => startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
 
   function makeBtn(key, icon, name) {
     const level = LEVELS[key];
@@ -120,8 +137,23 @@ function showLevelSelect() {
     }
 
     btn.innerHTML = `<span class="level-icon">${iconImg(icon)}</span><span class="level-name">${name}</span>${progressDot}`;
-    btn.onclick = () => startGame(key);
+    btn.onclick = () => startSelected(key);
     return btn;
+  }
+
+  // 开始页（仅触屏）：泡泡枪打气球新游戏入口卡
+  if (!isShooter && inputMode === 'touch') {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'level-btn shooter-entry-card';
+    card.id = 'shooter-entry-card';
+    card.innerHTML = `<span class="level-icon shooter-entry-icon">${iconImg('assets/icons/ui/bubble.svg')}</span>` +
+      `<span class="shooter-entry-copy">` +
+      `<span class="shooter-entry-title">泡泡枪打气球</span>` +
+      `<span class="shooter-entry-sub">点一下气球，泡泡炮发射大泡泡</span>` +
+      `</span><span class="shooter-entry-go">开玩</span>`;
+    card.onclick = () => showLevelSelect('shooter');
+    container.appendChild(card);
   }
 
   // 今日推荐：每次回首页重算（跨组到期复习词 + 1 个推荐组的新词）
@@ -163,7 +195,7 @@ function showLevelSelect() {
 
     btn.innerHTML = `<span class="today-desc">${parts.join('，')}</span>` +
       `<span class="today-words">${preview}</span>`;
-    btn.onclick = () => startGame(SpacedRep.buildTodayLevel() || today);
+    btn.onclick = () => startSelected(SpacedRep.buildTodayLevel() || today);
     section.appendChild(head);
     section.appendChild(btn);
     container.appendChild(section);
@@ -219,11 +251,13 @@ function bindTouchInput(game) {
   };
   const onStartMove = (e) => {
     e.preventDefault();
+    if (game.playMode === 'shooter') return; // 泡泡枪模式走点按开火，不参与经典蓄力
     if (primaryId === null) primaryId = e.touches[0].identifier;
     const t = [...e.touches].find(t => t.identifier === primaryId);
     place(t ? { x: t.clientX, y: t.clientY } : null);
   };
   const onEnd = (e) => {
+    if (game.playMode === 'shooter') return;
     for (const t of e.changedTouches) {
       if (t.identifier !== primaryId) continue;
       primaryId = null;
@@ -237,13 +271,42 @@ function bindTouchInput(game) {
   canvas.addEventListener('touchcancel', onEnd);
 }
 
+// 泡泡枪：点按一次即请求开火（只认第一根手指；瞄准/飞行锁定或经典模式都忽略）
+function bindShooterInput(game) {
+  const canvas = document.getElementById('game-canvas');
+  let primaryId = null;
+  const onStart = (e) => {
+    e.preventDefault();
+    if (game.playMode !== 'shooter') return;
+    if (primaryId !== null) return; // 多指忽略
+    const t = (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e.touches[0]);
+    if (!t) return;
+    primaryId = t.identifier;
+    if (!game.canShooterFire()) return; // 瞄准/飞行/答对过场期间不重复触发
+    game.requestFire(t.clientX, t.clientY);
+  };
+  const onEnd = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier !== primaryId) continue;
+      primaryId = null;
+      break;
+    }
+  };
+  canvas.addEventListener('touchstart', onStart, { passive: false });
+  canvas.addEventListener('touchend', onEnd);
+  canvas.addEventListener('touchcancel', onEnd);
+}
+
 // levelKeyOrLevel：普通关卡传 key，今日推荐传临时关卡对象
-async function startGame(levelKeyOrLevel) {
+// mode：classic=经典戳戳，shooter=泡泡枪打气球
+async function startGame(levelKeyOrLevel, mode) {
   const level = typeof levelKeyOrLevel === 'string' ? LEVELS[levelKeyOrLevel] : levelKeyOrLevel;
+  const playMode = mode === 'shooter' ? 'shooter' : 'classic';
   document.getElementById('level-screen').style.display = 'none';
   document.getElementById('game-canvas').style.display = 'block';
   document.getElementById('score-display').style.display = 'block';
   document.getElementById('game-buttons').style.display = 'flex';
+  document.getElementById('color-hint').classList.toggle('shooter-top', playMode === 'shooter');
 
   // 预加载图片
   await preloadLevelImages(level);
@@ -260,6 +323,7 @@ async function startGame(levelKeyOrLevel) {
     game.inputMode = inputMode;
     if (inputMode === 'touch') {
       bindTouchInput(game); // 手机/平板：跳过摄像头，手指戳
+      bindShooterInput(game); // 泡泡枪模式：点按开火（与经典互斥，按 playMode 分流）
     } else {
       // 桌面：摄像头挥手；不可用则退鼠标
       try {
@@ -271,9 +335,18 @@ async function startGame(levelKeyOrLevel) {
     }
   }
 
+  game.playMode = playMode;
+  if (playMode === 'shooter') {
+    game.handCursor.leftHand.visible = false;
+    game.handCursor.rightHand.visible = false;
+  }
+
   startLoop();
   game.setLevel(levelKeyOrLevel);
-  Analytics.track('level_start', { level: typeof levelKeyOrLevel === 'string' ? levelKeyOrLevel : (level.key || '__today__') });
+  Analytics.track('level_start', {
+    level: typeof levelKeyOrLevel === 'string' ? levelKeyOrLevel : (level.key || '__today__'),
+    mode: playMode,
+  });
 }
 
 // === 主循环生命周期：显式启停，首页/退出不空转 ===
@@ -329,7 +402,7 @@ function switchProfile(name) {
   localStorage.setItem('balloon-current-profile', name);
   SpacedRep.init();
   Analytics.init();
-  showLevelSelect();
+  showLevelSelect(levelScreenView);
 }
 
 function initProfileSelector() {
@@ -434,9 +507,18 @@ function initStarsToggle() {
   }, { passive: false });
 }
 
-// 通关后回到关卡选择
+// 回上一级：大厅卡进入的泡泡枪回大厅，其他回气球开始页
+function leaveToStart() {
+  if (shooterEntry) {
+    location.href = '../../index.html';
+    return;
+  }
+  showLevelSelect('home');
+}
+
+// 通关后回到开始页（大厅进入的泡泡枪回大厅）
 function startNextLevel() {
-  showLevelSelect();
+  leaveToStart();
 }
 
 // 首页键盘导航

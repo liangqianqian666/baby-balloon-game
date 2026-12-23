@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Pop the Balloon!</title>
-  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="style.css?v=45">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -40,11 +40,12 @@
   <div id="level-screen">
     <div class="level-content">
       <div class="level-moon" aria-hidden="true"></div>
+      <button class="screen-back-btn" id="shooter-back-btn" type="button">← 返回</button>
       <header class="brand-head">
         <img class="brand-emblem" src="assets/brand/ccmama-emblem.png" alt="CCmama">
         <div class="brand-copy">
           <div class="brand-plate"><img class="brand-wordmark" src="assets/brand/ccmama-wordmark.png" alt="CCmama"></div>
-          <h1 class="brand-title">Pop the Balloon!</h1>
+          <h1 class="brand-title" id="level-title">Pop the Balloon!</h1>
           <p class="brand-sub">For Luna, my everything · Made by Luna's mama Sisi</p>
           <p id="device-note" class="brand-note"></p>
         </div>
@@ -90,16 +91,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 
 
-  <script src="js/config.js?v=47"></script>
-  <script src="js/audio.js?v=46"></script>
+  <script src="js/config.js?v=50"></script>
+  <script src="js/audio.js?v=48"></script>
   <script src="js/analytics.js?v=45"></script>
   <script src="js/levels.js?v=54"></script>
   <script src="js/spaced-rep.js?v=49"></script>
   <script src="js/balloon.js?v=48"></script>
   <script src="js/hand-cursor.js?v=47"></script>
   <script src="js/camera.js?v=45"></script>
-  <script src="js/game.js?v=49"></script>
-  <script src="js/render.js?v=49"></script>
-  <script src="js/main.js?v=53"></script>
+  <script src="js/shooter.js?v=2"></script>
+  <script src="js/game.js?v=53"></script>
+  <script src="js/render.js?v=52"></script>
+  <script src="js/main.js?v=56"></script>
 </body>
 </html>
