@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="tomato">
-  <rect width="200" height="200" rx="32" fill="#fffdf8"/>
-  <circle cx="100" cy="112" r="62" fill="#e2873a"/>
-  <path d="M100 66 L112 48 L100 54 L88 48 Z" fill="#6bcb77"/>
-  <rect x="96" y="48" width="8" height="22" rx="4" fill="#133a73"/>
+  <g stroke="#133a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 44 L100 26" fill="none" stroke="#3f9a5a" stroke-width="7"/>
+    <path d="M100 56 C138 56 162 78 162 112 C162 146 134 170 100 170 C66 170 38 146 38 112 C38 78 62 56 100 56 Z" fill="#e05a4f"/>
+    <path d="M100 42 L111 56 L130 52 L115 67 L122 84 L104 73 L100 88 L96 73 L78 84 L85 67 L70 52 L89 56 Z" fill="#7bc47f"/>
+    <path d="M60 106 Q58 128 74 144" fill="none" stroke="#fff3c9" stroke-width="6"/>
+  </g>
 </svg>

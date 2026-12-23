@@ -98,6 +98,13 @@ const UI = {
         img.alt = item.en;
         img.draggable = false;
         slot.appendChild(img);
+      } else {
+        const img = document.createElement('img');
+        img.src = 'assets/icons/slot.svg';
+        img.alt = '';
+        img.draggable = false;
+        img.className = 'slot-empty';
+        slot.appendChild(img);
       }
       slots.appendChild(slot);
     }

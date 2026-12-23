@@ -103,6 +103,16 @@ img {
   font-weight: 700;
   box-shadow: 0 4px 0 var(--orange-deep);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
 }
 
 .btn-primary:active:not(:disabled) {
@@ -138,6 +148,11 @@ img {
   width: 96px;
   height: 96px;
   flex: none;
+  padding: 4px;
+  background: var(--sky-soft);
+  border: 2.5px solid var(--navy);
+  border-radius: 50%;
+  object-fit: contain;
 }
 
 .bubble {
@@ -219,10 +234,19 @@ img {
 
 .section-label {
   align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   letter-spacing: .04em;
   color: var(--muted);
   text-transform: uppercase;
+}
+
+.section-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
 }
 
 .basket-slots {
@@ -236,17 +260,14 @@ img {
 .slot {
   width: 68px;
   height: 68px;
-  border: 2px dashed rgba(19, 58, 115, .35);
   border-radius: 16px;
-  background: var(--cream-light);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .slot.filled {
-  border-style: solid;
-  border-color: var(--navy);
+  border: 2px solid var(--navy);
   background: var(--sky-soft);
 }
 
@@ -254,6 +275,11 @@ img {
   width: 56px;
   height: 56px;
   object-fit: contain;
+}
+
+.slot .slot-empty {
+  width: 68px;
+  height: 68px;
 }
 
 .checkout-feedback {

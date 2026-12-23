@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Shelf">
+  <g stroke="#133a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10" y="10" width="44" height="44" rx="6" fill="#fff3c9"/>
+    <path d="M10 25 H54 M10 40 H54" fill="none"/>
+    <rect x="16" y="13" width="8" height="12" rx="2" fill="#e05a4f"/>
+    <rect x="28" y="13" width="8" height="12" rx="2" fill="#f5a65b"/>
+    <rect x="40" y="13" width="8" height="12" rx="2" fill="#a7c8f2"/>
+    <rect x="16" y="28" width="8" height="12" rx="2" fill="#fbe08a"/>
+    <rect x="28" y="28" width="8" height="12" rx="2" fill="#7bc47f"/>
+    <rect x="40" y="28" width="8" height="12" rx="2" fill="#e05a4f"/>
+    <rect x="16" y="43" width="8" height="8" rx="2" fill="#5b9bef"/>
+    <rect x="28" y="43" width="8" height="8" rx="2" fill="#f5a65b"/>
+    <rect x="40" y="43" width="8" height="8" rx="2" fill="#fbe08a"/>
+  </g>
+</svg>

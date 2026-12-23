@@ -18,9 +18,10 @@ games/market-game/
 ├── tools/                        # voice-texts.js（收集句子）· gen-voices.py（CosyVoice 生成）· check-versions · check-syntax-compat
 ├── assets/
 │   ├── brand/                    # CCmama 徽章 + 字标（自包含副本）
-│   ├── images/                   # items/ 商品 SVG · customers/ 动物顾客 SVG
+│   ├── images/                   # items/ 商品 SVG · customers/ 动物顾客 SVG（200×200 品牌扁平）
+│   ├── icons/                    # shelf / basket / slot / checkout 界面 SVG（64×64 品牌描边）
 │   └── voices/                   # manifest.json + phrases/*.mp3（全预录，CosyVoice longshanshan_v3）
-├── tests/                        # catalog · orders · game · voice · transport · staging-storage · syntax-compat · check-versions 单测（load.js 共用 vm 加载器）
+├── tests/                        # catalog · orders · game · voice · transport · staging-storage · syntax-compat · check-versions · assets 单测（load.js 共用 vm 加载器）
 └── SPEC.md / README.md
 ```
 
@@ -30,6 +31,7 @@ games/market-game/
 - **依赖注入**：`Game` 接收 `rng` / `scheduler` / `speaker` / `onChange` / `onComplete` / `itemIds` / `now`；`scheduler` 默认全局定时器，`speaker` 由 main 接到 `AudioManager`（`speak` / `stopSpeech` / `preload`），`onChange` 驱动 main 重渲染，`onComplete` 透传 Result；测试注入假定时器与假语音断言「该说什么/被停止」，无真实等待
 - **可测纯逻辑**：catalog/orders/game 顶层不碰 DOM；测试在 Node `vm` 里加载真实源码，经公共动作/快照断言
 - **真机兜底**：首页自带启动错误层；iOS 禁用语法由 `tools/check-syntax-compat.js`（+ pre-commit 守卫测试）守护；资源引用带 `?v=N`
+- **统一 SVG 画风**：商品/顾客 200×200 透明底 + `#133a73` 6px 描边，界面图标 64×64 + 3px 描边，只用品牌色板，无 emoji/外链/字体（`tests/assets.test.js` 守护引用、规格与色板）
 
 ## 文件职责表
 | 文件 | 职责 | 全局导出 |
@@ -40,7 +42,7 @@ games/market-game/
 | audio.js | 预录语音（manifest 查表 + 解码缓存、手势解锁、预载、打断）+ TTS 兜底 | `AudioManager` `splitSentences` |
 | transport.js | 结算结果写入 localStorage、派发 `CustomEvent('market-game:complete')`、iframe 内向 parent `postMessage` | `MarketTransport` |
 | game.js | 状态机转换表、动作处理、5 单/局、完成态、代际守卫/托管定时器、错点/满篮/重播线索、结果统计与 `getResult()` | `GameState` `CueKind` `Game` |
-| ui.js | DOM 渲染垫片（只读快照）：气泡/坑位/结账按钮/反馈/温和提示/完成画面/动画线索；货架按候选池构建 | `UI` |
+| ui.js | DOM 渲染垫片（只读快照）：气泡/坑位（空坑位用 slot.svg）/结账按钮/反馈/温和提示/完成画面/动画线索；货架按候选池构建 | `UI` |
 | main.js | `?items=` 解析、初始化、`AudioManager.init`、speaker/preload 接 Game、`onComplete` 透传、事件绑定、`onChange` 重渲染、防缩放、`pagehide` 销毁 | — |
 
 ## 核心逻辑流
