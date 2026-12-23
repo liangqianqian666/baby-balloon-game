@@ -6,9 +6,9 @@ CCmama 免费游戏站的幼儿英语情景游戏（3–6 岁）：小动物顾�
 
 1. 点「开始玩」：小动物顾客说出/显示订单句（如 `I want three bananas, please.` / `Can I have two loaves?`），购物篮预显对应数量的空坑位。
 2. 从货架点选商品：点对即填入一个空坑位；点错商品弹回并温和提示 `Oh, that's a/an X!`（不占坑、不扣分、可无限重试）；点顾客气泡重播订单句；满篮后再点只轻抖动。
-3. 凑齐后结账按钮点亮：依次播 `Here you are!` → `Thank you!` → 表扬，约 1.8 秒后自动下一单；5 单后显示结算画面（Play Again / Back / 家长入口）。
+3. 凑齐后结账按钮点亮：依次播 `Here you are!` → `Thank you!` → 表扬，约 1.8 秒后自动下一单；5 单后显示结算画面（Play Again / Back / 监护人入口）。
 4. 语音全部预录 mp3（首次手势解锁音频）；iOS 真机兼容语法由工具检查守护。
-5. 家长/结算页（`parent.html`）显示最近一局摘要并挂 `market_parent` 推广位（`PROMO_URL` 为空时自动隐藏）；幼儿主画面与结算 overlay 无推广位。
+5. 监护人/结算页（`parent.html`）显示最近一局摘要并挂 `market_parent` 推广位（`PROMO_URL` 为空时自动隐藏）；幼儿主画面与结算 overlay 无推广位。
 
 ## 运行
 
@@ -17,7 +17,7 @@ cd <仓库根>
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080/games/market-game/>（游戏）或 <http://localhost:8080/games/market-game/parent.html>（家长/结算页）。从仓库根起服务，家长页的 `../../shared/promo.js` 与「返回大厅」链接才能解析。
+浏览器打开 <http://localhost:8080/games/market-game/>（游戏）或 <http://localhost:8080/games/market-game/parent.html>（监护人/结算页）。从仓库根起服务，进度页的 `../../shared/promo.js` 与「返回大厅」链接才能解析。
 
 ## 开发
 
@@ -27,7 +27,7 @@ python3 -m http.server 8080
 - 单测：`node --test games/market-game/tests/*.test.js`（全部游戏：`node --test games/*/tests/*.test.js`）
 - iOS 语法兼容：`(cd games/market-game && node tools/check-syntax-compat.js)`
 - 缓存版本：`(cd games/market-game && BASE=origin/dev node tools/check-versions.js)`
-- 浏览器冒烟（系统 Chrome headless，390×844 全流程含家长页）：`node games/market-game/tools/smoke.js`（可用 `CHROME_BIN` / `SMOKE_PORT` / `SMOKE_DEBUG_PORT` 覆盖）
+- 浏览器冒烟（系统 Chrome headless，390×844 全流程含进度页）：`node games/market-game/tools/smoke.js`（可用 `CHROME_BIN` / `SMOKE_PORT` / `SMOKE_DEBUG_PORT` 覆盖）
 
 ## 语音重生成
 

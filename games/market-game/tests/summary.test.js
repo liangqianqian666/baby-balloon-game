@@ -1,4 +1,4 @@
-// 家长页摘要格式化单测：纯函数，无 DOM
+// 进度页摘要格式化单测：纯函数，无 DOM
 const test = require('node:test');
 const assert = require('node:assert');
 const vm = require('node:vm');

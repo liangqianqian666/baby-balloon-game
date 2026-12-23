@@ -1,4 +1,4 @@
-// summary.js — 结算摘要格式化（纯函数，供家长页与测试使用）
+// summary.js — 结算摘要格式化（纯函数，供进度页与测试使用）
 
 function summarizeResult(result) {
   if (!result || result.schema !== RESULT_SCHEMA) return null;

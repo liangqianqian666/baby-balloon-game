@@ -593,7 +593,7 @@ const Difficulty = {
     list.className = 'unlock-list';
     [
       ['三个游戏的 S3 难度', '更长的词、更像的干扰、答错自动回流复习'],
-      ['CCmama 英语教练', '让孩子跟 AI 老师开口聊刚学过的词'],
+      ['CCmama 英语教练', '让孩子跟 AI 教练开口聊刚学过的词'],
       ['孩子的 S3 闯关进度', '开通后点亮每个游戏的 S3 星球，一路玩到 Starters–Movers 水平'],
     ].forEach((pair) => {
       const item = document.createElement('div');

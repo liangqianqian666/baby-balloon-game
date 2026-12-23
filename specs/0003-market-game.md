@@ -6,11 +6,11 @@
 
 ## Problem Statement
 
-3–6 岁英语启蒙需要「听懂指令 → 动手做对」的具象练习，但免费游戏站目前只有气球戳词（认词），缺少练习**日常礼貌用语、数词 1–5、单复数变化**的情景玩法；家长也需要免费、打开即玩、无需账号、无倒计时焦虑的游戏；未来 CCmamaEnglish 主站还需要能复用这类小游戏并取回练习结果。
+3–6 岁英语启蒙需要「听懂指令 → 动手做对」的具象练习，但免费游戏站目前只有气球戳词（认词），缺少练习**日常礼貌用语、数词 1–5、单复数变化**的情景玩法；监护人也需要免费、打开即玩、无需账号、无倒计时焦虑的游戏；未来 CCmamaEnglish 主站还需要能复用这类小游戏并取回练习结果。
 
 ## Solution
 
-新增自包含小游戏 **market-game（迷你点餐 / 超市打包台）**：小动物顾客用英文语音 + 图文气泡点单（`I want three bananas, please.` / `Can I have two loaves?`），孩子从货架**点选**商品飞入购物篮的独立坑位，凑齐后点击结账，完成 `Here you are!` → `Thank you!`。放错有温和提示、无限重试、无倒计时。每局 5 单后有结算画面；独立家长/结算页承载推广位；预留 `?items=` 候选池与版本化结算结果透传。
+新增自包含小游戏 **market-game（迷你点餐 / 超市打包台）**：小动物顾客用英文语音 + 图文气泡点单（`I want three bananas, please.` / `Can I have two loaves?`），孩子从货架**点选**商品飞入购物篮的独立坑位，凑齐后点击结账，完成 `Here you are!` → `Thank you!`。放错有温和提示、无限重试、无倒计时。每局 5 单后有结算画面；独立监护人/结算页承载推广位；预留 `?items=` 候选池与版本化结算结果透传。
 
 ## User Stories
 
@@ -51,8 +51,8 @@
 - **结果透传**：结算时写 localStorage `market-last-result`；派发 `CustomEvent('market-game:complete', { detail: result })`；iframe 内再 `window.parent.postMessage({ type: 'market-game:complete', result }, '*')`（宿主校验 origin）；不做运行期双向 AI 协议。
 - **输入与购物篮**：仅点选飞入；订单出现即预显 N 个空坑位；点对填下一坑；点错弹回不占坑 + 温和提示、不扣分不限次；满篮再点忽略 + 轻抖动；点气泡重播订单；未满结账置灰。
 - **状态机**：`IDLE → ORDER_INTRO → PICKING → READY → CHECKOUT →（下一单 ORDER_INTRO | COMPLETE）`，任意状态可回 `IDLE`；转换表校验、`orderId` 代际守卫、托管定时器清理、过渡期忽略点击、`pagehide`/销毁停语音；状态推进由自有定时器驱动，不依赖音频回调。
-- **一局节奏**：结账后播 `Here you are!` → `Thank you!` + 表扬，约 1.8s 自动下一单；第 5 单后进游戏内结算 overlay（再玩 / 返回 + 小「家长」入口）；无倒计时/失败态/分数压力。
-- **结算/家长页与数据**：独立家长页挂 `<div data-promo="market_parent"></div>` + 共享推广脚本；幼儿主画面无推广位；不自动跳转；不存学习档案，仅存 `market-last-result`；staging 路径加 `stag:` 前缀并转发全部参数。
+- **一局节奏**：结账后播 `Here you are!` → `Thank you!` + 表扬，约 1.8s 自动下一单；第 5 单后进游戏内结算 overlay（再玩 / 返回 + 小「监护人」入口）；无倒计时/失败态/分数压力。
+- **结算/进度页与数据**：独立进度页挂 `<div data-promo="market_parent"></div>` + 共享推广脚本；幼儿主画面无推广位；不自动跳转；不存学习档案，仅存 `market-last-result`；staging 路径加 `stag:` 前缀并转发全部参数。
 - **素材与语音**：全部统一 SVG、CCmama 品牌色（商品/顾客/道具，不用 emoji），品牌图自包含副本；语音用 CosyVoice `cosyvoice-v3-flash`/`longshanshan_v3` 全预录 mp3（manifest 单句 key，`splitSentences` 切句），Web Audio 解码缓存、手势解锁、预载、打断旧播、`speechSynthesis` 仅兜底；文本收集工具以 `vm` 执行真实源码枚举句子，生成器增量产出（约 90–95 句，依赖 ccmamaenglish venv/`DASHSCOPE_API_KEY`/ffmpeg）。
 - **iOS 与工程**：遵守禁用语法清单（后行断言、`.at(`、`Object.hasOwn`、`structuredClone`、`.findLast*`、逻辑赋值）覆盖 JS 与内联脚本；禁缩放与手势拦截、大点击区；启动错误层 + 正式站 GoatCounter；自带 `tools/` 副本（语音收集/生成、版本检查、iOS 语法检查）；资源 `?v=N`；`ARCHITECT.md` ≤80 行同 commit；单功能单 commit，只暂存游戏目录。
 

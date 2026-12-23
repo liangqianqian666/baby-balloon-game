@@ -5,7 +5,7 @@
 ## 目录树
 ```
 freegame/
-├── index.html / parent.html / stats.html  # 游戏主页 / 家长面板 / 统计面板
+├── index.html / parent.html / stats.html  # 游戏主页 / 进度面板 / 统计面板
 ├── style.css
 ├── js/            # 全局变量模块，靠 index.html <script> 顺序串联（无打包）
 │   ├── config.js → levels.js → spaced-rep.js      # 配置 → 数据 → 算法
