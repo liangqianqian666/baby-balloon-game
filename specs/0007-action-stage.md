@@ -18,7 +18,7 @@
 - 语音：CosyVoice 预录 mp3（`longshanshan_v3`，与全站一致）+ 提示/表扬句；不用 TTS 兜底外露。
 - 记录：短语级 `action-progress-<本机档案>`（次数 + 最近时间），不写对错/掌握度；进度页 `parent.html` 列已练短语 + 推广位 `action_parent`。
 - 档位：声明 `GAME_BANDS`；S1/S2 免费，S3 高阶档试玩 1 局（`Difficulty.finishRound` / `useTrial` / 解锁卡）。
-- 美术：12 张 CC 动作姿势图（豆包按三视图 + 贴纸图生成，去背导出到 `assets/images/`）；未到位前用占位 SVG，替换后改 `actions.js` 路径。
+- 美术：12 张 CC 动作姿势图 + 待命图（`tools/gen-poses.py` · qwen-image-2.0 按 CC 三视图/贴纸参考图生成 → 去白底 → 透明 WebP 放 `assets/images/`）。
 
 ## 动作与短语数据
 

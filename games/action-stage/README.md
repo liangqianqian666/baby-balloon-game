@@ -24,8 +24,17 @@ python3 -m http.server 8019 --directory <repo根>
 
 改文案后重跑；`tests/voice.test.js` 守护每个文本都有非空 mp3。
 
-## 美术（待替换占位图）
-当前 `assets/images/*.svg` 是占位图。豆包成图后：按动作 id 命名，转 WebP（约 400×400）放 `assets/images/`，并把 `js/actions.js` 里 `img` 扩展名改成 `.webp`。
+## 美术
+`assets/images/*.webp` 是 CC 的 12 个动作姿势 + 待命图（透明底，512px 内）。重新生成：
+
+```
+~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-poses.py [--only jump,clap]
+```
+
+脚本用 DashScope `qwen-image-2.0`，参考图取 `~/sisiprojects/ccmamaenglish/brand/` 的三视图与贴纸图，key 读 `ccmamaenglish/.env`；原始 PNG 留 `assets/images/_raw/`（gitignore）。
 
 ## 目录
 见 `ARCHITECT.md`。改 JS/样式后记得递增页面 `?v=N`（`node tools/bump-version.js <文件>`）。
+
+## 冒烟
+`python3 tools/smoke.py`（Playwright 无头 Chromium 390×844，自动起本地服务）：大厅卡 → S1 一局（点错/点对/换一个/结算/进度页）→ S3 试玩解锁卡 → S2 3 选 1；截图在 `/tmp/action-smoke`。

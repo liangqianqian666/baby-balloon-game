@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="CC sit">
-  <rect x="4" y="4" width="192" height="192" rx="28" fill="#fffdf8" stroke="#133a73" stroke-width="5"/>
-  <circle cx="100" cy="74" r="34" fill="#a7c8f2" stroke="#133a73" stroke-width="5"/>
-  <circle cx="88" cy="72" r="4" fill="#133a73"/><circle cx="112" cy="72" r="4" fill="#133a73"/>
-  <path d="M88 86 Q100 96 112 86" fill="none" stroke="#133a73" stroke-width="5" stroke-linecap="round"/>
-  <rect x="66" y="112" width="68" height="46" rx="18" fill="#f5a65b" stroke="#133a73" stroke-width="5"/>
-  <text x="100" y="188" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4a5b7a">sit</text>
-</svg>

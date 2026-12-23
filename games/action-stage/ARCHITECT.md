@@ -17,7 +17,7 @@ games/action-stage/
 │   ├── audio.js                # AudioManager 预录播放（manifest + Web Audio）
 │   ├── ui.js                   # UI DOM 渲染、动作卡、CC 动作动效
 │   └── main.js                 # 入口胶水：口令流程编排 + 计时器 + 档位接线
-├── tools/                      # voice-texts.js · gen-voices.py · check-syntax-compat.js · check-versions.js
+├── tools/                      # voice-texts.js · gen-voices.py · gen-poses.py · smoke.py · check-syntax-compat.js · check-versions.js
 └── assets/                     # images/ CC 动作姿势图 · voices/ 预录 mp3 · icons/ui 品牌图标 · brand/ 徽章+字标
 ```
 
@@ -57,5 +57,5 @@ games/action-stage/
 - 语音：文本 → `voices/manifest.json` 查表 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis；预录由 `tools/gen-voices.py`（CosyVoice `longshanshan_v3`）离线合成，文本收集 `tools/voice-texts.js`
 - 进度：`Progress` 注入 storage；档案 `balloon-profiles` / `balloon-current-profile`，进度 `action-progress-<档案>` = `{ rounds, phrases: { [短语 id]: { count, lastPracticedAt } } }`；staging 路径 `stag:` 前缀走 config.js
 - 档位：`shared/difficulty.js`（config.js 后加载）按本机档案存档位/试玩/闯关；`gameId='action'`；预设按局传入不写回 CONFIG
-- 美术：`assets/images/<动作 id>.{svg,webp}` 12 张 CC 动作姿势图 + `coach.svg` 待命；当前为占位 SVG，豆包成图后同名替换（`actions.js` 改扩展名即可）
+- 美术：`assets/images/<动作 id>.webp` 12 张 CC 动作姿势图 + `coach.webp` 待命（`tools/gen-poses.py` 用 qwen-image-2.0 按 CC 三视图/贴纸参考图生成 → 去白底 → 512px 透明 WebP；原始 PNG 留在 `assets/images/_raw/` 不入库）
 - 推广位：`../../shared/promo.js`（`parent.html` 放 `<div data-promo="action_parent">`；`PROMO_URL` 空时自动隐藏）
