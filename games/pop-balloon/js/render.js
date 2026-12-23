@@ -1,6 +1,12 @@
 // render.js — 渲染层：只读取游戏状态绘制，绝不修改状态。
 // UI 垫片接管所有 DOM 显示，Game 不再直接操作 DOM。
 
+// 泡泡枪炮台品牌素材（页面加载即预热，画布内 drawImage + rotate）
+const _cannonBaseImg = new Image();
+_cannonBaseImg.src = 'assets/icons/ui/cannon-base.svg';
+const _cannonBarrelImg = new Image();
+_cannonBarrelImg.src = 'assets/icons/ui/cannon-barrel.svg';
+
 const UI = {
   els: null,
 
@@ -188,7 +194,7 @@ class Renderer {
     if (p) this._drawBubble(ctx, p.x, p.y, p.r, 0.95);
   }
 
-  // === 泡泡枪炮台：圆顶带轮简易绘制（品牌描边扁平画风） ===
+  // === 泡泡枪炮台：品牌描边扁平 SVG（assets/icons/ui/），画布内 drawImage + rotate ===
 
   _drawShooterTurret(ctx) {
     const g = this.game;
@@ -197,58 +203,25 @@ class Renderer {
     ctx.save();
     ctx.translate(m.x, m.y);
 
-    // 两个小轮子（浅色轮面 + 深蓝描边，深色山丘背景上也看得清）
-    ctx.fillStyle = '#fffdf8';
-    ctx.strokeStyle = '#133a73';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(-46, 46, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(46, 46, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fbe08a';
-    ctx.beginPath(); ctx.arc(-46, 46, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(46, 46, 7, 0, Math.PI * 2); ctx.fill();
+    // 炮身 + 轮子（静态）
+    if (_cannonBaseImg.complete && _cannonBaseImg.naturalWidth > 0) {
+      ctx.drawImage(_cannonBaseImg, -66, -66, 132, 132);
+    }
 
-    // 圆顶炮身
-    ctx.fillStyle = '#f5a65b';
-    ctx.strokeStyle = '#133a73';
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.arc(0, 0, 58, Math.PI, 0);
-    ctx.lineTo(58, 44);
-    ctx.lineTo(-58, 44);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // 泡泡窗
-    ctx.fillStyle = '#a7c8f2';
-    ctx.beginPath(); ctx.arc(0, 4, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.beginPath(); ctx.arc(-7, -3, 6, 0, Math.PI * 2); ctx.fill();
-
-    // 炮口短管（跟随目标角度旋转，开火时后坐）
+    // 炮管：跟随目标角度旋转，开火时后坐
     ctx.rotate(t.angle);
     ctx.translate(t.recoil * -10, 0);
-    ctx.fillStyle = '#a7c8f2';
-    ctx.strokeStyle = '#133a73';
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-6, -18);
-    ctx.lineTo(52, -14);
-    ctx.lineTo(52, 14);
-    ctx.lineTo(-6, 18);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fbe08a';
-    ctx.beginPath(); ctx.arc(56, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (_cannonBarrelImg.complete && _cannonBarrelImg.naturalWidth > 0) {
+      ctx.drawImage(_cannonBarrelImg, -66, -66, 132, 132);
+    }
 
-    // 开火闪光
+    // 开火闪光（炮口前方）
     if (t.flash > 0.05) {
       ctx.globalAlpha = t.flash;
       ctx.fillStyle = '#fff3c9';
-      ctx.beginPath(); ctx.arc(66, 0, 14 + (1 - t.flash) * 16, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(58, 0, 12 + (1 - t.flash) * 16, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }

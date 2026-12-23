@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bubble cannon body">
+  <circle cx="9.92" cy="54.08" r="9.6" fill="#fffdf8" stroke="#133a73" stroke-width="2.4"/>
+  <circle cx="54.08" cy="54.08" r="9.6" fill="#fffdf8" stroke="#133a73" stroke-width="2.4"/>
+  <circle cx="9.92" cy="54.08" r="3.4" fill="#fbe08a"/>
+  <circle cx="54.08" cy="54.08" r="3.4" fill="#fbe08a"/>
+  <path d="M4.16 32 A27.84 27.84 0 0 1 59.84 32 L59.84 53.12 L4.16 53.12 Z" fill="#f5a65b" stroke="#133a73" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="32" cy="33.92" r="11.52" fill="#a7c8f2" stroke="#133a73" stroke-width="2.4"/>
+  <circle cx="28.64" cy="30.56" r="2.9" fill="#fffdf8"/>
+</svg>

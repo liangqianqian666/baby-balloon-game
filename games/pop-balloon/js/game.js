@@ -507,6 +507,7 @@ class Game {
       if (res.launched) {
         this.turret.recoil = 1;
         this.turret.flash = 1;
+        AudioManager.playFire();
       }
       if (res.landed) this._resolveShot(res.landed);
     } else {
@@ -524,7 +525,13 @@ class Game {
     const alive = b && !b.popping && b.alive ? b : null;
     const kind = Shooter.classify(alive, this.targetItem && this.targetItem.id);
     this._spawnSplash(impact.x, impact.y, kind);
+    AudioManager.playSplash();
     if (kind === 'correct') {
+      // 命中点闪光：复用现有彩虹波纹（单圈奶油色）+ 现有连击特效（都在 onCorrect 里以命中点为中心）
+      this.ripples.push({
+        x: impact.x, y: impact.y,
+        radius: 10, life: 1, color: '#fff3c9', lineWidth: 6,
+      });
       this.onCorrect(alive);
     } else if (kind === 'wrong') {
       this.onWrong(alive);

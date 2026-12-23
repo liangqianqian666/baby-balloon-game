@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bubble cannon barrel">
+  <path d="M28 23.4 L55.2 25.6 L55.2 38.4 L28 40.6 Z" fill="#a7c8f2" stroke="#133a73" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="57.4" cy="32" r="5.2" fill="#fbe08a" stroke="#133a73" stroke-width="2.4"/>
+</svg>

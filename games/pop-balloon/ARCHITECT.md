@@ -35,11 +35,11 @@ freegame/
 | spaced-rep.js | 记录/掌握度/遗忘权重选题 + 今日推荐混合词池（`buildTodayLevel`，进度按 item 的 `_levelKey` 写回原组） | `SpacedRep` |
 | shooter.js | 泡泡枪纯逻辑（无 DOM/Canvas）：瞄准角与平滑转向、单发状态机（aiming→flying→landed，锁定）、飞行位置与拖尾、宽容点选气球、三路分类 | `Shooter` |
 | game.js | 状态机校验、碰撞、计分、特效状态更新、托管定时器、布局按输入模式与玩法模式（shooter 炮台/单发/水花/三路结算）、短按提示 | `GameState` `Game` |
-| render.js | 纯渲染（品牌场景/星星瓶/气球/特效/水花/泡泡枪飞行泡泡与炮台/提示文字）+ DOM 代理 | `Renderer` `UI` |
+| render.js | 纯渲染（品牌场景/星星瓶/气球/特效/水花/泡泡枪飞行泡泡与 SVG 炮台 `assets/icons/ui/cannon-*.svg`/提示文字）+ DOM 代理 | `Renderer` `UI` |
 | balloon.js | 气球实体 + 图片缓存/预载/dispose + 蓄力进度环 | `Balloon` `_imageCache` |
 | hand-cursor.js | 手掌光标 + 连击光环拖尾 | `HandCursor` |
 | camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
-| audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效 + 手势解锁 | `AudioManager` `PRAISE_TIERS` |
+| audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效（含泡泡枪开火 `playFire` / 水花 `playSplash`）+ 手势解锁 | `AudioManager` `PRAISE_TIERS` |
 | analytics.js | 本地埋点（幂等 init + flush） | `Analytics` |
 | main.js | 初始化、rAF 循环启停、关卡 UI 双视图（home/shooter）、角色/设置、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview）、`iconImg` 图标渲染 | `game` `renderer` `VocabPreview` 等 |
 
