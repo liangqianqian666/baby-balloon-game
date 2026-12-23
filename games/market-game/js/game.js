@@ -1,0 +1,74 @@
+// game.js — 显式状态机与游戏逻辑（纯逻辑，不触碰 DOM / 真实定时器）
+
+const GameState = {
+  IDLE: 'idle',
+  ORDER_INTRO: 'order_intro',
+  PICKING: 'picking',
+  READY: 'ready',
+  CHECKOUT: 'checkout',
+  TRANSITIONS: {
+    idle: ['order_intro'],
+    order_intro: ['picking', 'idle'],
+    picking: ['ready', 'idle'],
+    ready: ['checkout', 'idle'],
+    checkout: ['idle'],
+  },
+};
+
+class Game {
+  constructor(options) {
+    const opts = options || {};
+    this.state = GameState.IDLE;
+    this.order = null;
+    this.filled = 0;
+    this.checkoutFeedback = [];
+    this._makeOrder = opts.makeOrder || makeOrder;
+  }
+
+  // 状态机唯一入口：非法转换拦截并返回 false
+  setState(next) {
+    const allowed = GameState.TRANSITIONS[this.state] || [];
+    if (!allowed.includes(next)) return false;
+    this.state = next;
+    return true;
+  }
+
+  startSession() {
+    if (this.state !== GameState.IDLE) return false;
+    this.order = this._makeOrder();
+    this.filled = 0;
+    this.checkoutFeedback = [];
+    return this.setState(GameState.ORDER_INTRO);
+  }
+
+  beginPicking() {
+    return this.setState(GameState.PICKING);
+  }
+
+  tapItem(itemId) {
+    if (this.state !== GameState.PICKING || !this.order) return false;
+    const line = this.order.lines[0];
+    if (!line || itemId !== line.itemId) return false;
+    if (this.filled >= line.qty) return false;
+    this.filled += 1;
+    if (this.filled === line.qty) this.setState(GameState.READY);
+    return true;
+  }
+
+  tapCheckout() {
+    if (this.state !== GameState.READY) return false;
+    this.checkoutFeedback = checkoutPhrases();
+    return this.setState(GameState.CHECKOUT);
+  }
+
+  snapshot() {
+    return {
+      state: this.state,
+      order: this.order,
+      orderText: this.order ? orderText(this.order) : '',
+      slots: this.order ? this.order.lines[0].qty : 0,
+      filled: this.filled,
+      checkoutFeedback: this.checkoutFeedback.slice(),
+    };
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="apple">
+  <rect width="200" height="200" rx="32" fill="#fffdf8"/>
+  <circle cx="100" cy="116" r="62" fill="#e05a4f"/>
+  <path d="M100 52 C104 30 124 22 138 28 C134 46 118 56 100 56 Z" fill="#6bcb77"/>
+  <rect x="96" y="40" width="8" height="24" rx="4" fill="#8b5a2b"/>
+</svg>

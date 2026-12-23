@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bear customer">
+  <rect width="200" height="200" rx="100" fill="#fff3c9"/>
+  <circle cx="62" cy="62" r="24" fill="#a9713b"/>
+  <circle cx="138" cy="62" r="24" fill="#a9713b"/>
+  <circle cx="100" cy="108" r="64" fill="#c98a4b"/>
+  <ellipse cx="100" cy="132" rx="28" ry="22" fill="#f3d9b1"/>
+  <circle cx="78" cy="98" r="7" fill="#133a73"/>
+  <circle cx="122" cy="98" r="7" fill="#133a73"/>
+  <ellipse cx="100" cy="120" rx="10" ry="7" fill="#133a73"/>
+</svg>
