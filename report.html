@@ -155,6 +155,7 @@
         <div class="stat"><div class="num" id="today-station">—</div><div class="label">走到哪一站</div></div>
       </div>
       <p class="muted" id="today-station-progress"></p>
+      <p class="muted" id="today-phonics"></p>
     </section>
 
     <section class="card" id="difficulty-card">
@@ -217,6 +218,7 @@
     <div class="actions">
       <button class="btn" id="btn-print" type="button">打印 / 存为 PDF</button>
       <a class="btn secondary" href="printables.html">可打印小奖励</a>
+      <a class="btn secondary" href="games/phonics-game/parent.html">拼读进度</a>
       <a class="btn secondary" href="index.html">回学习路线</a>
     </div>
     <div data-promo="report" style="margin-top: 14px;"></div>
@@ -225,8 +227,8 @@
 
   <script src="games/pop-balloon/js/config.js?v=50"></script>
   <script src="games/pop-balloon/js/levels.js?v=58"></script>
-  <script src="shared/difficulty.js?v=15"></script>
-  <script src="shared/route.js?v=3"></script>
+  <script src="shared/difficulty.js?v=16"></script>
+  <script src="shared/route.js?v=4"></script>
   <script src="shared/learn-card.js?v=1"></script>
   <script src="shared/vip.js?v=2"></script>
   <script src="shared/quick-feedback.js?v=1"></script>
@@ -303,6 +305,7 @@
       document.getElementById('today-station-progress').textContent = rstate.allDone
         ? '4 站都过啦，去自由挑选游戏练一练吧！'
         : currentStation.text;
+      document.getElementById('today-phonics').textContent = '拼读：已练 ' + rstate.counts.phonics + ' / 18 词';
 
       // ---- 难度微调（监护人） ----
       function refreshDiffNote(text) {

@@ -4,7 +4,7 @@
 
 const Difficulty = {
   TIERS: ['S1', 'S2', 'S3'],
-  GAMES: ['balloon', 'sentence', 'market', 'action'],
+  GAMES: ['balloon', 'sentence', 'market', 'action', 'phonics'],
   DEFAULT_TIER: 'S1',
   DEFAULT_PROFILE: 'Luna',
   PROFILE_KEY: 'balloon-current-profile',
@@ -43,6 +43,12 @@ const Difficulty = {
       S2: { optionsPerQuestion: 3, distractorMode: 'any' },
       S3: { optionsPerQuestion: 3, distractorMode: 'shared' },
     },
+    // 拼读滑滑梯：内容固定 18 词，三档同预设（接了同款后台难度层，分级内容以后再区分）
+    phonics: {
+      S1: { roundSize: 6 },
+      S2: { roundSize: 6 },
+      S3: { roundSize: 6 },
+    },
   },
 
   // 每游戏每档「本档能玩什么」（后台层；前台档位胶囊退场后仅作说明数据）
@@ -66,6 +72,11 @@ const Difficulty = {
       S1: { caps: ['single', '2-options'], note: '单步动作 · 2 选 1' },
       S2: { caps: ['single', '3-options'], note: '12 条单步 · 3 选 1' },
       S3: { caps: ['two-step', '3-options', 'shared'], note: '两连指令 · 3 选 1' },
+    },
+    phonics: {
+      S1: { caps: ['slide', '18-words'], note: '18 词拼读 · 点字母听音素 · 滑下拼词' },
+      S2: { caps: ['slide', '18-words'], note: '18 词拼读 · 点字母听音素 · 滑下拼词' },
+      S3: { caps: ['slide', '18-words'], note: '18 词拼读 · 点字母听音素 · 滑下拼词' },
     },
   },
 

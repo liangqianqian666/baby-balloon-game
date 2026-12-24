@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Leaf and stem -->
+  <path d="M100,54 Q140,28 164,52 Q140,76 100,66 Z" fill="#4CAF50"/>
+  <path d="M100,58 q6,-14 14,-18" fill="none" stroke="#6D4C41" stroke-width="6" stroke-linecap="round"/>
+  <!-- Fig body -->
+  <path d="M100,62 Q74,88 74,120 Q74,156 100,160 Q126,156 126,120 Q126,88 100,62 Z" fill="#7E57C2"/>
+  <path d="M100,74 Q86,94 86,120 Q86,144 96,152" fill="none" stroke="#B39DDB" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="100" cy="63" rx="10" ry="4" fill="#D1A3E8"/>
+</svg>

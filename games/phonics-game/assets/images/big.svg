@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Big ball -->
+  <circle cx="82" cy="105" r="62" fill="#4D96FF"/>
+  <path d="M42,82 A52,52 0 0 1 88,52" fill="none" stroke="#BFD9FF" stroke-width="9" stroke-linecap="round"/>
+  <!-- Small ball (for contrast) -->
+  <circle cx="160" cy="152" r="18" fill="#FF8A3D"/>
+  <path d="M151,145 A14,14 0 0 1 161,139" fill="none" stroke="#FFD0A8" stroke-width="4" stroke-linecap="round"/>
+</svg>

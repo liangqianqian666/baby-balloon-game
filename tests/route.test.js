@@ -294,7 +294,7 @@ test('今日一步：站 1 直达戳气球；站 2 按缺口选动作舞台 / �
   assert.strictEqual(step.href, 'games/sentence-game/index.html');
   assert.strictEqual(step.game, 'sentence');
 
-  // 站 3 拼读还没上线 → 回自由挑选游戏，标不可用
+  // 站 3 会拼读：拼读滑滑梯已合入（VIP 门在页面点击时拦）
   storage = makeStorage({
     'balloon-learning-data-Luna': JSON.stringify(masteredData(30)),
     'action-progress-Luna': JSON.stringify({ rounds: 1, phrases: phrases12 }),
@@ -303,9 +303,9 @@ test('今日一步：站 1 直达戳气球；站 2 按缺口选动作舞台 / �
   ({ Route: R } = load({ storage }));
   step = R.todayStep(storage, 'Luna', { now: morning });
   assert.strictEqual(step.stationId, 'phonics');
-  assert.strictEqual(step.available, false);
-  assert.strictEqual(step.href, 'games.html');
-  assert.ok(step.desc.indexOf('即将上线') >= 0);
+  assert.strictEqual(step.available, true);
+  assert.strictEqual(step.href, 'games/phonics-game/index.html');
+  assert.strictEqual(step.game, 'phonics');
 
   // 全过 → 引导自由挑选游戏
   const ph = {};

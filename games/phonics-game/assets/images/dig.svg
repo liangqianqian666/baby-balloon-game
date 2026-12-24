@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Dirt mound and hole -->
+  <ellipse cx="100" cy="160" rx="78" ry="26" fill="#C68B59"/>
+  <ellipse cx="84" cy="156" rx="28" ry="12" fill="#5C3A21"/>
+  <circle cx="50" cy="148" r="10" fill="#A97142"/>
+  <circle cx="63" cy="139" r="7" fill="#B87D4B"/>
+  <!-- Shovel handle -->
+  <rect x="128" y="48" width="10" height="82" rx="5" fill="#E0A45B" transform="rotate(18 133 89)"/>
+  <!-- Shovel blade -->
+  <path d="M110,128 Q134,116 154,130 L148,160 Q130,174 110,160 Z" fill="#9AA7B5"/>
+  <path d="M118,134 Q132,126 144,134" fill="none" stroke="#C9D3DE" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -256,6 +256,13 @@ def main():
             rep.check("#vip-gate" not in page.content() or page.locator("#vip-gate").count() == 0, "体验中进句型拼图不弹门")
             rep.check("sentence-game" in page.url, "体验中可正常进入 VIP 游戏页")
 
+            # 站 3 拼读滑滑梯（VIP）：体验中可正常打开
+            page.goto(base + "/games/phonics-game/index.html")
+            page.wait_for_selector("#app, main, body", timeout=5000)
+            page.wait_for_timeout(500)
+            rep.check(page.locator("#vip-gate").count() == 0, "体验中可正常进入拼读滑滑梯")
+            rep.check("phonics-game" in page.url, "拼读滑滑梯页面已合入免费游戏站")
+
             # 3) 到期 → 解锁卡
             expire_account(db_path, "13800138000")
             page.goto(base + "/games.html")
@@ -287,6 +294,13 @@ def main():
             page.locator("#vip-primary").click()
             page.wait_for_url("**/membership", timeout=5000)
             rep.check("月卡" in page.locator("main").inner_text() and "年卡" in page.locator("main").inner_text(), "解锁卡开通按钮进同域开通会员页")
+
+            # 到期后拼读滑滑梯同样被 VIP 门拦住
+            page.goto(base + "/games/phonics-game/index.html")
+            page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
+            rep.check("开通会员继续玩" in page.locator("#vip-gate").inner_text(), "到期直接打开拼读滑滑梯也被 VIP 门拦住")
+            page.locator("#vip-secondary").click()
+            page.wait_for_url("**/games.html", timeout=5000)
 
             # 4) 直接进 VIP 游戏页 URL 也会被拦
             page.goto(base + "/games/action-stage/index.html")

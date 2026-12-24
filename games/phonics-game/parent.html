@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>进度页 · 滑滑梯拼读</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script>
+    (function () {
+      function show(msg) {
+        var d = document.createElement('pre');
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:10px;background:#fff;color:#c00;font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-all;';
+        d.textContent = 'ERROR: ' + msg;
+        var add = function () { document.body.appendChild(d); };
+        if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+      }
+      window.addEventListener('error', function (e) {
+        var where = (e.filename || '').split('/').pop();
+        show((e.message || 'script error') + ' @ ' + where + ':' + (e.lineno || 0) + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        show('unhandled promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
+      });
+    })();
+  </script>
+</head>
+<body class="parent-body">
+  <main class="parent-main">
+    <header class="parent-head">
+      <div class="brand">
+        <img class="brand-emblem" src="assets/brand/ccmama-emblem.png" alt="CCmama">
+        <img class="brand-wordmark" src="assets/brand/ccmama-wordmark.png" alt="CCmama">
+      </div>
+      <a class="back-link" href="index.html">← 回游戏</a>
+    </header>
+
+    <h1 class="parent-title">滑滑梯拼读 · 进度页</h1>
+
+    <section class="card">
+      <h2>怎么玩</h2>
+      <p>孩子点滑梯顶上的字母，会听到这个字母在单词里的<strong>拼读音</strong>（不是字母名）；随时点「滑下来」，三个音连起来拼出单词，才会看到图片和听到整词。没有“答错”、不评分，一轮 6 个词。</p>
+      <p>当前词族：<code>-at</code>、<code>-an</code>、<code>-ig</code>、<code>-ap</code>，共 18 个 CVC 词条；所有音素与整词由真人预录。</p>
+    </section>
+
+    <section class="card">
+      <h2>已练习词条</h2>
+      <p id="progress-summary" class="summary"></p>
+      <p id="progress-empty" class="empty" hidden>还没有练习记录，先让孩子玩一轮吧。</p>
+      <table class="progress-table">
+        <thead>
+          <tr><th>词条</th><th>中文</th><th>完成次数</th><th>最近时间</th></tr>
+        </thead>
+        <tbody id="progress-body"></tbody>
+      </table>
+    </section>
+
+    <div data-promo="phonics_parent" class="promo-slot"></div>
+  </main>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/data.js?v=1"></script>
+  <script src="js/progress.js?v=1"></script>
+  <script>
+    (function () {
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+      function formatTime(ts) {
+        if (!ts) return '—';
+        var d = new Date(ts);
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+          + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+      function cell(text) {
+        var td = document.createElement('td');
+        td.textContent = text == null ? '' : String(text);
+        return td;
+      }
+      function render() {
+        var list = PhonicsProgress.list();
+        var body = document.getElementById('progress-body');
+        var empty = document.getElementById('progress-empty');
+        var summary = document.getElementById('progress-summary');
+        while (body.firstChild) body.removeChild(body.firstChild);
+        list.forEach(function (item) {
+          var w = (typeof WORDS !== 'undefined' && WORDS[item.wordId]) ? WORDS[item.wordId] : { cn: '' };
+          var tr = document.createElement('tr');
+          tr.appendChild(cell(item.wordId));
+          tr.appendChild(cell(w.cn));
+          tr.appendChild(cell(item.count));
+          tr.appendChild(cell(formatTime(item.lastPracticedAt)));
+          body.appendChild(tr);
+        });
+        empty.hidden = list.length > 0;
+        summary.textContent = '已练习 ' + list.length + ' / ' + Object.keys(WORDS).length + ' 个词条';
+      }
+      window.addEventListener('DOMContentLoaded', render);
+    })();
+  </script>
+  <script src="../../shared/promo.js?v=6"></script>
+</body>
+</html>

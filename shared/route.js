@@ -46,7 +46,7 @@ const Route = {
       name: '拼读滑滑梯', en: 'Phonics Slide!',
       desc: '学自然拼读 · 字母音 + CVC 拼读',
       href: 'games/phonics-game/index.html', icon: 'shared/icons/phonics.svg',
-      station: 'phonics', available: false,
+      station: 'phonics',
     },
     chat: {
       name: 'AI 对话', en: 'Say It!',

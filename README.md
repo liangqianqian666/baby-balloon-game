@@ -12,6 +12,7 @@ CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习
 | 🧩 [Sentence Puzzle!](games/sentence-game/) | 点词块拼句子 · 1 槽 / 2 槽两档难度 · 听整句（66 词） |
 | 🛒 [Little Market!](games/market-game/) | 听动物顾客点单，点选商品装进购物篮坑位 · 8 商品 · 数词 1–5 与单复数 |
 | 🎬 [Action Stage!](games/action-stage/) | 听动作短语，点出 CC 做的动作 · TPR 听口令 · 18 条短语（含两连指令）· 不用麦克风 |
+| 🔤 [Phonics Slide!](games/phonics-game/) | 拼读滑滑梯：点字母听音素、滑下拼词 · 15 音素 / 4 词族 / 18 词 · VIP 站 3（音频待录音） |
 
 ## 目录结构
 
@@ -25,6 +26,7 @@ games/pop-balloon/  气球游戏（自包含：页面/JS/资源/工具/测试/�
 games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/测试/文档）
 games/market-game/   迷你点餐 / 超市打包台（自包含：页面/JS/资源/工具/测试/文档/进度页）
 games/action-stage/  动作舞台：听动作短语点 CC 动作卡（自包含：页面/JS/资源/工具/测试/文档/进度页）
+games/phonics-game/  拼读滑滑梯：18 词/15 音素/4 词族（VIP 站 3；原始录音待落库）
 .github/workflows/  CI（游戏检查）+ GitHub Pages 部署
 tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后打 tag）
 tools/ui-smoke.py / tools/difficulty-smoke.py / tools/vip-smoke.py  无头 Chrome UI 冒烟（泡泡枪/经典；定级+自动难度+微调；VIP 门同域 未注册→注册→体验→到期→解锁卡）
