@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """三档全量 UI 冒烟：本地起静态服务 + 无头系统 Chrome（390×844）走通 S1/S2/S3 全流程并截图。
 
-覆盖：大厅选档/深链/持久化 → 付费门（试玩 1 局 → 解锁卡 → 开通）→ 三档 × 三游戏各一局并点亮 →
+覆盖：路线首页（4 站/大按钮/自由挑选/看成果）→ 付费门（试玩 1 局 → 解锁卡 → 开通）→ 三档 × 三游戏各一局并点亮 →
       S3 错题回流/隐藏英文/档位旋钮 → staging 路径 `stag:` 隔离。
 
 依赖：python3 + playwright（系统 Chrome，headless）。用法：
@@ -16,7 +16,6 @@ import socketserver
 import sys
 import tempfile
 import threading
-import urllib.parse
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -99,7 +98,8 @@ def smoke_lobby(browser, base, shots, rep):
     rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "listen-words", "新用户当前站高亮站 1")
     rep.check("已掌握 0 / 30 词" in page.locator('[data-station="listen-words"] .station-progress').inner_text(), "当前站显示进度文案")
     rep.check(page.locator("#mascot-buddy .mascot-emblem").is_visible(), "吉祥物站在当前站")
-    rep.check("pop-balloon" in (page.locator("#today-step-btn").get_attribute("href") or ""), "大按钮「开始今天这一步」直达戳气球")
+    href0 = page.locator("#today-step-btn").get_attribute("href") or ""
+    rep.check("pop-balloon" in href0 or href0.endswith("listen.html"), "大按钮「开始今天这一步」直达当前站 1 的游戏")
     rep.check("今天的小任务" in (page.locator("#today-step-daily").text_content() or ""), "今日小任务并入大按钮说明")
     rep.check(page.locator(".quick-link").count() == 3, "3 个小入口齐全")
     page.screenshot(path=os.path.join(shots, "route-home.png"))
@@ -114,7 +114,8 @@ def smoke_lobby(browser, base, shots, rep):
     page.wait_for_timeout(250)
     rep.check("done" in page.locator('[data-station="listen-words"]').get_attribute("class"), "站 1 过站标已完成")
     rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "use-words", "站 2 亮起为当前站")
-    rep.check("action-stage" in (page.locator("#today-step-btn").get_attribute("href") or ""), "站 2 大按钮直达动作舞台")
+    href1 = page.locator("#today-step-btn").get_attribute("href") or ""
+    rep.check("action-stage" in href1 or "sentence-game" in href1, "站 2 大按钮直达站 2 的游戏（口令 / 句子）")
     page.screenshot(path=os.path.join(shots, "route-home-st2.png"))
 
     # 自由挑选游戏页：按 4 站分组 + 8 个游戏 + 定级小测 + 一键回路线

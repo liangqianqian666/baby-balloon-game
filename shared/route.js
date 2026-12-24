@@ -4,9 +4,9 @@
 const Route = {
   PROFILE_KEY: 'balloon-current-profile',
   DEFAULT_PROFILE: 'Luna',
-  // 与气球游戏 CONFIG.thresholds.mastered / Mascot.MASTERY 一致
+  // 与气球游戏 CONFIG.thresholds.mastered 一致
   MASTERY: { minCorrect: 5, minAccuracy: 0.85, minStreak: 3 },
-  // 句型拼图一局 6 句（games/sentence-game/js/config.js roundLength）
+  // 句型拼图一局 6 句（games/sentence-game/js/config.js roundLength，契约测试绑定）
   SENTENCES_PER_ROUND: 6,
 
   // 游戏目录：自由挑选游戏页按站分组渲染（href 为仓库根相对路径）
@@ -46,23 +46,23 @@ const Route = {
       name: '拼读滑滑梯', en: 'Phonics Slide!',
       desc: '学自然拼读 · 字母音 + CVC 拼读',
       href: 'games/phonics-game/index.html', icon: 'shared/icons/phonics.svg',
-      station: 'phonics', available: false, comingSoon: true,
+      station: 'phonics', available: false,
     },
     chat: {
       name: 'AI 对话', en: 'Say It!',
       desc: '和 AI 英语教练开口聊一聊',
       href: '', icon: 'shared/icons/chat.svg',
-      station: 'speak', available: false, comingSoon: true,
+      station: 'speak', available: false,
     },
   },
 
-  // 学习路线 4 站：stepGame 是「开始今天这一步」候选（站 2 按缺口选）
+  // 学习路线 4 站：stepGame 是「开始今天这一步」候选（站 2 按缺口 + 时间推荐选）
   STATIONS: [
     {
       id: 'listen-words', order: 1, name: '听和认词', tagline: '先听懂，认得词',
       games: ['listen', 'balloon', 'shooter'],
       goal: { kind: 'mastered', target: 30 },
-      stepGame: ['balloon'],
+      stepGame: ['balloon', 'listen'],
     },
     {
       id: 'use-words', order: 2, name: '把词用起来', tagline: '听懂就用出来',
@@ -107,14 +107,16 @@ const Route = {
     return !!v && typeof v === 'object' && !Array.isArray(v);
   },
 
-  _count(v) {
+  _nonNegInt(v) {
     return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0;
   },
 
   balloonKey(p) { return 'balloon-learning-data-' + p; },
   actionKey(p) { return 'action-progress-' + p; },
   sentenceKey(p) { return 'sentence-progress-' + p; },
+  // 拼读游戏（ticket 12）已定：phonics-learning-data-<profile> → { [词条 id]: { count, lastPracticedAt } }
   phonicsKey(p) { return 'phonics-learning-data-' + p; },
+  // 对话分钟数约定键（ticket 09 云端口径接入时对齐）：数字字符串或 { minutes }
   chatKey(p) { return 'freegame-chat-minutes-' + p; },
 
   profile(storage) {
@@ -125,7 +127,7 @@ const Route = {
 
   // ---- 各来源计数（只读现有键） ----
 
-  // 已掌握词条数：与 Mascot.countMastered / Report 同口径，同词条 id 去重
+  // 已掌握词条数：按气球掌握判定（与 Mascot / Report 同阈值），同词条 id 只算一次
   masteredCount(storage, profile) {
     const p = profile || this.profile(storage);
     const data = this._json(this.balloonKey(p), storage);
@@ -140,11 +142,11 @@ const Route = {
         if (seen[id]) return;
         const e = items[id];
         if (!this._isObj(e)) return;
-        const correct = this._count(e.correct);
-        const wrong = this._count(e.wrong);
+        const correct = this._nonNegInt(e.correct);
+        const wrong = this._nonNegInt(e.wrong);
         const total = correct + wrong;
         if (!total) return;
-        if (correct >= m.minCorrect && correct / total >= m.minAccuracy && this._count(e.streak) >= m.minStreak) {
+        if (correct >= m.minCorrect && correct / total >= m.minAccuracy && this._nonNegInt(e.streak) >= m.minStreak) {
           seen[id] = true;
           n++;
         }
@@ -161,7 +163,7 @@ const Route = {
     let n = 0;
     Object.keys(data.phrases).forEach((id) => {
       const e = data.phrases[id];
-      if (this._isObj(e) && this._count(e.count) > 0) n++;
+      if (this._isObj(e) && this._nonNegInt(e.count) > 0) n++;
     });
     return n;
   },
@@ -171,7 +173,7 @@ const Route = {
     const p = profile || this.profile(storage);
     const data = this._json(this.sentenceKey(p), storage);
     if (!this._isObj(data)) return 0;
-    return this._count(data.rounds) * this.SENTENCES_PER_ROUND;
+    return this._nonNegInt(data.rounds) * this.SENTENCES_PER_ROUND;
   },
 
   // 练过的拼读词数（phonics-learning-data 里 count ≥ 1 的不同词条）
@@ -182,7 +184,7 @@ const Route = {
     let n = 0;
     Object.keys(data).forEach((id) => {
       const e = data[id];
-      if (this._isObj(e) && this._count(e.count) > 0) n++;
+      if (this._isObj(e) && this._nonNegInt(e.count) > 0) n++;
     });
     return n;
   },
@@ -216,33 +218,23 @@ const Route = {
     const g = station.goal;
     const clamp = (v, t) => Math.min(v, t);
     if (g.kind === 'mastered') {
-      return {
-        progress: clamp(counts.mastered, g.target), target: g.target,
-        done: counts.mastered >= g.target,
-        text: '已掌握 ' + clamp(counts.mastered, g.target) + ' / ' + g.target + ' 词',
-      };
+      const n = clamp(counts.mastered, g.target);
+      return { done: counts.mastered >= g.target, text: '已掌握 ' + n + ' / ' + g.target + ' 词' };
     }
     if (g.kind === 'use') {
       const ph = clamp(counts.phrases, g.phraseTarget);
       const se = clamp(counts.sentences, g.sentenceTarget);
       return {
-        progress: ph + se, target: g.phraseTarget + g.sentenceTarget,
         done: counts.phrases >= g.phraseTarget && counts.sentences >= g.sentenceTarget,
         text: '口令 ' + ph + ' / ' + g.phraseTarget + ' 条 · 句子 ' + se + ' / ' + g.sentenceTarget + ' 句',
       };
     }
     if (g.kind === 'phonics') {
-      return {
-        progress: clamp(counts.phonics, g.target), target: g.target,
-        done: counts.phonics >= g.target,
-        text: '拼读 ' + clamp(counts.phonics, g.target) + ' / ' + g.target + ' 词',
-      };
+      const n = clamp(counts.phonics, g.target);
+      return { done: counts.phonics >= g.target, text: '拼读 ' + n + ' / ' + g.target + ' 词' };
     }
-    return {
-      progress: clamp(counts.chatMinutes, g.target), target: g.target,
-      done: counts.chatMinutes >= g.target,
-      text: '聊满 ' + clamp(counts.chatMinutes, g.target) + ' / ' + g.target + ' 分钟',
-    };
+    const min = clamp(counts.chatMinutes, g.target);
+    return { done: counts.chatMinutes >= g.target, text: '聊满 ' + min + ' / ' + g.target + ' 分钟' };
   },
 
   progress(storage, profile) {
@@ -252,7 +244,7 @@ const Route = {
       const sp = this.stationProgress(s, counts);
       return {
         id: s.id, order: s.order, name: s.name, tagline: s.tagline, games: s.games.slice(),
-        goal: s.goal, progress: sp.progress, target: sp.target, done: sp.done, text: sp.text,
+        goal: s.goal, done: sp.done, text: sp.text,
       };
     });
     let cur = -1;
@@ -262,22 +254,25 @@ const Route = {
     const allDone = cur < 0;
     if (allDone) cur = stations.length - 1;
     stations.forEach((st, i) => {
-      st.current = i === cur;
+      st.current = !allDone && i === cur;
       st.status = st.done ? 'done' : (i === cur ? 'current' : 'upcoming');
       st.nextHint = st.done && i + 1 < stations.length ? '下一站已亮起：' + stations[i + 1].name : '';
     });
     return { profile: p, counts, stations, currentIndex: cur, currentId: stations[cur].id, allDone };
   },
 
-  // ---- 按时间推荐 + 今日小任务（并入「开始今天这一步」说明） ----
+  // ---- 按时间推荐 + 今日小任务（并入「开始今天这一步」） ----
 
   TIME_NOTES: {
     morning: '早上好，先玩一局醒醒脑',
     afternoon: '下午好，练一练刚学的',
     evening: '晚上好，睡前轻松玩一会儿',
   },
+  // 按时间推荐的游戏（与旧 Daily.RECOMMEND 一致）；在当前站候选里就优先它
+  TIME_GAMES: { morning: 'balloon', afternoon: 'sentence', evening: 'listen' },
+  // 与 shared/daily.js TASKS / LABELS 保持一致
   DAILY_TASKS: ['play', 'other', 'listen'],
-  DAILY_LABELS: { play: '玩 1 局', other: '玩过 2 个不同的游戏', listen: '听单听一听' },
+  DAILY_LABELS: { play: '玩 1 局', other: '今天玩过 2 个不同的游戏', listen: '听单听一听' },
 
   timeSlot(now) {
     let d = now;
@@ -300,7 +295,7 @@ const Route = {
     return line;
   },
 
-  // 今日一步：当前站 → 对应游戏；站 2 优先补没到量的那种；未上线站回自由挑选游戏
+  // 今日一步：当前站 → 对应游戏；时间推荐在候选里优先；站 2 候选是没练够的；未上线站回自由挑选游戏
   todayStep(storage, profile, opts) {
     const o = opts || {};
     const p = profile || this.profile(storage);
@@ -321,10 +316,16 @@ const Route = {
 
     const station = st.stations[st.currentIndex];
     const def = this.STATIONS[st.currentIndex];
-    let gameId = (def.stepGame || [''])[0];
-    if (station.id === 'use-words') {
-      gameId = st.counts.phrases < station.goal.phraseTarget ? 'action' : 'sentence';
+    let candidates = def.stepGame.slice();
+    if (station.goal.kind === 'use') {
+      const g = station.goal;
+      const open = [];
+      if (st.counts.phrases < g.phraseTarget) open.push(def.stepGame[0]);
+      if (st.counts.sentences < g.sentenceTarget) open.push(def.stepGame[1]);
+      if (open.length) candidates = open;
     }
+    const preferred = this.TIME_GAMES[slot];
+    const gameId = candidates.indexOf(preferred) >= 0 ? preferred : candidates[0];
     const game = this.GAMES[gameId] || null;
     const available = !!(game && game.available !== false && game.href);
     if (!available) {

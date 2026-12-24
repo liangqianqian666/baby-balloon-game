@@ -337,7 +337,14 @@ test('listen.html 接线：引用 listen.js?v=1、档位、每日任务、页面
   assert.ok(/Daily\.mark\('listen'\)/.test(html), '开始播放应调用 Daily.mark(\'listen\')');
   assert.ok(/visibilitychange/.test(html), '页面隐藏应停音频');
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(html), '界面不用 emoji');
-  const games = fs.readFileSync(path.join(root, 'games.html'), 'utf8');
-  const route = fs.readFileSync(path.join(root, 'shared', 'route.js'), 'utf8');
-  assert.ok(/'listen\.html'/.test(route) && /Route\.GAMES/.test(games), '自由挑选游戏页应有听单入口');
+  const ROUTE_SRC = fs.readFileSync(path.join(root, 'shared', 'route.js'), 'utf8');
+  const ctx = { console };
+  vm.createContext(ctx);
+  vm.runInContext(ROUTE_SRC, ctx);
+  const Route = vm.runInContext('Route', ctx);
+  const station = Route.STATIONS.find((s) => s.games.indexOf('listen') >= 0);
+  assert.ok(station, '听单应挂进学习路线某站');
+  assert.strictEqual(station.id, 'listen-words', '听单应挂在站 1 听和认词');
+  const gamesHtml = fs.readFileSync(path.join(root, 'games.html'), 'utf8');
+  assert.ok(/Route\.STATIONS/.test(gamesHtml) && /Route\.GAMES/.test(gamesHtml), '自由挑选游戏页按 Route 数据渲染听单入口');
 });

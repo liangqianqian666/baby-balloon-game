@@ -16,8 +16,9 @@ CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习
 ## 目录结构
 
 ```
-index.html          免费游戏大厅（游戏卡片 + CCmama 推广位）
-shared/             跨游戏共享：difficulty.js 全站档位（S1/S2/S3）、promo.js 推广位、brand/ 品牌图、icons/ 大厅卡片封面
+index.html          路线首页（学习路线 4 站 + 今日一步大按钮 + 3 个小入口）
+games.html          自由挑选游戏页（按站分组的全部游戏 + 定级小测）
+shared/             跨游戏共享：route.js 学习路线纯逻辑、difficulty.js 全站档位（S1/S2/S3）、promo.js 推广位、brand/ 品牌图、icons/ 游戏卡片封面
 tests/              根单测（公共档位层；node --test tests/*.test.js）
 games/pop-balloon/  气球游戏（自包含：页面/JS/资源/工具/测试/文档）
 games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/测试/文档）
@@ -35,16 +36,16 @@ tools/bump-version.js  改 JS/CSS 后一键把引用页的 ?v=N +1
 python3 -m http.server 8080
 ```
 
-浏览器打开 <http://localhost:8080>（大厅）或 <http://localhost:8080/games/pop-balloon/>（气球）/ <http://localhost:8080/games/sentence-game/>（句型拼图）/ <http://localhost:8080/games/market-game/>（迷你超市，进度页 `parent.html`）/ <http://localhost:8080/games/action-stage/>（动作舞台，进度页 `parent.html`）。
+浏览器打开 <http://localhost:8080>（路线首页，自由挑选游戏页 `games.html`）或 <http://localhost:8080/games/pop-balloon/>（气球）/ <http://localhost:8080/games/sentence-game/>（句型拼图）/ <http://localhost:8080/games/market-game/>（迷你超市，进度页 `parent.html`）/ <http://localhost:8080/games/action-stage/>（动作舞台，进度页 `parent.html`）。
 > 摄像头必须走 localhost / HTTPS。
 
-全站统一档位 **S1 / S2 / S3**（按本机档案存本机；大厅与三游戏首页共用选择器；`?s=S2` 深链带入；S1/S2 免费、S3 高阶档可试玩 1 局）；详见 `specs/0005-difficulty-tiers.md`。
+全站统一档位 **S1 / S2 / S3**（后台难度分组，按本机档案存本机；游戏页内仍保留档位条，`?s=S2` 深链带入；S1/S2 免费、S3 高阶档可试玩 1 局）。学习路线 + VIP 重设计见 `specs/0008-learning-route-and-vip.md` 与 ADR-0005/0006/0007。
 
 检查：`node --test tests/*.test.js`（根）+ 各游戏单测 / 语法 / 版本（见 `.claude/CLAUDE.md`）；三档 UI 冒烟 `python3 tools/difficulty-smoke.py`（截图 `/tmp/difficulty-smoke`）。
 
 ## CCmama 推广位
 
-`shared/promo.js`：页面放 `<div data-promo="<campaign>"></div>` 即自动挂载；`PROMO_URL` 为空时自动隐藏（占位），`sisilab.cn` 备案放通后改成 `https://sisilab.cn/` 即生效（带 utm 参数 + GoatCounter 点击事件）。
+`shared/promo.js`：页面放 `<div data-promo="<campaign>"></div>` 即自动挂载（只放看成果页 / 进度面板 / 结算，不放路线首页与幼儿主画面）；`PROMO_URL` 为空时仍展示但不可点，`sisilab.cn` 备案放通后改成 `https://sisilab.cn/` 即生效（带 utm 参数 + GoatCounter 点击事件）。
 
 ## 开发与发布流程
 

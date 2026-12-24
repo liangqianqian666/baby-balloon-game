@@ -63,6 +63,11 @@ test('站定义契约：4 站顺序、名字、过站目标齐全；每站游戏
     assert.strictEqual(meta.station, Route.STATIONS.find((s) => s.games.indexOf(g) >= 0).id, g + ' 站归属不一致');
     assert.ok(meta.name, g + ' 缺 name');
   });
+  // 反向：Route.GAMES 里每个游戏都要挂进某站（不能有孤儿）
+  Object.keys(Route.GAMES).forEach((g) => {
+    assert.ok(stationGames.indexOf(g) >= 0, g + ' 没挂进任何站');
+    assert.strictEqual(Route.GAMES[g].station, Route.STATIONS.find((s) => s.games.indexOf(g) >= 0).id, g + ' 站归属不一致');
+  });
 
   // 可玩的游戏：页面文件与图标真实存在
   Object.keys(Route.GAMES).forEach((g) => {
@@ -72,6 +77,14 @@ test('站定义契约：4 站顺序、名字、过站目标齐全；每站游戏
     assert.ok(fs.existsSync(path.join(root, page)), g + ' 页面不存在: ' + page);
     assert.ok(fs.existsSync(path.join(root, meta.icon)), g + ' 图标不存在: ' + meta.icon);
   });
+});
+
+test('数据契约：句型拼图一局句数与 route.js 的 SENTENCES_PER_ROUND 一致', () => {
+  const { Route } = load();
+  const cfg = fs.readFileSync(path.join(root, 'games', 'sentence-game', 'js', 'config.js'), 'utf8');
+  const m = /roundLength:\s*(\d+)/.exec(cfg);
+  assert.ok(m, '句型 config.js 缺 roundLength');
+  assert.strictEqual(Number(m[1]), Route.SENTENCES_PER_ROUND);
 });
 
 test('过站条件与目标：站 1 掌握 30 词 / 站 2 12 条口令 + 10 句 / 站 3 拼读 18 词 / 站 4 聊满 5 分钟', () => {
@@ -213,7 +226,7 @@ test('过站与当前站：站 1 到 30 词换站 2；站 2 要口令 12 + 句�
   st = R.progress(storage, 'Luna');
   assert.strictEqual(st.allDone, true);
   assert.strictEqual(st.currentId, 'speak');
-  assert.ok(st.stations.every((s) => s.done && s.status === 'done'));
+  assert.ok(st.stations.every((s) => s.done && s.status === 'done' && s.current === false));
 });
 
 test('今日一步：站 1 直达戳气球；站 2 按缺口选动作舞台 / 句型拼图；未上线站回自由挑选；全过回自由挑选', () => {
@@ -229,7 +242,14 @@ test('今日一步：站 1 直达戳气球；站 2 按缺口选动作舞台 / �
   assert.ok(step.desc.indexOf('早上好') >= 0 && step.desc.indexOf('已掌握 0 / 30 词') >= 0);
   assert.strictEqual(step.daily, '');
 
-  // 站 2：口令没练满 → 动作舞台
+  // 时间推荐并入：晚上站 1 走听单；下午站 1 仍是戳气球
+  let stepEvening = R.todayStep(storage, 'Luna', { now: new Date(2026, 11, 24, 20, 0, 0) });
+  assert.strictEqual(stepEvening.href, 'listen.html');
+  assert.strictEqual(stepEvening.game, 'listen');
+  let stepAfternoon = R.todayStep(storage, 'Luna', { now: new Date(2026, 11, 24, 14, 0, 0) });
+  assert.strictEqual(stepAfternoon.game, 'balloon');
+
+  // 站 2：口令没练满 → 动作舞台（早上推荐戳气球不在站 2 候选里）
   const phrases12 = {};
   for (let i = 0; i < 12; i++) phrases12['p' + i] = { count: 1, lastPracticedAt: 1 };
   storage = makeStorage({ 'balloon-learning-data-Luna': JSON.stringify(masteredData(30)) });
@@ -237,6 +257,12 @@ test('今日一步：站 1 直达戳气球；站 2 按缺口选动作舞台 / �
   step = R.todayStep(storage, 'Luna', { now: morning });
   assert.strictEqual(step.href, 'games/action-stage/index.html');
   assert.strictEqual(step.game, 'action');
+
+  // 站 2 两个缺口都在：下午按时间推荐优先句型拼图
+  const afternoon = new Date(2026, 11, 24, 15, 0, 0);
+  step = R.todayStep(storage, 'Luna', { now: afternoon });
+  assert.strictEqual(step.href, 'games/sentence-game/index.html');
+  assert.strictEqual(step.game, 'sentence');
 
   // 口令练满、句子还不够 → 句型拼图
   storage = makeStorage({
@@ -290,9 +316,9 @@ test('按时间推荐与今日小任务：早上 / 下午 / 晚上分桶 + 小�
   assert.ok(R.TIME_NOTES.morning && R.TIME_NOTES.afternoon && R.TIME_NOTES.evening);
 
   const none = R.dailyLine({ tasks: { play: false, other: false, listen: false }, streak: 0, allDone: false });
-  assert.strictEqual(none, '今天的小任务：○ 玩 1 局 · ○ 玩过 2 个不同的游戏 · ○ 听单听一听');
+  assert.strictEqual(none, '今天的小任务：○ 玩 1 局 · ○ 今天玩过 2 个不同的游戏 · ○ 听单听一听');
   const part = R.dailyLine({ tasks: { play: true, other: false, listen: false }, streak: 3, allDone: false });
-  assert.strictEqual(part, '今天的小任务：✓ 玩 1 局 · ○ 玩过 2 个不同的游戏 · ○ 听单听一听 · 连续 3 天');
+  assert.strictEqual(part, '今天的小任务：✓ 玩 1 局 · ○ 今天玩过 2 个不同的游戏 · ○ 听单听一听 · 连续 3 天');
   const all = R.dailyLine({ tasks: { play: true, other: true, listen: true }, streak: 1, allDone: true });
   assert.ok(all.indexOf('（都完成啦）') >= 0);
   assert.strictEqual(R.dailyLine(null), '');

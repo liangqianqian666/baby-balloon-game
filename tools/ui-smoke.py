@@ -124,7 +124,8 @@ def smoke_lobby(browser, base, shots, rep):
     rep.check(page.locator("#route-stations .station").count() == 4, "路线首页显示 4 站路线图")
     rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "listen-words", "当前站高亮站 1")
     rep.check(page.locator("#today-step-btn").is_visible(), "路线首页显示「开始今天这一步」大按钮")
-    rep.check("pop-balloon" in (page.locator("#today-step-btn").get_attribute("href") or ""), "大按钮直达当前站游戏（戳气球）")
+    href0 = page.locator("#today-step-btn").get_attribute("href") or ""
+    rep.check("pop-balloon" in href0 or href0.endswith("listen.html"), "大按钮直达当前站游戏（戳气球 / 听单）")
     page.screenshot(path=os.path.join(shots, "lobby.png"))
     page.locator("#quick-freeplay").click()
     page.wait_for_selector("#card-shooter", state="visible")

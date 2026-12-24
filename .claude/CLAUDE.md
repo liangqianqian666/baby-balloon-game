@@ -3,14 +3,14 @@
 ## 项目概述
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 监护人账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
-- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放大厅/进度面板/结算，不放幼儿主画面
-- **全站档位**：S1/S2/S3 为后台难度分组（`shared/difficulty.js`；每游戏每档能力声明 `GAME_BANDS`）。**改版中（待实现）**：前台改为「学习路线 4 站 + VIP 分层 + 注册送 7 天体验卡」——规格 `specs/0008-learning-route-and-vip.md`、ADR-0005/0006/0007；旧规格 `specs/0005-difficulty-tiers.md`
-- 当前游戏：`games/pop-balloon/`（气球戳单词；手机端大厅卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）· `games/action-stage/`（动作舞台：听动作短语点 CC 动作卡，TPR 听口令；动作短语不是词条）；新游戏并列 `games/<game>/`
-- 界面用语：**大厅** = 根 `index.html` 的游戏卡列表；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
+- **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放看成果页（根 `report.html`）/ 进度面板 / 结算，不放路线首页与幼儿主画面
+- **全站档位**：S1/S2/S3 为后台难度分组（`shared/difficulty.js`；每游戏每档能力声明 `GAME_BANDS`）。**改版中**：学习路线首页已实现（`shared/route.js` + 根 `index.html` + `games.html`，ticket 01）；VIP 分层 / 注册送 7 天体验卡待实现——规格 `specs/0008-learning-route-and-vip.md`、ADR-0005/0006/0007；旧规格 `specs/0005-difficulty-tiers.md`
+- 当前游戏：`games/pop-balloon/`（气球戳单词；手机端自由挑选游戏页卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）· `games/action-stage/`（动作舞台：听动作短语点 CC 动作卡，TPR 听口令；动作短语不是词条）；新游戏并列 `games/<game>/`
+- 界面用语：**路线首页** = 根 `index.html`（4 站学习路线图 + 吉祥物 + 今日一步大按钮 + 3 个小入口）；**自由挑选游戏页** = 根 `games.html`（按站分组的全部游戏卡 + 定级小测）；**看成果** = 根 `report.html`（现为本周报告，改版中）；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
 
 ## 部署
-- **线上地址（大厅）**: https://liangqianqian666.github.io/freegame/
+- **线上地址（路线首页）**: https://liangqianqian666.github.io/freegame/
 - **气球游戏**: .../games/pop-balloon/ · **进度面板**: .../games/pop-balloon/parent.html · **Little Market**: .../games/market-game/（进度页 `parent.html`）
 - **部署目标（别混）**: 用户说「部署 / 更新 / 上线」默认指**正式站**：`gh pr create --base main --head dev` → `gh pr merge <N> --merge` → `sh tools/release.sh vX.Y.Z`；只有明确说「staging / 真机验证」才 `git push staging dev:main`（只更新 staging 站，不更新正式站）
 - **staging 地址**: https://liangqianqian666.github.io/freegame-dev/（真机验证用，`git push staging dev:main`）
@@ -39,9 +39,9 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 
 ## 文件结构
 ```
-index.html / README.md / LICENSE / NOTICE   — 大厅 + 站点说明
-listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 本周报告 / 可打印奖励（根页）
-shared/            — difficulty.js 全站档位 S1/S2/S3 · promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 大厅卡片封面与挂件装饰
+index.html / games.html / README.md / LICENSE / NOTICE   — 路线首页 / 自由挑选游戏页 + 站点说明
+listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 看成果（本周报告）/ 可打印奖励（根页）
+shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· difficulty.js 全站档位 S1/S2/S3 · promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
 tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 进度面板 / 统计面板
@@ -88,7 +88,7 @@ games/action-stage/
 - **分次提交**：每个 commit 只包含一个功能，不混合多个功能
 - **push 前核对**：`git log --oneline origin/dev..HEAD`，多出不属于本次任务的提交（别的会话积压）先告诉用户再推；属于自己的提交完成后自动 push（用户 2026-12-24 要求）。
 - **只暂存本次改动的文件**：`git add <文件...>`，不用 `git add -A`/`git add .`（工作区常有并行会话的改动）；**并行会话必须用 worktree**，同一检出里若混进别人的改动，整文件 `git add` 会把别人的 hunk 一起暂存——先隔离到 worktree，或确认 `git diff` 后再暂存（pre-commit 会拒绝「同文件既有暂存又有未暂存」的提交）
-- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（大厅 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）；改了 JS/CSS 可先跑 `node tools/bump-version.js <文件路径>` 把所有引用页的 `?v=N` 一键 +1（`--dry` 只看不改）
+- **版本缓存**：每次改动游戏 JS 文件 / style.css 后，**所有引用它的页面**（`index.html` / `parent.html` / `stats.html` 等）里对应那个文件的 `?v=N` 都要 +1（CI `check.yml` 自动校验；本地必须在游戏目录内运行：`cd games/<game> && BASE=origin/dev node tools/check-versions.js`，错误目录会显式失败）；`shared/*.js` 同理，引用它的页面（路线首页 / 自由挑选游戏页 / 各游戏页）都要带 `?v=N` 并递增，由仓库根 `node tools/check-shared-versions.js` 校验（pre-commit / CI 自动跑）；改了 JS/CSS 可先跑 `node tools/bump-version.js <文件路径>` 把所有引用页的 `?v=N` 一键 +1（`--dry` 只看不改）
 - **自动检查**：仓库根 `node --test tests/*.test.js`（公共档位层）+ 各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（游戏与根 `shared/*.js` 各一份，CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容（含 shared）+ 单测（根 + 各游戏）+ 暂存区缓存版本检查（`STAGED=1`，不受工作区并行改动干扰））
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
