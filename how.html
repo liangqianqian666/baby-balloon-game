@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>怎么学 · 给监护人看 — CCmama 免费游戏</title>
+<style>
+  :root {
+    --navy: #133a73;
+    --navy-deep: #0f2f5e;
+    --orange: #f5a65b;
+    --orange-deep: #e2873a;
+    --paper: #fffdf8;
+    --muted: #4a5b7a;
+    --line: #d9e2f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy-deep), var(--navy));
+    color: var(--navy);
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; justify-content: center;
+    padding: 28px 20px 44px;
+  }
+  .wrap { width: 100%; max-width: 780px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; margin-bottom: 14px;
+    padding: 7px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .55);
+    color: #fff; background: rgba(255, 255, 255, .12);
+    font-size: 13px; font-weight: 800; text-decoration: none;
+  }
+  .page-head { margin-bottom: 16px; }
+  .page-head h1 { font-size: 26px; color: #fff; line-height: 1.25; }
+  .page-head p { margin-top: 6px; font-size: 13.5px; color: #a7c8f2; line-height: 1.6; }
+
+  .card {
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 22px;
+    padding: 18px 18px 16px; box-shadow: 0 8px 0 rgba(0, 0, 0, .22); margin-bottom: 16px;
+  }
+  .card h2 { font-size: 18px; margin-bottom: 8px; }
+  .card > p { font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+  .card > p + p { margin-top: 6px; }
+
+  .station-block {
+    margin-top: 12px; padding: 12px 13px; border: 2px solid var(--line); border-radius: 16px; background: #fff;
+  }
+  .station-block h3 { font-size: 15px; }
+  .station-block h3 small { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--orange-deep); }
+  .station-block p { margin: 4px 0 8px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .plan-box { border: 2px solid var(--line); border-radius: 14px; padding: 11px 12px; background: #fff; }
+  .plan-box h3 { font-size: 14px; margin-bottom: 6px; }
+  .plan-box.vip h3 { color: var(--orange-deep); }
+  .plan-box ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .plan-box li { position: relative; padding-left: 14px; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--navy); }
+  .plan-box li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--orange); border: 1.5px solid var(--navy); }
+
+  .trial-note {
+    margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: #fff3c9;
+    border: 1.5px solid var(--orange); font-size: 12.5px; font-weight: 700; line-height: 1.6;
+  }
+  .device-line {
+    margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: #eef5ff;
+    border: 2px solid var(--navy); font-size: 13.5px; font-weight: 800; line-height: 1.6;
+  }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 999px; border: 2px solid var(--navy);
+    background: var(--orange); color: var(--navy); font-size: 14px; font-weight: 800; text-decoration: none;
+    box-shadow: 0 3px 0 var(--orange-deep);
+  }
+  .btn.secondary { background: #fff; box-shadow: 0 3px 0 rgba(19, 58, 115, .16); }
+  footer { margin-top: 22px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
+
+  @media (max-width: 640px) {
+    body { padding: 18px 12px 36px; }
+    .page-head h1 { font-size: 21px; }
+    .card { padding: 14px 13px 13px; border-radius: 18px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+  <!-- staging 与正式站同域共享 localStorage：命中 staging 路径时统一加前缀隔离（与各游戏 config.js 同款） -->
+  <script>
+    if (location.pathname.includes('freegame-dev')) {
+      for (const m of ['getItem', 'setItem', 'removeItem']) {
+        const orig = Storage.prototype[m];
+        Storage.prototype[m] = function () {
+          const args = Array.prototype.slice.call(arguments);
+          args[0] = 'stag:' + args[0];
+          return orig.apply(this, args);
+        };
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back-link" href="index.html">← 回学习路线</a>
+    <div class="page-head">
+      <h1>怎么学 · 给监护人看</h1>
+      <p>用大白话讲清：4 站为什么这样排、VIP 能多学什么、换设备怎么算。</p>
+    </div>
+
+    <section class="card">
+      <h2>为什么按 4 站走</h2>
+      <p>学说话的顺序和学母语一样：先听懂，再敢用，然后认字拼读，最后开口聊。每站练到目标，下一站就自动亮起；不锁、不强制，想先玩别的也可以。</p>
+
+      <div class="station-block">
+        <h3>站 1 · 听和认词<small>先听懂，认得词</small></h3>
+        <p>先把耳朵磨熟：听单磨耳朵，戳气球认词，目标是掌握 30 个词。</p>
+        <div class="learn-slot" data-learn-station="listen-words"></div>
+      </div>
+
+      <div class="station-block">
+        <h3>站 2 · 把词用起来<small>听懂就用出来</small></h3>
+        <p>听懂不等于会用：听口令做动作、把词拼成句子、在超市点单，目标是 12 条口令 + 10 个句子。</p>
+        <div class="learn-slot" data-learn-station="use-words"></div>
+      </div>
+
+      <div class="station-block">
+        <h3>站 3 · 会拼读<small>会拼，就能自己读</small></h3>
+        <p>认识字母音、会拼简单词，以后见到没学过的词也能自己读出来，目标是拼读 18 个词。</p>
+        <div class="learn-slot" data-learn-station="phonics"></div>
+      </div>
+
+      <div class="station-block">
+        <h3>站 4 · 敢开口<small>敢说，才会说</small></h3>
+        <p>前面都在打底子，最后一步是真正和 AI 英语教练聊起来，目标是聊满 5 分钟。</p>
+        <div class="learn-slot" data-learn-station="speak"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>免费能玩什么 · VIP 多学什么</h2>
+      <div class="two-col">
+        <div class="plan-box">
+          <h3>免费就能玩</h3>
+          <ul>
+            <li>戳气球（含泡泡枪）</li>
+            <li>听单：词 + 短语（中英对照）</li>
+            <li>迷你超市</li>
+            <li>定级小测</li>
+            <li>基础词库（约 313 词）</li>
+            <li>简版每日成果（只存本机）</li>
+          </ul>
+        </div>
+        <div class="plan-box vip">
+          <h3>VIP 多学这些</h3>
+          <ul>
+            <li>动作舞台</li>
+            <li>句型拼图</li>
+            <li>自然拼读（拼读滑滑梯）</li>
+            <li>AI 对话</li>
+            <li>进阶词库</li>
+            <li>句子听单</li>
+            <li>详细成长报告 + 跨设备同步</li>
+          </ul>
+        </div>
+      </div>
+      <p class="trial-note">注册（CCmama 账号）就送 7 天全 VIP 体验卡；到期自动回到免费层，学习成果不丢。</p>
+    </section>
+
+    <section class="card">
+      <h2>换设备怎么办</h2>
+      <p class="device-line">VIP：学习成果记在账号里，换手机换平板都在。未开通：只在这台设备上</p>
+      <p>不注册也能玩免费内容，学习记录只存在这台设备的浏览器里；开通 VIP 后，学习成果记在账号里，换一台设备登录也能接着看。</p>
+    </section>
+
+    <div class="actions">
+      <a class="btn" href="index.html">回学习路线</a>
+      <a class="btn secondary" href="placement.html">做定级小测</a>
+      <a class="btn secondary" href="games.html">自由挑选游戏</a>
+    </div>
+
+    <footer>学习记录只保存在本机浏览器，不上传 · 代码 MIT 开源（品牌素材除外，见 NOTICE）</footer>
+  </main>
+  <script src="shared/route.js?v=2"></script>
+  <script src="shared/learn-card.js?v=1"></script>
+  <script>
+    // 每站的「能学到什么」复用通用卡片组件（shared/learn-card.js）
+    (function () {
+      if (typeof document === 'undefined') return;
+      function mountAll() {
+        document.querySelectorAll('[data-learn-station]').forEach(function (el) {
+          if (typeof LearnCard === 'undefined') return;
+          LearnCard.mount(el, LearnCard.model(el.dataset.learnStation));
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountAll);
+      else mountAll();
+    })();
+  </script>
+</body>
+</html>

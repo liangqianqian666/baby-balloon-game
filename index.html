@@ -64,9 +64,19 @@
 
   .stations { list-style: none; display: flex; flex-direction: column; gap: 10px; }
   .station {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; flex-direction: column; align-items: stretch;
     border: 2px solid #d9e2f0; border-radius: 18px; padding: 12px 14px; background: #fff;
   }
+  .station-row { display: flex; align-items: center; gap: 12px; }
+  .learn-bar { margin-top: 6px; padding-left: 46px; }
+  .learn-toggle {
+    border: none; background: transparent; padding: 2px 0; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 800; color: var(--orange-deep);
+  }
+  .learn-slot { margin-top: 8px; }
+  .learn-slot[hidden] { display: none; }
+  .how-entry { margin-top: 12px; text-align: center; }
+  .how-entry a { font-size: 12.5px; font-weight: 800; color: var(--navy); text-decoration: underline; text-decoration-color: var(--orange-deep); text-underline-offset: 3px; }
   .station.done { background: #f2f9f3; border-color: #b9dfc4; }
   .station.current {
     background: #fff8e6; border-color: var(--navy); box-shadow: 0 4px 0 rgba(19, 58, 115, .18);
@@ -137,7 +147,9 @@
     .route-card { padding: 16px 13px 14px; border-radius: 20px; }
     .route-head h2 { font-size: 17px; }
     .route-sub { font-size: 11px; }
-    .station { padding: 10px 11px; gap: 9px; }
+    .station { padding: 10px 11px; }
+    .station-row { gap: 9px; }
+    .learn-bar { padding-left: 37px; }
     .station-badge { width: 28px; height: 28px; font-size: 13px; }
     .station-name { font-size: 15px; }
     .station-name small { display: block; margin-left: 0; font-size: 11px; }
@@ -216,6 +228,7 @@
         <a class="quick-link" id="quick-results" href="report.html">看成果</a>
         <span class="quick-link disabled" id="quick-login" aria-disabled="true">登录注册<small>即将上线</small></span>
       </nav>
+      <p class="how-entry"><a href="how.html">怎么学 · 给监护人看 →</a></p>
     </section>
 
     <footer>
@@ -226,6 +239,7 @@
   <script src="shared/daily.js?v=1"></script>
   <script src="shared/difficulty.js?v=15"></script>
   <script src="shared/route.js?v=2"></script>
+  <script src="shared/learn-card.js?v=1"></script>
   <script>
     // 路线首页接线：4 站路线图 + 吉祥物站当前站 + 今日一步大按钮 + 3 个小入口
     (function () {
@@ -264,10 +278,14 @@
             else if (s.status === 'current') line = s.text;
             else line = '过了上一站就亮起';
             return '<li class="station ' + s.status + '" data-station="' + s.id + '">'
+              + '<div class="station-row">'
               + '<span class="station-badge" aria-hidden="true">' + badge + '</span>'
               + '<div class="station-body"><div class="station-name">' + s.name + '<small>' + s.tagline + '</small></div>'
               + '<div class="station-progress">' + line + '</div></div>'
-              + mascot + '</li>';
+              + mascot + '</div>'
+              + '<div class="learn-bar"><button type="button" class="learn-toggle" data-learn-station="' + s.id
+              + '" aria-expanded="false">能学到什么 ▸</button><div class="learn-slot" hidden></div></div>'
+              + '</li>';
           }).join('');
         }
 
@@ -293,6 +311,23 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
+        const stationsEl = document.getElementById('route-stations');
+        if (stationsEl) {
+          stationsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest ? e.target.closest('.learn-toggle') : null;
+            if (!btn) return;
+            const li = btn.closest('.station');
+            const slot = li ? li.querySelector('.learn-slot') : null;
+            if (!slot) return;
+            const open = slot.hidden;
+            if (open && !slot.innerHTML && typeof LearnCard !== 'undefined') {
+              LearnCard.mount(slot, LearnCard.model(btn.dataset.learnStation));
+            }
+            slot.hidden = !open;
+            btn.textContent = open ? '能学到什么 ▾' : '能学到什么 ▸';
+            btn.setAttribute('aria-expanded', String(open));
+          });
+        }
         const skip = document.getElementById('placement-skip');
         if (skip) {
           skip.addEventListener('click', () => {
