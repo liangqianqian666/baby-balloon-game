@@ -17,13 +17,13 @@ games/action-stage/
 │   ├── audio.js                # AudioManager 预录播放（manifest + Web Audio）
 │   ├── ui.js                   # UI DOM 渲染、动作卡、CC 动作动效
 │   └── main.js                 # 入口胶水：口令流程编排 + 计时器 + 档位接线
-├── tools/                      # voice-texts.js · gen-voices.py · gen-poses.py · smoke.py · check-syntax-compat.js · check-versions.js
-└── assets/                     # images/ CC 动作姿势图 · voices/ 预录 mp3 · icons/ui 品牌图标 · brand/ 徽章+字标
+├── tools/                      # voice-texts.js · gen-voices.py · gen-poses.py · gen-anims.py · smoke.py · check-syntax-compat.js · check-versions.js
+└── assets/                     # images/ CC 动作姿势图 + anim/ 动作循环动图 · voices/ 预录 mp3 · icons/ui 品牌图标 · brand/ 徽章+字标
 ```
 
 ## 架构模式
 - 数据层（config/actions/phrases/rounds）→ 会话层（state）→ 渲染层（ui）→ 胶水（main）；纯函数可单测
-- 听音辨图：语音说动作短语 → 台下 2–3 张 CC 动作卡（两连并排两张图）→ 点对揭晓：CC 按 steps 顺序播 CSS 动效 + 语音再说一遍 → 2.2s 自动下一题（点屏跳过）
+- 听音辨图：语音说动作短语 → 台下 2–3 张 CC 动作卡（两连并排两张图）→ 点对揭晓：CC 按 steps 顺序播动作循环动图（透明 WebP，每段 stepAnimMs=1.4s）+ 语音再说一遍 → 2.2s 自动下一题（点屏跳过）
 - 点错不挫败：错卡变灰禁用、抖一下、语音重说目标短语，继续选；「换一个」跳过当前题不记练习
 - 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
 - 一局 6 题 → 结算层列出本局点对的短语 + 再玩一轮/回首页 + 进度页链接；幼儿主画面零文字零推广（进度页放 `action_parent` 推广位）
@@ -34,7 +34,7 @@ games/action-stage/
 | 文件 | 职责 | 全局导出 |
 |---|---|---|
 | config.js | 可调参数（题数/停留/动效时长/提示句）+ staging 存储隔离 | `CONFIG` |
-| actions.js | 12 个动作定义（cn 中文名 / img 姿势图） | `ACTIONS` `COACH_IMG` |
+| actions.js | 12 个动作定义（cn 中文名 / img 姿势图 / anim 循环动图） | `ACTIONS` `COACH_IMG` |
 | phrases.js | 18 条动作短语（text/steps/tier）+ 档位短语池 + 共享动作数 | `PHRASES` `PHRASE_TIERS` `phrasesForTier` `sharedActionCount` |
 | rounds.js | 抽样/洗牌/干扰项/一局构建（注入 rng） | `shuffleList` `sampleDistinct` `distractorsFor` `buildItem` `buildRound` |
 | state.js | 一局会话状态（pick/next/skip/wrongIds/done） | `ActionSession` |
@@ -58,4 +58,5 @@ games/action-stage/
 - 进度：`Progress` 注入 storage；档案 `balloon-profiles` / `balloon-current-profile`，进度 `action-progress-<档案>` = `{ rounds, phrases: { [短语 id]: { count, lastPracticedAt } } }`；staging 路径 `stag:` 前缀走 config.js
 - 档位：`shared/difficulty.js`（config.js 后加载）按本机档案存档位/试玩/闯关；`gameId='action'`；预设按局传入不写回 CONFIG
 - 美术：`assets/images/<动作 id>.webp` 12 张 CC 动作姿势图 + `coach.webp` 待命（`tools/gen-poses.py` 用 qwen-image-2.0 按 CC 三视图/贴纸参考图生成 → 去白底 → 512px 透明 WebP；原始 PNG 留在 `assets/images/_raw/` 不入库）
+- 动作动图：`assets/images/anim/<动作 id>.webp` 12 个透明底循环动图（`tools/gen-anims.py`：姿势图 → wan2.2-i2v-flash 图生视频 → 抽 15fps 帧 → 取动作最大 21 帧≈1.4s → 逐帧去白底 → 统一裁剪 → 384px 内动画 WebP；原始视频留 `_raw/anim/` 不入库）；动作卡仍用静态 `img`，动图只在揭晓舞台播，`renderPlay` 预载目标动图
 - 推广位：`../../shared/promo.js`（`parent.html` 放 `<div data-promo="action_parent">`；`PROMO_URL` 空时自动隐藏）

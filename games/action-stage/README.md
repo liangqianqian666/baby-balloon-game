@@ -33,6 +33,14 @@ python3 -m http.server 8019 --directory <repo根>
 
 脚本用 DashScope `qwen-image-2.0`，参考图取 `~/sisiprojects/ccmamaenglish/brand/` 的三视图与贴纸图，key 读 `ccmamaenglish/.env`；原始 PNG 留 `assets/images/_raw/`（gitignore）。
 
+动作动图 `assets/images/anim/<id>.webp`（揭晓舞台播的 1.4s 循环动图，透明底）由姿势图经 `wan2.2-i2v-flash` 图生视频后裁剪生成：
+
+```
+~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-anims.py [--only jump,clap] [--reuse]
+```
+
+原始视频留 `assets/images/_raw/anim/`（gitignore）；`--reuse` 复用已下载视频只重做动图。改动作 prompt 在脚本 `ANIMS` 里。
+
 ## 目录
 见 `ARCHITECT.md`。改 JS/样式后记得递增页面 `?v=N`（`node tools/bump-version.js <文件>`）。
 
