@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Phonics Slide!">
+  <rect x="5" y="5" width="54" height="54" rx="14" fill="#fffdf8" stroke="#133a73" stroke-width="2.8"/>
+  <path d="M14 44 L23 21 L32 44 M17 37 H29" fill="none" stroke="#f5a65b" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="38" r="6" fill="#a7c8f2" stroke="#133a73" stroke-width="2.6"/>
+  <path d="M51 32 V44" fill="none" stroke="#133a73" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M40 51 H24" fill="none" stroke="#133a73" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M28 47 L24 51 L28 55" fill="none" stroke="#133a73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

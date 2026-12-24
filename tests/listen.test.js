@@ -337,6 +337,7 @@ test('listen.html 接线：引用 listen.js?v=1、档位、每日任务、页面
   assert.ok(/Daily\.mark\('listen'\)/.test(html), '开始播放应调用 Daily.mark(\'listen\')');
   assert.ok(/visibilitychange/.test(html), '页面隐藏应停音频');
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(html), '界面不用 emoji');
-  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(/href="listen\.html"/.test(index), '大厅应有听单入口');
+  const games = fs.readFileSync(path.join(root, 'games.html'), 'utf8');
+  const route = fs.readFileSync(path.join(root, 'shared', 'route.js'), 'utf8');
+  assert.ok(/'listen\.html'/.test(route) && /Route\.GAMES/.test(games), '自由挑选游戏页应有听单入口');
 });

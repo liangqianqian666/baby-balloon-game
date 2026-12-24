@@ -114,25 +114,33 @@ def smoke_touch(browser, base, shots, rep):
 
 
 def smoke_lobby(browser, base, shots, rep):
-    """大厅（触屏 390×844）：泡泡枪卡可见 → 直达泡泡枪选主题页 → 返回回大厅。"""
+    """路线首页（触屏 390×844）：4 站路线图 + 大按钮 + 3 小入口 → 自由挑选游戏页 → 泡泡枪 → 返回。"""
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     page = ctx.new_page()
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.goto(base + "/index.html")
     page.wait_for_timeout(300)
-    card = page.locator("#card-shooter")
-    rep.check(card.is_visible(), "大厅触屏显示泡泡枪卡")
+    rep.check(page.locator("#route-stations .station").count() == 4, "路线首页显示 4 站路线图")
+    rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "listen-words", "当前站高亮站 1")
+    rep.check(page.locator("#today-step-btn").is_visible(), "路线首页显示「开始今天这一步」大按钮")
+    rep.check("pop-balloon" in (page.locator("#today-step-btn").get_attribute("href") or ""), "大按钮直达当前站游戏（戳气球）")
     page.screenshot(path=os.path.join(shots, "lobby.png"))
+    page.locator("#quick-freeplay").click()
+    page.wait_for_selector("#card-shooter", state="visible")
+    rep.check("games.html" in page.url, "自由挑选游戏入口进入 games.html")
+    card = page.locator("#card-shooter")
+    rep.check(card.is_visible(), "自由挑选游戏页触屏显示泡泡枪卡")
+    page.screenshot(path=os.path.join(shots, "games.png"))
     card.click()
     page.wait_for_selector("#shooter-back-btn", state="visible")
     page.wait_for_timeout(200)
-    rep.check("shooter=1" in page.url, "大厅卡带 ?shooter=1 进入")
-    rep.check(page.locator("#level-title").text_content() == "泡泡枪打气球", "大厅卡直达泡泡枪版选主题页")
+    rep.check("shooter=1" in page.url, "泡泡枪卡带 ?shooter=1 进入")
+    rep.check(page.locator("#level-title").text_content() == "泡泡枪打气球", "泡泡枪卡直达泡泡枪版选主题页")
     page.locator("#shooter-back-btn").click()
-    page.wait_for_selector("#card-shooter")
-    rep.check("pop-balloon" not in page.url, "泡泡枪选主题页返回回大厅")
-    rep.check(not errs, f"大厅流程无页面报错 {errs}")
+    page.wait_for_selector("#route-stations .station")
+    rep.check("pop-balloon" not in page.url, "泡泡枪选主题页返回回路线首页")
+    rep.check(not errs, f"路线首页流程无页面报错 {errs}")
     ctx.close()
 
 
@@ -156,9 +164,9 @@ def smoke_desktop(browser, base, rep):
     page.goto(base + BALLOON + "?input=camera")
     page.wait_for_timeout(400)
     rep.check(page.locator("#shooter-entry-card").count() == 0, "电脑端隐藏泡泡枪入口卡")
-    page.goto(base + "/index.html")
+    page.goto(base + "/games.html")
     page.wait_for_timeout(300)
-    rep.check(not page.locator("#card-shooter").is_visible(), "电脑端大厅隐藏泡泡枪卡")
+    rep.check(not page.locator("#card-shooter").is_visible(), "电脑端自由挑选游戏页隐藏泡泡枪卡")
     ctx.close()
 
 

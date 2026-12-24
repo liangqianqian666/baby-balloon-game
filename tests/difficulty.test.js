@@ -342,13 +342,11 @@ test('unlockUrl：本地 ?promo_preview= 下带 utm_campaign=s3_unlock&s=S3 与 
   assert.strictEqual(D2.unlockUrl(), '');
 });
 
-test('大厅与所有游戏页面都加载 shared/difficulty.js（config.js 之后、promo.js 之前）且带 ?v=', () => {
+test('所有游戏页面都加载 shared/difficulty.js（config.js 之后、promo.js 之前）且带 ?v=', () => {
   const gamesRoot = path.join(root, 'games');
-  const pages = ['index.html'].concat(
-    fs.readdirSync(gamesRoot)
-      .filter((d) => fs.existsSync(path.join(gamesRoot, d, 'index.html')))
-      .map((d) => 'games/' + d + '/index.html')
-  );
+  const pages = fs.readdirSync(gamesRoot)
+    .filter((d) => fs.existsSync(path.join(gamesRoot, d, 'index.html')))
+    .map((d) => 'games/' + d + '/index.html');
   assert.ok(pages.length >= 4, `找到的页面过少: ${pages.join(', ')}`);
   pages.forEach((rel) => {
     const html = fs.readFileSync(path.join(root, rel), 'utf8');

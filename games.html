@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自由挑选游戏 — CCmama 免费游戏</title>
+<style>
+  :root {
+    --navy: #133a73;
+    --navy-deep: #0f2f5e;
+    --orange: #f5a65b;
+    --orange-deep: #e2873a;
+    --paper: #fffdf8;
+    --muted: #4a5b7a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy-deep), var(--navy));
+    color: var(--navy);
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; justify-content: center;
+    padding: 28px 22px 44px;
+  }
+  .wrap { width: 100%; max-width: 1080px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; margin-bottom: 14px;
+    padding: 7px 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .55);
+    color: #fff; background: rgba(255, 255, 255, .12);
+    font-size: 13px; font-weight: 800; text-decoration: none;
+  }
+  .page-head { margin-bottom: 18px; }
+  .page-head h1 { font-size: 28px; color: #fff; line-height: 1.2; }
+  .page-head p { margin-top: 6px; font-size: 14px; color: #a7c8f2; }
+
+  .quiz-row { margin-bottom: 22px; }
+  .station-group { margin-bottom: 24px; }
+  .station-group h2 {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px; color: #fff; font-size: 19px;
+  }
+  .station-group h2 .num {
+    flex: none; font-size: 12px; font-weight: 800; color: var(--navy);
+    background: var(--orange); border: 2px solid var(--navy); border-radius: 999px; padding: 2px 10px;
+  }
+  .station-group h2 small { font-size: 12.5px; font-weight: 700; color: #a7c8f2; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .card {
+    display: flex; flex-direction: column;
+    background: var(--paper); border: 3px solid var(--navy); border-radius: 24px;
+    padding: 22px 20px 20px; min-height: 210px;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, .22);
+    text-decoration: none; color: inherit;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .card:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  .card .icon { width: 64px; height: 64px; flex: none; margin-bottom: 14px; }
+  .card .icon img { width: 100%; height: 100%; display: block; }
+  .card .info { flex: 1; }
+  .card h2 { font-size: 19px; line-height: 1.3; }
+  .card h2 small { display: block; font-size: 12px; font-weight: 600; color: var(--orange-deep); letter-spacing: .4px; margin-bottom: 3px; }
+  .card p { font-size: 13px; line-height: 1.55; color: var(--muted); margin-top: 8px; }
+  .card .go {
+    align-self: flex-start; margin-top: 14px;
+    background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
+    padding: 8px 18px; font-size: 13.5px; font-weight: 700; color: var(--navy);
+    box-shadow: 0 4px 0 var(--orange-deep);
+  }
+  .card.disabled {
+    background: #f6f8fc; border-color: #c7d1e0; color: #8a99b2; cursor: default; box-shadow: none;
+  }
+  .card.disabled h2, .card.disabled h2 small { color: #8a99b2; }
+  .card.disabled .go.locked { background: #eef2f9; color: #8a99b2; border-color: #c7d1e0; box-shadow: none; }
+
+  footer { margin-top: 26px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
+
+  @media (max-width: 720px) {
+    body { padding: 16px 14px 36px; }
+    .page-head h1 { font-size: 21px; }
+    .page-head p { font-size: 12px; }
+    .station-group h2 { font-size: 16px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .card { padding: 14px 12px 12px; border-radius: 18px; min-height: 170px; }
+    .card .icon { width: 46px; height: 46px; margin-bottom: 9px; }
+    .card h2 { font-size: 15px; }
+    .card h2 small { font-size: 10.5px; margin-bottom: 2px; }
+    .card p { font-size: 11.5px; line-height: 1.45; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card .go { margin-top: 10px; padding: 6px 12px; font-size: 12px; }
+  }
+</style>
+  <!-- staging 与正式站同域共享 localStorage：命中 staging 路径时统一加前缀隔离（与各游戏 config.js 同款） -->
+  <script>
+    if (location.pathname.includes('freegame-dev')) {
+      for (const m of ['getItem', 'setItem', 'removeItem']) {
+        const orig = Storage.prototype[m];
+        Storage.prototype[m] = function () {
+          const args = Array.prototype.slice.call(arguments);
+          args[0] = 'stag:' + args[0];
+          return orig.apply(this, args);
+        };
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back-link" href="index.html">← 回学习路线</a>
+    <div class="page-head">
+      <h1>自由挑选游戏</h1>
+      <p>不想跟着路线走？想玩哪个就点哪个</p>
+    </div>
+
+    <section class="quiz-row">
+      <a class="card" href="placement.html">
+        <span class="icon" aria-hidden="true"><img src="shared/icons/placement.svg" alt=""></span>
+        <span class="info">
+          <h2><small>Level Check!</small>定级小测试</h2>
+          <p>3 分钟 · 8 道听音选图题 · 帮你找到从哪一站开始</p>
+        </span>
+        <span class="go">测一测 →</span>
+      </a>
+    </section>
+
+    <div id="games-root"></div>
+
+    <footer>学习记录只保存在本机浏览器，不上传 · 代码 MIT 开源（品牌素材除外，见 NOTICE）</footer>
+  </main>
+  <script src="shared/route.js?v=1"></script>
+  <script>
+    // 自由挑选游戏页接线：按学习路线的 4 站分组渲染全部游戏（数据来自 Route.STATIONS / Route.GAMES）
+    (function () {
+      function cardHtml(id) {
+        const g = Route.GAMES[id];
+        if (!g) return '';
+        const soon = g.available === false;
+        const icon = '<span class="icon" aria-hidden="true"><img src="' + g.icon + '" alt=""></span>';
+        const info = '<span class="info"><h2><small>' + g.en + '</small>' + g.name + '</h2><p>' + g.desc + '</p></span>';
+        if (soon) {
+          return '<div class="card disabled" data-game="' + id + '" aria-disabled="true">' + icon + info
+            + '<span class="go locked">即将上线</span></div>';
+        }
+        const attrs = ' href="' + g.href + '" data-game="' + id + '"'
+          + (id === 'shooter' ? ' id="card-shooter"' : '')
+          + (g.touchOnly ? ' data-touch-only="1"' : '');
+        return '<a class="card"' + attrs + '>' + icon + info + '<span class="go">开始玩 →</span></a>';
+      }
+
+      function render() {
+        const root = document.getElementById('games-root');
+        if (!root) return;
+        root.innerHTML = Route.STATIONS.map((s) => {
+          const cards = s.games.map(cardHtml).join('');
+          return '<section class="station-group" data-station="' + s.id + '">'
+            + '<h2><span class="num">站 ' + s.order + '</span>' + s.name + '<small>' + s.tagline + '</small></h2>'
+            + '<div class="grid">' + cards + '</div></section>';
+        }).join('');
+        // 泡泡枪只支持触屏：电脑（非 coarse 指针）不显示这张卡
+        if (!matchMedia('(pointer: coarse)').matches) {
+          root.querySelectorAll('.card[data-touch-only]').forEach((c) => { c.style.display = 'none'; });
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
+      else render();
+    })();
+  </script>
+</body>
+</html>

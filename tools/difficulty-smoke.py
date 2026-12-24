@@ -76,16 +76,6 @@ def hold_target(page, ctx):
     cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
 
-def pick_lobby_tier(page, tier):
-    """大厅紧凑档位胶囊：展开弹层后点档位。"""
-    pop = page.locator("#tier-widget .tier-pop")
-    if not pop.is_visible():
-        page.locator("#tier-widget .tier-chip").click()
-        page.wait_for_timeout(120)
-    page.locator(f'#tier-widget .tier-opt[data-tier="{tier}"]').click()
-    page.wait_for_timeout(150)
-
-
 def stop_state(page, tier):
     return page.evaluate(
         """(t) => {
@@ -96,63 +86,56 @@ def stop_state(page, tier):
     )
 
 
-# ---------------- 1. 大厅：选档 / 深链 / 持久化 ----------------
+# ---------------- 1. 路线首页：路线图 / 大按钮 / 自由挑选游戏 / 看成果 ----------------
 def smoke_lobby(browser, base, shots, rep):
     errs = []
     ctx, page = new_page(browser, errs)
-    preview = urllib.parse.quote("https://example.com/coach", safe="")
-    page.goto(base + "/index.html?s=S2&promo_preview=" + preview)
-    page.wait_for_timeout(300)
-    rep.check("s=S2" in (page.locator(".ccmama-promo").get_attribute("href") or ""), "推广链接带当前档位 s=S2")
-    rep.check(page.evaluate("Difficulty.current()") == "S2", "?s=S2 生效")
-    rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S2", "?s=S2 写回本机档案")
-    rep.check(page.locator(".tier-opt.active").get_attribute("data-tier") == "S2", "大厅选择器高亮 S2")
-    rep.check("5–7 岁" in page.locator(".tier-chip").inner_text(), "大厅选择器显示 5–7 岁（S2）")
-    lines_s2 = page.locator(".card[data-game] .tier-line").all_text_contents()
-    rep.check(all("本档 ·" in t for t in lines_s2), "S2 卡片都有「本档 ·」一行")
-    rep.check(any("同类干扰" in t for t in lines_s2), "S2 气球卡本档说明（同类干扰）")
-    rep.check(any("2 槽 · 3 候选" in t for t in lines_s2), "S2 句型卡本档说明（2 槽 · 3 候选）")
-    rep.check(all("开始玩" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "免费档卡片按钮为「开始玩 →」")
-    page.screenshot(path=os.path.join(shots, "lobby-s2.png"))
-
-    pick_lobby_tier(page, "S3")
-    rep.check("s=S3" in (page.locator(".ccmama-promo").get_attribute("href") or ""), "切档后推广链接同步 s=S3")
-    rep.check("7–10 岁" in page.locator(".tier-chip").inner_text(), "大厅选择器显示 7–10 岁（S3）")
-    lines_s3 = page.locator(".card[data-game] .tier-line").all_text_contents()
-    rep.check(any("形近近音" in t for t in lines_s3), "S3 气球卡本档说明（形近近音）")
-    rep.check(any("隐藏英文" in t for t in lines_s3), "S3 句型卡本档说明（隐藏英文）")
-    rep.check(all("试玩 1 局" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "S3 未开通：卡片按钮为「试玩 1 局」")
-    rep.check("已开通" not in page.locator('.tier-opt[data-tier="S3"] small').text_content(), "S3 未开通标「高阶 · 可试玩」")
-    page.screenshot(path=os.path.join(shots, "lobby-s3.png"))
-
-    pick_lobby_tier(page, "S1")
-    rep.check("3–5 岁" in page.locator(".tier-chip").inner_text(), "大厅选择器显示 3–5 岁（S1）")
-    lines_s1 = page.locator(".card[data-game] .tier-line").all_text_contents()
-    rep.check(any("跨类干扰" in t for t in lines_s1), "S1 气球卡本档说明（跨类干扰）")
-    page.screenshot(path=os.path.join(shots, "lobby-s1.png"))
     page.goto(base + "/index.html")
     page.wait_for_timeout(300)
-    rep.check(page.evaluate("Difficulty.current()") == "S1", "刷新后档位仍记住（S1）")
-    ctx.close()
+    rep.check(page.locator("#tier-widget").count() == 0 and page.locator(".tier-chip").count() == 0, "首页不再有档位胶囊")
+    rep.check(page.locator(".card[data-game]").count() == 0 and page.locator("#today-quests").count() == 0 and page.locator("#rec-card-slot").count() == 0, "旧 8 卡 / 推荐卡 / 小任务条已撤")
+    rep.check(page.locator(".ccmama-promo").count() == 0, "推广位不再放首页")
+    rep.check(page.locator("#route-stations .station").count() == 4, "路线图 4 站齐全")
+    rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "listen-words", "新用户当前站高亮站 1")
+    rep.check("已掌握 0 / 30 词" in page.locator('[data-station="listen-words"] .station-progress').inner_text(), "当前站显示进度文案")
+    rep.check(page.locator("#mascot-buddy .mascot-emblem").is_visible(), "吉祥物站在当前站")
+    rep.check("pop-balloon" in (page.locator("#today-step-btn").get_attribute("href") or ""), "大按钮「开始今天这一步」直达戳气球")
+    rep.check("今天的小任务" in (page.locator("#today-step-daily").text_content() or ""), "今日小任务并入大按钮说明")
+    rep.check(page.locator(".quick-link").count() == 3, "3 个小入口齐全")
+    page.screenshot(path=os.path.join(shots, "route-home.png"))
 
-    # 刷新记住 S2 + 非法 ?s=S9 回退 S1（全新存储）
-    errs2 = []
-    ctx2, page2 = new_page(browser, errs2)
-    page2.goto(base + "/index.html")
-    page2.evaluate("localStorage.clear()")
-    page2.reload()
-    page2.wait_for_timeout(250)
-    pick_lobby_tier(page2, "S2")
-    page2.reload()
-    page2.wait_for_timeout(250)
-    rep.check(page2.evaluate("Difficulty.current()") == "S2", "大厅切 S2 后刷新仍记住")
-    page2.goto(base + "/index.html?s=S9")
-    page2.evaluate("localStorage.clear()")
-    page2.goto(base + "/index.html?s=S9")
-    page2.wait_for_timeout(300)
-    rep.check(page2.evaluate("Difficulty.current()") == "S1", "?s=S9 非法回退 S1")
-    ctx2.close()
-    rep.check(not errs and not errs2, f"大厅流程无页面报错 {errs + errs2}")
+    # 站 1 过站（30 词）→ 站 1 标完成、站 2 亮起、大按钮改动作舞台
+    page.evaluate("""() => {
+      const items = {};
+      for (let i = 0; i < 30; i++) items['w' + i] = { correct: 5, wrong: 0, streak: 3, lastSeen: 1 };
+      localStorage.setItem('balloon-learning-data-Luna', JSON.stringify({ fruits: items }));
+    }""")
+    page.reload()
+    page.wait_for_timeout(250)
+    rep.check("done" in page.locator('[data-station="listen-words"]').get_attribute("class"), "站 1 过站标已完成")
+    rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "use-words", "站 2 亮起为当前站")
+    rep.check("action-stage" in (page.locator("#today-step-btn").get_attribute("href") or ""), "站 2 大按钮直达动作舞台")
+    page.screenshot(path=os.path.join(shots, "route-home-st2.png"))
+
+    # 自由挑选游戏页：按 4 站分组 + 8 个游戏 + 定级小测 + 一键回路线
+    page.locator("#quick-freeplay").click()
+    page.wait_for_selector("#games-root .station-group")
+    rep.check(page.locator("#games-root .station-group").count() == 4, "自由挑选游戏页按 4 站分组")
+    rep.check(page.locator("#games-root [data-game]").count() == 8, "全部 8 个游戏都在")
+    rep.check(page.locator('a[href="placement.html"]').count() >= 1, "定级小测入口在自由挑选游戏页")
+    page.screenshot(path=os.path.join(shots, "games.png"))
+    page.locator('a[href="index.html"]').first.click()
+    page.wait_for_selector("#route-stations .station")
+    rep.check("index.html" in page.url, "一键回路线页")
+
+    # 看成果页：推广位 + 可打印入口都收在这里
+    page.goto(base + "/report.html")
+    page.wait_for_selector(".ccmama-promo")
+    rep.check(page.locator(".ccmama-promo").count() == 1, "看成果页有推广位")
+    rep.check(page.locator('a[href="printables.html"]').count() >= 1, "可打印入口在看成果页")
+    page.screenshot(path=os.path.join(shots, "report.png"))
+    ctx.close()
+    rep.check(not errs, f"路线首页流程无页面报错 {errs}")
 
 
 # ---------------- 2. 付费门 + 三档 × 三游戏轮转 ----------------
@@ -398,31 +381,37 @@ def smoke_gate_and_rounds(browser, base, shots, rep):
     errs = []
     ctx, page = new_page(browser, errs)
 
-    # ?s=S3 只切档不绕过未开通门
-    page.goto(base + "/index.html?s=S3")
+    # ?s=S3 只切档不绕过未开通门（游戏页内）；非法 ?s=S9 回退 S1
+    page.goto(base + "/games/pop-balloon/index.html?input=touch")
     page.evaluate("localStorage.clear()")
-    page.goto(base + "/index.html?s=S3")
+    page.goto(base + "/games/pop-balloon/index.html?input=touch&s=S3")
     page.wait_for_timeout(300)
     rep.check(page.evaluate("Difficulty.current()") == "S3", "?s=S3 深链生效")
-    rep.check(all("试玩 1 局" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "?s=S3 不绕过未开通门（仍是试玩 1 局）")
+    rep.check(page.evaluate("Difficulty.access('balloon', 'S3')") == "trial", "?s=S3 不绕过未开通门（仍是试玩 1 局）")
+    page.goto(base + "/games/pop-balloon/index.html?input=touch")
+    page.evaluate("localStorage.clear()")
+    page.goto(base + "/games/pop-balloon/index.html?input=touch&s=S9")
+    page.wait_for_timeout(300)
+    rep.check(page.evaluate("Difficulty.current()") == "S1", "?s=S9 非法回退 S1")
+    page.goto(base + "/games/pop-balloon/index.html?input=touch&s=S3")
+    page.wait_for_timeout(300)
 
     # 三游戏各试玩 1 局
     get_s3_balloon_trial(page, ctx, base, shots, rep)
     sentence_trial(page, base, shots, rep)
     market_trial(page, base, shots, rep)
 
-    # 三游戏试玩均用完：大厅卡片「需解锁」，点击直接进解锁卡；开通
-    page.goto(base + "/index.html")
+    # 三游戏试玩均用完：句型首页开始按钮提示去解锁，点击直接进解锁卡；开通
+    page.goto(base + "/games/sentence-game/index.html?s=S3")
     page.wait_for_timeout(300)
-    pick_lobby_tier(page, "S3")
-    locked_go = [page.locator(f'.card[data-game="{g}"] .go').first.text_content() for g in ("balloon", "sentence", "market")]
-    rep.check(all("需解锁" in t for t in locked_go), "试玩已用：大厅卡片按钮为「需解锁」")
+    rep.check(page.evaluate("Difficulty.current()") == "S3", "句型页沿用 S3 档")
+    rep.check("试玩已用完" in (page.locator("#btn-start").text_content() or ""), "试玩已用：开始按钮提示去解锁")
     page.screenshot(path=os.path.join(shots, "lobby-locked.png"))
     url_before = page.url
-    page.locator('.card[data-game="sentence"]').click()
+    page.locator("#btn-start").click()
     page.wait_for_timeout(250)
-    rep.check(page.url == url_before, "试玩已用点击卡片不跳转（留在原地）")
-    rep.check(page.locator("#difficulty-unlock").is_visible(), "试玩已用点击卡片直接进解锁卡")
+    rep.check(page.url == url_before, "试玩已用点开始不跳转（留在原地）")
+    rep.check(page.locator("#difficulty-unlock").is_visible(), "试玩已用点开始直接进解锁卡")
     rep.check("用完" in page.locator(".unlock-sub").text_content(), "从「试玩已用完」进入的解锁卡文案区分")
     cta = page.locator("#unlock-cta")
     rep.check(cta.text_content().strip() == "去 CCmama 英语教练开通", "解锁卡主按钮文案")
@@ -431,8 +420,9 @@ def smoke_gate_and_rounds(browser, base, shots, rep):
     cta.click()
     page.wait_for_timeout(250)
     rep.check(page.evaluate("Difficulty.access('balloon', 'S3')") == "unlocked", "开通后 S3 unlocked")
-    rep.check(all("开始玩" in t for t in page.locator(".card[data-game] .go").all_text_contents()), "开通后大厅卡片恢复「开始玩 →」")
-    rep.check("已开通" in (page.locator('.tier-opt[data-tier="S3"] small').text_content() or ""), "开通后选择器 S3 标「已开通」")
+    page.reload()
+    page.wait_for_timeout(300)
+    rep.check("开始玩" in (page.locator("#btn-start").text_content() or ""), "开通后句型开始按钮恢复「开始玩 →」")
     page.screenshot(path=os.path.join(shots, "lobby-unlocked.png"))
 
     # 三档 × 三游戏各一局并点亮
@@ -469,11 +459,10 @@ def smoke_staging(browser, staging_base, rep):
     ctx, page = new_page(browser, errs)
     page.goto(staging_base + "/index.html")
     page.evaluate("localStorage.clear()")
-    page.goto(staging_base + "/index.html")
+    page.goto(staging_base + "/games/pop-balloon/index.html?s=S2&input=touch")
     page.wait_for_timeout(300)
-    pick_lobby_tier(page, "S2")
     keys = page.evaluate("Object.keys(localStorage)")
-    rep.check("stag:freegame-tier-Luna" in keys and "freegame-tier-Luna" not in keys, "staging 大厅档位写 stag: 前缀")
+    rep.check("stag:freegame-tier-Luna" in keys and "freegame-tier-Luna" not in keys, "staging 游戏页档位写 stag: 前缀")
     rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S2", "staging 档位值 S2（经 stag: 包装读回）")
     page.goto(staging_base + "/games/pop-balloon/index.html?input=touch")
     page.wait_for_timeout(300)
