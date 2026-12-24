@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Action Stage!</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <!-- 启动期未捕获错误直接显示在页面上：iOS 真机没有控制台时用来定位黑屏 -->
   <script>
     (function () {
@@ -74,6 +74,11 @@
     <div class="stage">
       <img id="stage-cc" class="stage-cc" src="assets/images/coach.webp" alt="">
     </div>
+    <div id="stage-caption" class="caption" hidden>
+      <span id="caption-tag" class="caption-tag" hidden></span>
+      <div id="caption-en" class="caption-en"></div>
+      <div id="caption-cn" class="caption-cn"></div>
+    </div>
     <div class="play-tools">
       <button id="btn-replay" class="tool-btn" type="button" aria-label="再听一遍"><img src="assets/icons/ui/sound.svg" alt="">再听一遍</button>
       <button id="btn-skip" class="tool-btn" type="button">换一个</button>
@@ -102,13 +107,13 @@
   <script src="../../shared/daily.js?v=1"></script>
   <script src="../../shared/rec-banner.js?v=1"></script>
   <script src="js/actions.js?v=3"></script>
-  <script src="js/phrases.js?v=1"></script>
+  <script src="js/phrases.js?v=2"></script>
   <script src="js/rounds.js?v=1"></script>
   <script src="js/state.js?v=1"></script>
   <script src="js/progress.js?v=1"></script>
   <script src="js/audio.js?v=1"></script>
-  <script src="js/ui.js?v=3"></script>
-  <script src="js/main.js?v=2"></script>
+  <script src="js/ui.js?v=4"></script>
+  <script src="js/main.js?v=3"></script>
   <script src="../../shared/promo.js?v=1"></script>
 </body>
 </html>

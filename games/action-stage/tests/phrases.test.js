@@ -28,6 +28,7 @@ test('18 条动作短语：S1 6 / S2 新增 6 / S3 两连 6；id 唯一、text �
   ids.forEach((id) => {
     const p = vm.runInContext(`PHRASES[${JSON.stringify(id)}]`, ctx);
     assert.ok(/!$/.test(p.text), `${id} text`);
+    assert.ok(typeof p.cn === 'string' && p.cn.length > 0, `${id} 缺中文释义 cn`);
     assert.ok(p.steps.length >= 1 && p.steps.length <= 2, `${id} steps`);
     if (p.tier === 'S3') assert.strictEqual(p.steps.length, 2, id);
     else assert.strictEqual(p.steps.length, 1, id);

@@ -309,6 +309,49 @@ body {
   display: block;
 }
 
+/* 揭晓字幕：英文短语 + 中文释义（答对 / 答错说明点错的是哪张） */
+.caption {
+  width: min(640px, 100%);
+  text-align: center;
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  border-radius: 18px;
+  padding: 8px 14px 10px;
+  box-shadow: 0 4px 0 var(--navy-deep);
+  animation: caption-pop .22s ease-out;
+}
+
+.caption-tag {
+  display: inline-block;
+  background: var(--yellow-soft);
+  color: var(--navy);
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.caption-en {
+  color: var(--navy);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.caption-cn {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+@keyframes caption-pop {
+  from { transform: translateY(6px) scale(.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
 .play-tools {
   width: min(640px, 100%);
   display: flex;
@@ -519,4 +562,7 @@ body {
   .brand-title { font-size: 25px; }
   .home-cc { width: min(200px, 56vw); }
   .stage-cc { width: min(200px, 50vw); }
+  .caption { padding: 6px 12px 8px; }
+  .caption-en { font-size: 18px; }
+  .caption-cn { font-size: 14px; }
 }

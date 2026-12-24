@@ -94,6 +94,8 @@ function pick(phraseId) {
   if (!result.correct) {
     UI.renderPlay(session, { onPick: pick });
     UI.shakeCard(phraseId);
+    // 字幕说明点错的这张是什么（英文 + 中文），帮孩子分辨
+    UI.showCaption(phraseId, CONFIG.uiTexts.tryAgain + ' 这张是');
     AudioManager.speak(CONFIG.uiTexts.tryAgain + ' ' + PHRASES[item.targetId].text);
     return;
   }
