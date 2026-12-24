@@ -81,6 +81,8 @@ const UI = {
     if (!item) return;
     this.els.progress.textContent = (session.index + 1) + ' / ' + session.items.length;
     this.resetStage();
+    // 趁听口令的空档预载目标动图，点对揭晓时不白屏
+    PHRASES[item.targetId].steps.forEach((step) => { new Image().src = ACTIONS[step].anim; });
     const wrong = ActionSession.wrongIds(session);
     const container = this.els.options;
     container.textContent = '';
@@ -115,7 +117,7 @@ const UI = {
     setTimeout(() => card.classList.remove('shake'), 500);
   },
 
-  // 点对后 CC 按顺序演动作：切到该动作姿势图 + 播 CSS 动效；每段 stepMs
+  // 点对后 CC 按顺序演动作：切到该动作循环动图（自带 1.4s 循环，播完换回待命图）；每段 stepMs
   playAction(steps, stepMs, onDone) {
     const img = this.els.stage;
     let i = 0;
@@ -127,11 +129,7 @@ const UI = {
       }
       const id = steps[i];
       i += 1;
-      img.className = 'stage-cc';
-      img.src = ACTIONS[id].img;
-      // 强制重排后再加类：同一姿势连续播两遍时动画能重放
-      void img.offsetWidth;
-      img.className = 'stage-cc act-' + id;
+      img.src = ACTIONS[id].anim;
       setTimeout(run, stepMs);
     };
     run();

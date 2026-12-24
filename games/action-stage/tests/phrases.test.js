@@ -51,11 +51,16 @@ test('短语 steps 都引用 ACTIONS 里的 12 个动作，且 12 个动作都�
   assert.deepStrictEqual([...used].sort(), actions.slice().sort());
 });
 
-test('每个动作的姿势图与舞台待命图文件存在', () => {
+test('每个动作的姿势图、动图与舞台待命图文件存在', () => {
   const ctx = load();
   const imgs = JSON.parse(vm.runInContext('JSON.stringify(Object.keys(ACTIONS).map((k) => ACTIONS[k].img).concat([COACH_IMG]))', ctx));
   imgs.forEach((rel) => {
     const p = path.join(root, rel);
     assert.ok(fs.existsSync(p) && fs.statSync(p).size > 0, `缺少图片 ${rel}`);
+  });
+  const anims = JSON.parse(vm.runInContext('JSON.stringify(Object.keys(ACTIONS).map((k) => ACTIONS[k].anim))', ctx));
+  anims.forEach((rel) => {
+    const p = path.join(root, rel);
+    assert.ok(fs.existsSync(p) && fs.statSync(p).size > 0, `缺少动图 ${rel}`);
   });
 });

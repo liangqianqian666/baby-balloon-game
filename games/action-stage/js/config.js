@@ -18,7 +18,7 @@ const CONFIG = {
   roundLength: 6,          // 一局 6 道口令
   optionsPerQuestion: 3,   // 缺省选项卡数（按档由 Difficulty.preset 覆盖）
   listenLeadMs: 450,       // 进一题到念口令的停顿
-  stepAnimMs: 900,         // 单段动作动画时长（两连按顺序各播一段）
+  stepAnimMs: 1400,        // 单段动作动图时长（= gen-anims.py 的 21 帧 ≈1.4s 一圈；两连各播一段）
   revealDelayMs: 2200,     // 口令读完到自动进下一题的停顿（点屏幕可跳过）
   uiTexts: {
     listen: 'Listen!',
