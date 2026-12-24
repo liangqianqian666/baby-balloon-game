@@ -72,6 +72,28 @@ def start_cloud(tmp: str, port: int):
     raise RuntimeError("ccmama-cloud 健康检查超时")
 
 
+def set_trial_remaining(db_path: str, phone: str, seconds: float) -> None:
+    expires = time.time() + seconds
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE accounts SET entitlement_expires_at = ?, signup_trial_expires_at = ?"
+        " WHERE phone = ?",
+        (expires, expires, phone),
+    )
+    conn.commit()
+    conn.close()
+
+
+def feedback_rows(db_path: str):
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT id, account_id, category, body FROM feedback ORDER BY id"
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
 def expire_account(db_path: str, phone: str) -> None:
     conn = sqlite3.connect(db_path)
     conn.execute(
@@ -184,6 +206,47 @@ def main():
             rep.check("已掌握 50 词" in cloud_text, "看成果：跨设备模拟（账号里的 50 词在本机可见）")
             page.screenshot(path=os.path.join(args.shots, "trial-report.png"))
 
+            # 轻问①：体验卡第 6 天（到期前一天）→ 值 / 不值 + 可选一句话 → 落反馈表，不重复弹
+            set_trial_remaining(db_path, "13800138000", 12 * 3600)
+            page.goto(base + "/index.html")
+            page.wait_for_selector("#qf-card", state="visible", timeout=5000)
+            rep.check("这几天体验怎么样" in page.locator("#qf-card .qf-title").inner_text(), "体验卡第 6 天弹轻问（值 / 不值）")
+            rep.check(page.locator("#qf-card .qf-opt").count() == 2, "轻问有 值 / 不值 两个选项")
+            page.locator('#qf-card .qf-opt[data-opt="值"]').click()
+            page.fill("#qf-card .qf-input", "孩子挺喜欢的")
+            page.locator("#qf-card .qf-submit").click()
+            page.wait_for_timeout(1200)
+            rows = feedback_rows(db_path)
+            rep.check(len(rows) == 1 and rows[0]["category"] == "快速反馈·体验第6天", "体验轻问答案进现有反馈表")
+            rep.check("值" in rows[0]["body"] and "孩子挺喜欢的" in rows[0]["body"], "体验轻问内容完整（值 + 一句话）")
+            page.reload()
+            page.wait_for_timeout(700)
+            rep.check(page.locator("#qf-card").count() == 0, "同一人不重复弹（刷新后不再出现）")
+
+            # 轻问②：免费（未注册游客）玩完第 3 局 → 哪里不顺手 → 落反馈表，不重复弹
+            guest_ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+            guest = guest_ctx.new_page()
+            guest_errs = []
+            guest.on("pageerror", lambda e: guest_errs.append(str(e)))
+            guest.goto(base + "/games/pop-balloon/index.html?input=touch")
+            guest.wait_for_timeout(600)
+            for _ in range(3):
+                guest.evaluate("Difficulty.finishRound('balloon')")
+                guest.wait_for_timeout(250)
+            guest.wait_for_selector("#qf-card", state="visible", timeout=5000)
+            rep.check("有没有哪里不顺手" in guest.locator("#qf-card .qf-title").inner_text(), "免费第 3 局弹轻问（哪里不顺手）")
+            guest.fill("#qf-card .qf-input", "戳气球偶尔卡一下")
+            guest.locator("#qf-card .qf-submit").click()
+            guest.wait_for_timeout(1200)
+            rows = feedback_rows(db_path)
+            guest_rows = [r for r in rows if r["category"] == "快速反馈·免费第3局"]
+            rep.check(len(guest_rows) == 1 and guest_rows[0]["account_id"] is None, "游客免费轻问落现有反馈表（account_id 为空）")
+            rep.check("戳气球偶尔卡一下" in guest_rows[0]["body"], "免费轻问内容完整")
+            guest.evaluate("Difficulty.finishRound('balloon')")
+            guest.wait_for_timeout(500)
+            rep.check(guest.locator("#qf-card").count() == 0, "免费第 3 局轻问同一人不重复弹")
+            rep.check(not guest_errs, f"免费轻问流程无页面报错 {guest_errs}")
+            guest_ctx.close()
             page.goto(base + "/games.html")
             page.wait_for_function("document.querySelector('.card[data-game=\"sentence\"]').classList.contains('locked') === false", timeout=5000)
             rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "开始玩 →", "体验中：VIP 卡片解锁显示「开始玩 →」")
