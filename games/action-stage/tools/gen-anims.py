@@ -51,8 +51,8 @@ ANIMS = {
     "clap": "The girl claps her hands together in front of her chest rhythmically, hands clearly meet and separate, smiling.",
     "stomp": "The girl lifts one foot and stomps it down firmly on the floor repeatedly, fists clenched, determined.",
     "wave": "The girl raises one hand and waves it left and right cheerfully in greeting, repeating.",
-    "sit": "The girl sits on the small stool, gently swinging her lower legs and nodding, hands on knees, smiling.",
-    "stand": "The girl stands up straight, stretches both arms high above her head rising on tiptoes, then relaxes slightly, repeating.",
+    "sit": "The girl sits down from standing: she bends her knees and sits down onto the small stool behind her, then rests her hands on her knees, smiling.",
+    "stand": "The girl stands up from the stool, rising from sitting to standing tall on her feet while stretching both arms high above her head, smiling happily.",
     "touch-nose": "The girl taps the tip of her own nose with her index finger repeatedly, smiling.",
     "touch-head": "The girl pats the top of her own head with both hands repeatedly, smiling.",
     "turn": "The girl turns around in a full circle on the spot, spinning 360 degrees, scarf and cardigan swinging, then faces the camera again.",
@@ -69,8 +69,13 @@ def load_key() -> str:
     raise SystemExit("缺少 DASHSCOPE_API_KEY（ccmamaenglish/.env）")
 
 
+# 个别动作用另一张姿势图做视频起点：stand 从坐姿起立、sit 从站姿坐下，动作才读得出「站起来 / 坐下」
+BASE = {"stand": "sit", "sit": "coach"}
+
+
 def pose_data_url(pose_id: str) -> str:
-    im = Image.open(ROOT / "assets" / "images" / f"{pose_id}.webp").convert("RGBA")
+    base = BASE.get(pose_id, pose_id)
+    im = Image.open(ROOT / "assets" / "images" / f"{base}.webp").convert("RGBA")
     bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
     bg.alpha_composite(im)
     buf = io.BytesIO()
