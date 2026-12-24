@@ -1,7 +1,6 @@
 // main.js — 入口胶水：初始化、事件绑定与清理
 
 let game = null;
-let homeFlash = '';       // 回首页/结算的绿色提示条（完成一局点亮档位）
 let currentPreset = null; // 本档预设（按局生效，不写回 CONFIG）
 let currentPool = null;   // 当前档商品池（?items= ∩ 档位池，<2 回退档位池）
 
@@ -16,64 +15,19 @@ document.addEventListener('touchmove', (e) => {
 
 const hasDifficulty = () => typeof Difficulty !== 'undefined';
 
-function tierOf() {
-  return hasDifficulty() ? Difficulty.current() : null;
-}
-
 function computePool(preset) {
   const tierPool = tierItemIds(preset.itemTiers);
   return resolveMarketPool(parseItemsParam(location.search), tierPool);
 }
 
-function applyFlash(state) {
-  const home = document.getElementById('home-flash');
-  const complete = document.getElementById('complete-flash');
-  const showHome = state === GameState.IDLE && !!homeFlash;
-  const showComplete = state === GameState.COMPLETE && !!homeFlash;
-  if (home) { home.hidden = !showHome; home.textContent = showHome ? homeFlash : ''; }
-  if (complete) { complete.hidden = !showComplete; complete.textContent = showComplete ? homeFlash : ''; }
-}
-
-function setTrialBadge() {
-  const badge = document.getElementById('trial-badge');
-  if (!badge) return;
-  const trial = hasDifficulty() && Difficulty.access('market', tierOf()) === 'trial';
-  badge.hidden = !trial;
-}
-
-// 档位条 / 开始按钮按当前点亮与试玩状态刷新（完成一局或试玩后用）
-function refreshTrack() {
-  if (!hasDifficulty()) return;
-  const tier = Difficulty.current();
-  const track = document.getElementById('tier-track');
-  const startBtn = document.getElementById('btn-start');
-  if (track) Difficulty.mountTrack(track, 'market');
-  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('market', tier));
-}
-
 function renderGame() {
   if (!game) return;
   UI.render(game.snapshot());
-  if (game.state === GameState.IDLE) refreshTrack();
-  applyFlash(game.state);
-  setTrialBadge();
 }
 
 function handleComplete(result) {
   MarketTransport.complete(result);
-  if (game) applyFlash(game.state);
-  if (!hasDifficulty()) return;
-  const r = Difficulty.finishRound('market');
-  if (r.trial) {
-    homeFlash = '';
-    if (game && game.state === GameState.COMPLETE) game.backToStart();
-    Difficulty.showUnlockCard({ gameId: 'market', reason: 'trial' });
-    return;
-  }
-  if (r.flash) {
-    homeFlash = r.flash;
-    if (game) applyFlash(game.state);
-  }
+  if (hasDifficulty()) Difficulty.finishRound('market');
 }
 
 function buildGame(pool, preset) {
@@ -95,30 +49,13 @@ function buildGame(pool, preset) {
   });
 }
 
-function tierDesc(tier) {
-  const acc = Difficulty.access('market', tier);
-  if (tier === 'S1') return 'S1 启蒙：4 个常见商品，每单 1–2 个，只问 "I want … please."（免费）';
-  if (tier === 'S2') return 'S2 基础：全部 8 个商品，每单 1–3 个，"I want" / "Can I have" 两种问法（免费）';
-  return acc === 'unlocked'
-    ? 'S3 进阶：全部 8 个商品，每单 1–5 个，点错的商品下一单还会出现（已开通）'
-    : 'S3 进阶：全部 8 个商品，每单 1–5 个，点错的商品下一单还会出现（高阶档 · 可试玩 1 局）';
-}
-
-// 首页 = 档位条 + 当前档说明 + 开始按钮 + 当前档货架（切档/开通后重渲染）
+// 首页 = 开始按钮 + 按当前自动难度的货架（难度变了重渲染）
 function refreshHome() {
   if (!hasDifficulty()) return;
-  const tier = Difficulty.current();
-  currentPreset = Difficulty.preset('market', tier);
+  currentPreset = Difficulty.preset('market', Difficulty.current());
   currentPool = computePool(currentPreset);
-  const track = document.getElementById('tier-track');
-  const desc = document.getElementById('tier-desc');
-  const startBtn = document.getElementById('btn-start');
-  if (track) Difficulty.mountTrack(track, 'market');
-  if (desc) desc.textContent = tierDesc(tier);
-  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('market', tier));
   buildGame(currentPool, currentPreset);
   renderGame();
-  applyFlash(GameState.IDLE);
 }
 
 function bindTap(id, action) {
@@ -130,23 +67,14 @@ function bindTap(id, action) {
 window.addEventListener('DOMContentLoaded', () => {
   UI.init();
   AudioManager.init();
-  if (hasDifficulty()) Difficulty.resolve({ search: location.search });
+  if (hasDifficulty()) Difficulty.resolve();
 
   bindTap('btn-start', (g) => {
-    if (hasDifficulty()) {
-      const acc = Difficulty.access('market', Difficulty.current());
-      if (acc === 'locked') {
-        Difficulty.showUnlockCard({ gameId: 'market', reason: 'used' });
-        return;
-      }
-    }
-    homeFlash = '';
     g.startSession();
   });
   bindTap('customer-bubble', (g) => g.replayOrder());
   bindTap('btn-checkout', (g) => g.tapCheckout());
   bindTap('btn-play-again', (g) => {
-    homeFlash = '';
     g.playAgain();
   });
   bindTap('btn-back', (g) => g.backToStart());
@@ -158,7 +86,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   if (hasDifficulty()) {
     Difficulty.onChange(() => {
-      homeFlash = '';
       refreshHome();
     });
     refreshHome();

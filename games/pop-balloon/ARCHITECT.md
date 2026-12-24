@@ -41,15 +41,15 @@ freegame/
 | camera.js | 摄像头 + MediaPipe Hands 手部追踪（含 stop()） | `Camera` |
 | audio.js | 预录语音（manifest 查表 + Web Audio 解码缓存，按句排队）+ TTS 兜底 + 合成音效（含泡泡枪开火 `playFire` / 水花 `playSplash`）+ 手势解锁 | `AudioManager` `PRAISE_TIERS` |
 | analytics.js | 本地埋点（幂等 init + flush） | `Analytics` |
-| main.js | 初始化（`Difficulty.resolve(?s=)`）、rAF 循环启停、关卡 UI 双视图（home/shooter：顶部档位条 `tier-track` + 当前档统计 + 按档过滤专题/今日推荐 + 通关 `markDone` 提示）、角色/设置（切档案重解析档位）、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview 按档过滤）、`iconImg` 图标渲染 | `game` `renderer` `VocabPreview` 等 |
+| main.js | 初始化（`Difficulty.resolve()`：掌握量自动配档）、rAF 循环启停、关卡 UI 双视图（home/shooter：按当前难度过滤专题/今日推荐）、角色/设置（切档案重解析档位）、输入模式检测与触屏绑定、词汇预览弹层（VocabPreview 按档过滤）、`iconImg` 图标渲染 | `game` `renderer` `VocabPreview` 等 |
 
 ## 核心逻辑流
-1. 加载：`DOMContentLoaded` → `Difficulty.resolve({search})`（`?s=` 写回本机档案）→ UI.init/恢复设置 → `showLevelSelect('home')`（顶部 `Difficulty.mountTrack('balloon')` 档位条 + `?s` 当前档统计；「今日推荐」= `SpacedRep.buildTodayLevel(tier)` 临时关卡对象；专题卡只显示当前档 ≥2 词的专题；`startGame(key|level, mode)` 可收 key 或 level 对象，mode=`classic`|`shooter`）
+1. 加载：`DOMContentLoaded` → `Difficulty.resolve()`（有效档 = 监护人覆盖 > max(自动档, 定级起点)）→ UI.init/恢复设置 → `showLevelSelect('home')`（按当前难度过滤专题与今日推荐；「今日推荐」= `SpacedRep.buildTodayLevel(tier)` 临时关卡对象；专题卡只显示当前档 ≥2 词的专题；`startGame(key|level, mode)` 可收 key 或 level 对象，mode=`classic`|`shooter`）
 2. 开局：`startGame` → 预载图片（先清旧缓存）+ `AudioManager.preloadLevel` → `new Game + Renderer`（仅首次）→ 按输入模式初始化（camera:`Camera.init` / touch:`bindTouchInput`）→ `startLoop()`
 3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
 3b. 泡泡枪（仅 touch）：`bindShooterInput` 点按 → `requestFire`（`Shooter.pickBalloon` 宽容选球，点空白也能开火）→ 每帧 `_updateShooter` 调 `Shooter.step` 推进单发（aiming 平滑转向 → 发射后坐/闪光 → flying 落点跟随气球 → landed）→ `_resolveShot` 三路：correct→`onCorrect`、wrong→水花+`onWrong`、empty→只出水花不写记录；锁定期间 `canShooterFire` 拒绝新点击
 4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
-5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING（S2/S3 答错语音末尾补「意思是××」，等播完再触发提示）；通关：星满→COMPLETE→延迟回首页（`startNextLevel` 调 `Difficulty.markDone('balloon')` 点亮当前档 + 绿色提示条；试玩局 `useTrial` 不点亮并弹 `Difficulty.showUnlockCard`；S3 未开通时游戏内显示「试玩局」标识，试玩已用点专题直接进解锁卡）
+5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING（S2/S3 答错语音末尾补「意思是××」，等播完再触发提示）；通关：星满→COMPLETE→延迟回首页（`startNextLevel` 调 `Difficulty.finishRound('balloon')` 触发每日小任务/配套推荐钩子）
 6. 拆除：回首页 `setState(IDLE)` + `stopLoop()`；`pagehide` → destroy + Camera.stop + flush
 
 ## 数据流

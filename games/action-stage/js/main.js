@@ -11,7 +11,6 @@ document.addEventListener('touchmove', (e) => {
 
 let session = null;
 let currentProfile = Progress.DEFAULT_PROFILE;
-let homeFlash = '';   // 回首页/结算的绿色提示条（完成一局点亮档位）
 let askTimer = null;
 let advanceTimer = null;
 let flowToken = 0;    // 换局/回首页自增：作废旧的语音回调与动画回调
@@ -23,7 +22,7 @@ function refreshProfiles() {
   UI.renderProfiles(Progress.getProfiles(localStorage), currentProfile, {
     onSwitch: (name) => {
       Progress.setCurrentProfile(localStorage, name);
-      if (hasDifficulty()) Difficulty.resolve({ search: '' });
+      if (hasDifficulty()) Difficulty.resolve();
       refreshProfiles();
       if (!UI.els.home.hidden) refreshHome();
     },
@@ -36,7 +35,7 @@ function refreshProfiles() {
         return;
       }
       Progress.setCurrentProfile(localStorage, name);
-      if (hasDifficulty()) Difficulty.resolve({ search: '' });
+      if (hasDifficulty()) Difficulty.resolve();
       refreshProfiles();
       if (!UI.els.home.hidden) refreshHome();
     },
@@ -127,13 +126,6 @@ function skipCurrent() {
   askCurrent();
 }
 
-function setSettleFlash(text) {
-  const el = document.getElementById('settle-flash');
-  if (!el) return;
-  el.hidden = !text;
-  el.textContent = text || '';
-}
-
 function finishRound() {
   clearTimers();
   AudioManager.stopSpeech();
@@ -141,53 +133,21 @@ function finishRound() {
   if (session) Progress.recordRound(localStorage, currentProfile, session.practiced, Date.now());
   const practiced = session ? session.practiced.slice() : [];
   session = null;
-  let settleFlash = '';
-  if (hasDifficulty()) {
-    const r = Difficulty.finishRound('action');
-    if (r.trial) {
-      homeFlash = '';
-      UI.show('home');
-      refreshHome();
-      Difficulty.showUnlockCard({ gameId: 'action', reason: 'trial' });
-      return;
-    }
-    if (r.flash) {
-      homeFlash = r.flash;
-      settleFlash = r.flash;
-    }
-  }
-  setSettleFlash(settleFlash);
+  if (hasDifficulty()) Difficulty.finishRound('action');
   UI.renderSettle(practiced);
   UI.show('settle');
 }
 
-function tierDesc(tier) {
-  const acc = Difficulty.access('action', tier);
-  if (tier === 'S1') return 'S1 启蒙：单步动作 · 2 张动作卡里点出听到的那张（免费）';
-  if (tier === 'S2') return 'S2 基础：12 条单步动作 · 3 张动作卡里点出听到的那张（免费）';
-  return acc === 'unlocked'
-    ? 'S3 进阶：两连指令（拍手再跳）· 3 张动作卡（已开通）'
-    : 'S3 进阶：两连指令（拍手再跳）· 3 张动作卡（高阶档 · 可试玩 1 局）';
-}
-
 function refreshHome() {
   if (!hasDifficulty()) return;
-  const tier = Difficulty.current();
-  const track = document.getElementById('tier-track');
-  const desc = document.getElementById('start-desc');
   const startBtn = document.getElementById('btn-start');
-  const flash = document.getElementById('home-flash');
-  if (track) Difficulty.mountTrack(track, 'action');
-  if (desc) desc.textContent = tierDesc(tier);
-  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('action', tier));
-  if (flash) { flash.hidden = !homeFlash; flash.textContent = homeFlash || ''; }
+  if (startBtn) startBtn.textContent = '开始玩 →';
 }
 
 function startRound() {
   clearTimers();
   AudioManager.stopSpeech();
   flowToken += 1;
-  homeFlash = '';
   const tier = hasDifficulty() ? Difficulty.current() : 'S1';
   let options = null;
   if (hasDifficulty()) {
@@ -195,8 +155,6 @@ function startRound() {
     options = { optionsPerQuestion: preset.optionsPerQuestion, distractorMode: preset.distractorMode };
   }
   session = ActionSession.create(tier, Math.random, options);
-  const badge = document.getElementById('trial-badge');
-  if (badge) badge.hidden = !(hasDifficulty() && Difficulty.access('action', tier) === 'trial');
   UI.show('play');
   AudioManager.preloadRound(session.items);
   askCurrent();
@@ -212,18 +170,11 @@ function goHome() {
 }
 
 function startFromHome() {
-  if (hasDifficulty()) {
-    const acc = Difficulty.access('action', Difficulty.current());
-    if (acc === 'locked') {
-      Difficulty.showUnlockCard({ gameId: 'action', reason: 'used' });
-      return;
-    }
-  }
   startRound();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  if (hasDifficulty()) Difficulty.resolve({ search: location.search });
+  if (hasDifficulty()) Difficulty.resolve();
   UI.init();
   AudioManager.init();
   refreshProfiles();
@@ -231,7 +182,6 @@ window.addEventListener('DOMContentLoaded', () => {
   refreshHome();
   if (hasDifficulty()) {
     Difficulty.onChange(() => {
-      homeFlash = '';
       refreshHome();
     });
   }

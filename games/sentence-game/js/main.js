@@ -13,7 +13,6 @@ let session = null;
 let advanceTimer = null;
 let preferredWords = []; // ?words= 解析出的优先词条（URL 解码交给 URLSearchParams，parseWords 仍容错编码）
 let currentProfile = Progress.DEFAULT_PROFILE;
-let homeFlash = '';      // 回首页/结算的绿色提示条（完成一局点亮档位）
 
 const hasDifficulty = () => typeof Difficulty !== 'undefined';
 
@@ -22,7 +21,7 @@ function refreshProfiles() {
   UI.renderProfiles(Progress.getProfiles(localStorage), currentProfile, {
     onSwitch: (name) => {
       Progress.setCurrentProfile(localStorage, name);
-      if (hasDifficulty()) Difficulty.resolve({ search: '' });
+      if (hasDifficulty()) Difficulty.resolve();
       refreshProfiles();
       if (!UI.els.home.hidden) refreshHome();
     },
@@ -35,7 +34,7 @@ function refreshProfiles() {
         return;
       }
       Progress.setCurrentProfile(localStorage, name);
-      if (hasDifficulty()) Difficulty.resolve({ search: '' });
+      if (hasDifficulty()) Difficulty.resolve();
       refreshProfiles();
       if (!UI.els.home.hidden) refreshHome();
     },
@@ -139,13 +138,6 @@ function tapSlot(slotKey) {
   renderPlay();
 }
 
-function setSettleFlash(text) {
-  const el = document.getElementById('settle-flash');
-  if (!el) return;
-  el.hidden = !text;
-  el.textContent = text || '';
-}
-
 function finishRound() {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
@@ -155,23 +147,7 @@ function finishRound() {
     Progress.recordRound(localStorage, currentProfile, { heard: session.heard, used: session.used });
   }
   const built = session ? session.built.slice() : [];
-  let settleFlash = '';
-  if (hasDifficulty()) {
-    const r = Difficulty.finishRound('sentence');
-    if (r.trial) {
-      homeFlash = '';
-      session = null;
-      UI.show('home');
-      refreshHome();
-      Difficulty.showUnlockCard({ gameId: 'sentence', reason: 'trial' });
-      return;
-    }
-    if (r.flash) {
-      homeFlash = r.flash;
-      settleFlash = r.flash;
-    }
-  }
-  setSettleFlash(settleFlash);
+  if (hasDifficulty()) Difficulty.finishRound('sentence');
   UI.renderSettle(built, {
     onReplay: (text) => AudioManager.speak(text),
     onAgain: () => startRound(),
@@ -180,38 +156,21 @@ function finishRound() {
   UI.show('settle');
 }
 
-function tierDesc(tier) {
-  const acc = Difficulty.access('sentence', tier);
-  if (tier === 'S1') return 'S1 启蒙：填 1 个空 · 每槽 2 个候选词 · 词块显示英文（免费）';
-  if (tier === 'S2') return 'S2 基础：填 2 个空 · 每槽 3 个候选词 · 词块显示英文（免费）';
-  return acc === 'unlocked'
-    ? 'S3 进阶：填 2 个空 · 每槽 4 个候选词 · 听音选图（隐藏英文）（已开通）'
-    : 'S3 进阶：填 2 个空 · 每槽 4 个候选词 · 听音选图（隐藏英文）（高阶档 · 可试玩 1 局）';
-}
-
-// 首页 = 顶部档位条 + 按当前档的开始卡（原 Level 1/2 选择被档位接管）
+// 首页 = 开始卡（难度按掌握量自动配，前台不再选档）
 function refreshHome() {
   if (!hasDifficulty()) return;
-  const tier = Difficulty.current();
-  const track = document.getElementById('tier-track');
-  const desc = document.getElementById('start-desc');
   const startBtn = document.getElementById('btn-start');
   const modeButtons = document.getElementById('mode-buttons');
   const startCard = document.getElementById('start-card');
-  const flash = document.getElementById('home-flash');
-  if (track) Difficulty.mountTrack(track, 'sentence');
-  if (desc) desc.textContent = tierDesc(tier);
-  if (startBtn) startBtn.textContent = Difficulty.startLabel(Difficulty.access('sentence', tier));
+  if (startBtn) startBtn.textContent = '开始玩 →';
   if (modeButtons) modeButtons.style.display = 'none';
   if (startCard) startCard.hidden = false;
-  if (flash) { flash.hidden = !homeFlash; flash.textContent = homeFlash || ''; }
 }
 
 function startRound(mode) {
   clearAdvanceTimer();
   AudioManager.stopSpeech();
   resetVoice();
-  homeFlash = '';
   let m = mode;
   let options = null;
   if (hasDifficulty()) {
@@ -222,11 +181,6 @@ function startRound(mode) {
     m = 1;
   }
   session = SentenceSession.create(m, Math.random, preferredWords, options);
-  const badge = document.getElementById('trial-badge');
-  if (badge) {
-    const trial = hasDifficulty() && Difficulty.access('sentence', Difficulty.current()) === 'trial';
-    badge.hidden = !trial;
-  }
   UI.show('play');
   renderPlay();
   AudioManager.preloadRound(session.items);
@@ -243,19 +197,12 @@ function goHome() {
 }
 
 function startFromHome() {
-  if (hasDifficulty()) {
-    const acc = Difficulty.access('sentence', Difficulty.current());
-    if (acc === 'locked') {
-      Difficulty.showUnlockCard({ gameId: 'sentence', reason: 'used' });
-      return;
-    }
-  }
   startRound();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
   preferredWords = parseWords(new URLSearchParams(location.search).get('words') || '');
-  if (hasDifficulty()) Difficulty.resolve({ search: location.search });
+  if (hasDifficulty()) Difficulty.resolve();
   UI.init();
   UI.initRecord({
     onTap: () => {
@@ -286,7 +233,6 @@ window.addEventListener('DOMContentLoaded', () => {
   UI.show('home');
   if (hasDifficulty()) {
     Difficulty.onChange(() => {
-      homeFlash = '';
       refreshHome();
     });
     document.getElementById('btn-start').addEventListener('click', startFromHome);

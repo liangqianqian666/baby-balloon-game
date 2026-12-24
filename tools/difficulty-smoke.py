@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""三档全量 UI 冒烟：本地起静态服务 + 无头系统 Chrome（390×844）走通 S1/S2/S3 全流程并截图。
+"""难度 / 定级 UI 冒烟：本地起静态服务 + 无头系统 Chrome（390×844）走通学习路线难度流程。
 
-覆盖：路线首页（4 站/大按钮/自由挑选/看成果）→ 付费门（试玩 1 局 → 解锁卡 → 开通）→ 三档 × 三游戏各一局并点亮 →
-      S3 错题回流/隐藏英文/档位旋钮 → staging 路径 `stag:` 隔离。
+覆盖：首次进入定级引导（可跳过）→ 定级小测推荐起点站 + 起点难度 → 路线首页提示 →
+      4 个游戏无档位条 / 试玩 / 解锁 + 掌握量自动配难度 → 监护人微调覆盖 → staging 路径 `stag:` 隔离。
 
 依赖：python3 + playwright（系统 Chrome，headless）。用法：
     python3 tools/difficulty-smoke.py [--shots /tmp/difficulty-smoke]
@@ -10,6 +10,7 @@
 import argparse
 import functools
 import http.server
+import json
 import os
 import shutil
 import socketserver
@@ -65,414 +66,237 @@ FAST_AUDIO = """() => {
 }"""
 
 
-def hold_target(page, ctx):
-    pos = page.evaluate(
-        "(() => { const b = game.balloons.find(b => b.item.id === game.targetItem.id && !b.popping); return { x: b.x, y: b.y }; })()"
-    )
-    cdp = ctx.new_cdp_session(page)
-    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pos["x"], "y": pos["y"], "id": 1}]})
-    page.wait_for_timeout(420)
-    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+def seed_mastered(page, n):
+    page.evaluate("""(n) => {
+      const items = {};
+      for (let i = 0; i < n; i++) items['w' + i] = { correct: 5, wrong: 0, streak: 3, lastSeen: 1 };
+      localStorage.setItem('balloon-learning-data-Luna', JSON.stringify({ fruits: items }));
+    }""", n)
 
 
-def stop_state(page, tier):
-    return page.evaluate(
-        """(t) => {
-          const el = document.querySelector('#tier-track .stop[data-tier="' + t + '"]');
-          return el ? { cls: el.className, text: el.textContent } : null;
-        }""",
-        tier,
+def no_tier_ui(page):
+    """4 个游戏页前台档位 / 试玩 / 解锁界面都已退场。"""
+    return (
+        page.locator("#tier-track").count() == 0
+        and page.locator("#trial-badge").count() == 0
+        and page.locator(".tier-picker").count() == 0
+        and page.locator("#difficulty-unlock").count() == 0
     )
 
 
-# ---------------- 1. 路线首页：路线图 / 大按钮 / 自由挑选游戏 / 看成果 ----------------
-def smoke_lobby(browser, base, shots, rep):
+# ---------------- 1. 首次进入引导 + 定级小测 ----------------
+def smoke_placement(browser, base, shots, rep):
     errs = []
     ctx, page = new_page(browser, errs)
     page.goto(base + "/index.html")
+    page.evaluate("localStorage.clear()")
+    page.reload()
     page.wait_for_timeout(300)
-    rep.check(page.locator("#tier-widget").count() == 0 and page.locator(".tier-chip").count() == 0, "首页不再有档位胶囊")
-    rep.check(page.locator(".card[data-game]").count() == 0 and page.locator("#today-quests").count() == 0 and page.locator("#rec-card-slot").count() == 0, "旧 8 卡 / 推荐卡 / 小任务条已撤")
-    rep.check(page.locator(".ccmama-promo").count() == 0, "推广位不再放首页")
-    rep.check(page.locator("#route-stations .station").count() == 4, "路线图 4 站齐全")
-    rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "listen-words", "新用户当前站高亮站 1")
-    rep.check("已掌握 0 / 30 词" in page.locator('[data-station="listen-words"] .station-progress').inner_text(), "当前站显示进度文案")
-    rep.check(page.locator("#mascot-buddy .mascot-emblem").is_visible(), "吉祥物站在当前站")
-    href0 = page.locator("#today-step-btn").get_attribute("href") or ""
-    rep.check("pop-balloon" in href0 or href0.endswith("listen.html"), "大按钮「开始今天这一步」直达当前站 1 的游戏")
-    rep.check("今天的小任务" in (page.locator("#today-step-daily").text_content() or ""), "今日小任务并入大按钮说明")
-    rep.check(page.locator(".quick-link").count() == 3, "3 个小入口齐全")
-    page.screenshot(path=os.path.join(shots, "route-home.png"))
-
-    # 站 1 过站（30 词）→ 站 1 标完成、站 2 亮起、大按钮改动作舞台
-    page.evaluate("""() => {
-      const items = {};
-      for (let i = 0; i < 30; i++) items['w' + i] = { correct: 5, wrong: 0, streak: 3, lastSeen: 1 };
-      localStorage.setItem('balloon-learning-data-Luna', JSON.stringify({ fruits: items }));
-    }""")
+    rep.check(page.locator("#placement-prompt").is_visible(), "首次进入路线首页出现定级小测引导")
+    rep.check(not page.locator("#placement-hint").is_visible(), "未定级时不显示定级建议")
+    page.screenshot(path=os.path.join(shots, "placement-prompt.png"))
+    page.locator("#placement-skip").click()
+    page.wait_for_timeout(200)
+    rep.check(not page.locator("#placement-prompt").is_visible(), "点「先跳过」收起引导")
     page.reload()
     page.wait_for_timeout(250)
-    rep.check("done" in page.locator('[data-station="listen-words"]').get_attribute("class"), "站 1 过站标已完成")
-    rep.check(page.locator("#route-stations .station.current").get_attribute("data-station") == "use-words", "站 2 亮起为当前站")
-    href1 = page.locator("#today-step-btn").get_attribute("href") or ""
-    rep.check("action-stage" in href1 or "sentence-game" in href1, "站 2 大按钮直达站 2 的游戏（口令 / 句子）")
-    page.screenshot(path=os.path.join(shots, "route-home-st2.png"))
+    rep.check(not page.locator("#placement-prompt").is_visible(), "跳过后再进首页不再弹")
 
-    # 自由挑选游戏页：按 4 站分组 + 8 个游戏 + 定级小测 + 一键回路线
-    page.locator("#quick-freeplay").click()
-    page.wait_for_selector("#games-root .station-group")
-    rep.check(page.locator("#games-root .station-group").count() == 4, "自由挑选游戏页按 4 站分组")
-    rep.check(page.locator("#games-root [data-game]").count() == 8, "全部 8 个游戏都在")
-    rep.check(page.locator('a[href="placement.html"]').count() >= 1, "定级小测入口在自由挑选游戏页")
-    page.screenshot(path=os.path.join(shots, "games.png"))
-    page.locator('a[href="index.html"]').first.click()
-    page.wait_for_selector("#route-stations .station")
-    rep.check("index.html" in page.url, "一键回路线页")
+    # 定级小测：选择 S2 起点（stub 计分），校验结果页与路线首页提示
+    page.goto(base + "/placement.html")
+    page.wait_for_timeout(300)
+    rep.check("岁" not in page.locator("header").inner_text(), "定级页不再提年龄")
+    page.evaluate("Placement.score = () => ({ correct: 5, total: 8, tier: 'S2' })")
+    page.locator("#start-btn").click()
+    page.wait_for_selector("#options .option", state="visible", timeout=8000)
+    for _ in range(8):
+        page.locator("#options .option:not([disabled])").first.click()
+        page.wait_for_timeout(1100)
+    page.wait_for_selector("#result", state="visible", timeout=6000)
+    result_text = page.locator("#result").inner_text()
+    rep.check("从 站 2 · 把词用起来 开始" in result_text, "定级结果推荐起点站（站 2 · 把词用起来）")
+    rep.check("起点难度：基础" in result_text, "定级结果给出起点难度（基础）")
+    rep.check("岁" not in result_text and "S1" not in result_text and "S2" not in result_text, "结果页不提年龄 / S1-S3")
+    saved = json.loads(page.evaluate("localStorage.getItem('freegame-placement-Luna')") or "{}")
+    rep.check(saved.get("tier") == "S2" and saved.get("stationId") == "use-words", "定级结果写入本机档案（S2 / use-words）")
+    page.screenshot(path=os.path.join(shots, "placement-result.png"))
 
-    # 看成果页：推广位 + 可打印入口都收在这里
-    page.goto(base + "/report.html")
-    page.wait_for_selector(".ccmama-promo")
-    rep.check(page.locator(".ccmama-promo").count() == 1, "看成果页有推广位")
-    rep.check(page.locator('a[href="printables.html"]').count() >= 1, "可打印入口在看成果页")
-    page.screenshot(path=os.path.join(shots, "report.png"))
+    page.locator("#go-btn").click()
+    page.wait_for_selector("#route-stations .station", timeout=5000)
+    rep.check("index.html" in page.url, "结果页回到路线首页")
+    rep.check(not page.locator("#placement-prompt").is_visible(), "定级后不再弹首次引导")
+    hint = page.locator("#placement-hint").inner_text()
+    rep.check("站 2 · 把词用起来" in hint and "起点难度：基础" in hint, "路线首页显示定级建议")
+    rep.check(page.evaluate("Difficulty.current()") == "S2", "起点难度生效（有效档 S2）")
+    page.screenshot(path=os.path.join(shots, "route-placement-hint.png"))
     ctx.close()
-    rep.check(not errs, f"路线首页流程无页面报错 {errs}")
+    rep.check(not errs, f"定级流程无页面报错 {errs}")
 
 
-# ---------------- 2. 付费门 + 三档 × 三游戏轮转 ----------------
-def get_s3_balloon_trial(page, ctx, base, shots, rep):
+# ---------------- 2. 4 个游戏：无档位条 + 掌握量自动配难度 ----------------
+def check_balloon(browser, base, shots, rep, mastered, tier, mode, light):
+    errs = []
+    ctx, page = new_page(browser, errs)
     page.goto(base + "/games/pop-balloon/index.html?input=touch")
+    page.evaluate("localStorage.clear()")
+    if mastered:
+        seed_mastered(page, mastered)
+    page.reload()
     page.wait_for_timeout(300)
-    page.evaluate("CONFIG.starsToWin = 1; localStorage.setItem('starsToWin', '1')")
+    rep.check(no_tier_ui(page), f"戳气球（{tier}）无档位条 / 试玩 / 解锁")
+    rep.check(page.locator("#tier-stats").count() == 0, f"戳气球（{tier}）无档位统计文案")
     page.evaluate(FAST_AUDIO)
-    page.evaluate("CONFIG.correctProgressDelayMs = 80; CONFIG.levelCompleteDelayMs = 80;")
-    rep.check("高阶" in stop_state(page, "S3")["text"], "戳气球 S3 站标「高阶 · 可试玩」")
-    page.locator("#level-buttons .level-group-grid .level-btn", has_text="Sports").first.click()
+    page.evaluate("CONFIG.starsToWin = 1")
+    page.locator("#level-buttons .level-group-grid .level-btn").first.click()
     page.wait_for_function("typeof game !== 'undefined' && game && game.state === 'playing'", timeout=5000)
-    page.wait_for_timeout(1200)  # 等气球淡入完成 + 免疫帧结束
-    rep.check(page.locator("#trial-badge").is_visible() and "完成这一局（试玩结束）" in page.locator("#trial-badge").text_content(), "戳气球试玩局显示「试玩局 · 完成这一局（试玩结束）」标识")
-    page.screenshot(path=os.path.join(shots, "balloon-trial.png"))
-    hold_target(page, ctx)
-    page.wait_for_selector("#difficulty-unlock", state="visible", timeout=8000)
-    rep.check(page.locator("#difficulty-unlock .unlock-tag").text_content() == "S3 · 高阶内容", "戳气球试玩完弹解锁卡")
-    rep.check(page.evaluate("Difficulty.journey().S3.balloon") is False, "试玩不点亮闯关")
-    rep.check(page.evaluate("Difficulty.access('balloon', 'S3')") == "locked", "试玩用完 → S3 locked")
-    if not os.path.exists(os.path.join(shots, "unlock-card.png")):
-        page.screenshot(path=os.path.join(shots, "unlock-card.png"))
-    page.locator("#unlock-free").click()
-    page.wait_for_timeout(200)
-    rep.check(page.locator("#difficulty-unlock").count() == 0, "「先玩免费的 S1 / S2」关闭解锁卡")
-    rep.check(page.evaluate("Difficulty.current()") == "S1", "点免费档回到 S1")
+    info = page.evaluate("({ tier: game.tier, mode: game.preset.distractorMode, light: game.preset.hintLightFrames })")
+    rep.check(info["tier"] == tier, f"戳气球掌握 {mastered} 词 → 自动档 {tier}")
+    rep.check(info["mode"] == mode and info["light"] == light, f"戳气球 {tier} 预设生效（{mode} / {light}）")
+    page.screenshot(path=os.path.join(shots, f"balloon-{tier.lower()}.png"))
+    ctx.close()
+    rep.check(not errs, f"戳气球 {tier} 无页面报错 {errs}")
 
 
-def sentence_trial(page, base, shots, rep):
+def check_sentence(browser, base, shots, rep, mastered, tier, per, label, mode):
+    errs = []
+    ctx, page = new_page(browser, errs)
     page.goto(base + "/games/sentence-game/index.html")
+    page.evaluate("localStorage.clear()")
+    if mastered:
+        seed_mastered(page, mastered)
+    page.reload()
     page.wait_for_timeout(300)
-    page.evaluate("Difficulty.set('S3')")
-    page.wait_for_timeout(200)
-    page.evaluate(FAST_AUDIO)
-    page.evaluate("CONFIG.nextSentenceDelayMs = 20")
-    rep.check(page.locator("#btn-start").text_content().strip() == "试玩这一档 →", "句型 S3 开始按钮为「试玩这一档 →」")
-    page.locator("#btn-start").click()
-    page.wait_for_selector("#play-screen", state="visible")
-    rep.check(page.locator("#trial-badge").is_visible() and "完成这一局（试玩结束）" in page.locator("#trial-badge").text_content(), "句型试玩局显示「试玩局 · 完成这一局（试玩结束）」标识")
-    for _ in range(150):
-        if page.locator("#difficulty-unlock").count():
-            break
-        tile = page.locator("#options .tile").first
-        if tile.count():
-            tile.click()
-            page.wait_for_timeout(70)
-        else:
-            page.wait_for_timeout(70)
-    rep.check(page.locator("#difficulty-unlock").is_visible(), "句型试玩完成弹解锁卡")
-    rep.check(page.evaluate("Difficulty.journey().S3.sentence") is False, "句型试玩不点亮闯关")
-    rep.check(page.evaluate("Difficulty.access('sentence', 'S3')") == "locked", "句型试玩用完 → locked")
-    page.locator("#unlock-free").click()
-    page.wait_for_timeout(200)
-
-
-def market_trial(page, base, shots, rep):
-    page.goto(base + "/games/market-game/index.html")
-    page.wait_for_timeout(300)
-    page.evaluate("Difficulty.set('S3')")
-    page.wait_for_timeout(200)
-    page.evaluate(FAST_AUDIO)
-    page.evaluate("CONFIG.orderAdvanceDelayMs = 10")
-    rep.check(page.locator("#btn-start").text_content().strip() == "试玩这一档 →", "超市 S3 开始按钮为「试玩这一档 →」")
-    page.locator("#btn-start").click()
-    page.wait_for_timeout(120)
-    rep.check(page.locator("#trial-badge").is_visible() and "完成这一局（试玩结束）" in page.locator("#trial-badge").text_content(), "超市试玩局显示「试玩局 · 完成这一局（试玩结束）」标识")
-    page.evaluate("""async () => {
-      game.backToStart(); game._introDelayMs = 5; game.startSession();
-      for (let i = 0; i < 12 && game.state !== 'complete'; i++) {
-        await new Promise(r => setTimeout(r, 30));
-        if (game.state === 'picking' && game.order) {
-          const line = game.order.lines[0];
-          for (let k = 0; k < line.qty; k++) game.tapItem(line.itemId);
-          game.tapCheckout();
-        }
-      }
-      await new Promise(r => setTimeout(r, 60));
-    }""")
-    page.wait_for_selector("#difficulty-unlock", state="visible", timeout=4000)
-    rep.check(page.evaluate("Difficulty.journey().S3.market") is False, "超市试玩不点亮闯关")
-    rep.check(page.evaluate("Difficulty.access('market', 'S3')") == "locked", "超市试玩用完 → locked")
-    page.locator("#unlock-free").click()
-    page.wait_for_timeout(200)
-
-
-def play_balloon_round(page, ctx, base, shots, tier, topic, stars, expect_reflow, rep):
-    page.goto(base + "/games/pop-balloon/index.html?input=touch")
-    page.wait_for_timeout(300)
-    page.evaluate(f"CONFIG.starsToWin = {stars}; localStorage.setItem('starsToWin', '{stars}')")
-    page.locator(f'#tier-track .stop[data-tier="{tier}"]').click()
-    page.wait_for_timeout(200)
-    stats = page.locator("#tier-stats").text_content()
-    counts = {"S1": "23 个专题 · 166 个词", "S2": "28 个专题 · 147 个词", "S3": "25 个专题 · 177 个词"}
-    rep.check(counts[tier] in stats, f"戳气球 {tier} 统计：{counts[tier]}")
-    rep.check(page.locator("#level-buttons .level-group-grid .level-btn").count() == int(counts[tier].split(" ")[0]), f"戳气球 {tier} 专题卡数量与统计一致")
-    page.screenshot(path=os.path.join(shots, f"balloon-home-{tier.lower()}.png"))
-    page.locator("#level-buttons .level-group-grid .level-btn", has_text=topic).first.click()
-    page.wait_for_function("typeof game !== 'undefined' && game && game.state === 'playing'", timeout=5000)
-    page.wait_for_timeout(1200)  # 等气球淡入完成 + 免疫帧结束
-    page.evaluate(FAST_AUDIO)
-    page.evaluate("CONFIG.correctProgressDelayMs = 80; CONFIG.levelCompleteDelayMs = 80;")
-    rep.check(page.locator("#trial-badge").is_hidden(), f"戳气球 {tier} 非试玩局不显示「试玩局」标识")
-    info = page.evaluate("""() => {
-      const t = game.targetItem;
-      const others = game.balloons.filter(b => b.item.id !== t.id).map(b => b.item.tags);
-      const same = others.filter(tags => tags.some(x => t.tags.includes(x))).length;
-      return { mode: game.preset.distractorMode, tier: game.tier, dwell: game.balloons[0].dwellThreshold, light: game.preset.hintLightFrames, same };
-    }""")
-    modes = {"S1": "cross", "S2": "same", "S3": "similar"}
-    rep.check(info["mode"] == modes[tier] and info["tier"] == tier, f"戳气球 {tier} 干扰项策略 {modes[tier]}")
-    if tier == "S1":
-        rep.check(info["same"] == 0, "S1 干扰项跨类（不同标签）")
-        rep.check(info["dwell"] == 8 and info["light"] == 120, "S1 停留 8 帧 / 轻提示 120 帧")
-    if tier == "S2":
-        rep.check(info["same"] == 3, "S2 干扰项同类（同标签）")
-        rep.check(info["dwell"] == 12 and info["light"] == 240, "S2 停留 12 帧 / 轻提示 240 帧")
-    if tier == "S3":
-        rep.check(info["dwell"] == 16 and info["light"] == 360, "S3 停留 16 帧 / 轻提示 360 帧")
-        page.screenshot(path=os.path.join(shots, "balloon-play-s3.png"))
-    wrong_id = None
-    if expect_reflow:
-        wrong_id = page.evaluate("""() => {
-          const wrong = game.balloons.find(b => b.item.id !== game.targetItem.id && !b.popping);
-          game._speaking = false;
-          game.onWrong(wrong);
-          window.__wrongId = wrong.item.id;
-          return wrong.item.id;
-        }""")
-    hold_target(page, ctx)
-    page.wait_for_function(f"game.score === 1 && (game.state === 'playing' || game.state === 'complete')", timeout=5000)
-    if expect_reflow and wrong_id:
-        page.wait_for_function("game.state === 'playing'", timeout=3000)
-        rep.check(wrong_id in (page.evaluate("game.reflowQueue") or []), f"S3 答错词条 {wrong_id} 留在回流队列中")
-        popped = page.evaluate("""() => {
-          const b = game.balloons.find(b => b.item.id === window.__wrongId && !b.popping);
-          if (b) b.popping = true; // 临时排除，模拟该词已不在场上
-          const pick = game._pickBalloonItem();
-          if (b) b.popping = false;
-          return { id: pick.item && pick.item.id, reflow: pick.reflow, queue: game.reflowQueue.slice() };
-        }""")
-        rep.check(popped["id"] == wrong_id and popped["reflow"] is True and popped["queue"] == [], "S3 补气球时优先出队回流词")
-        page.wait_for_timeout(1100)  # 新气球免疫帧结束
-        hold_target(page, ctx)
-        page.wait_for_function("game.score === 2", timeout=5000)
-    page.wait_for_selector("#level-screen", state="visible", timeout=6000)
-    page.wait_for_timeout(150)
-    st = stop_state(page, tier)
-    rep.check("done" in st["cls"] and "已点亮" in st["text"], f"戳气球 {tier} 完成一局点亮档位条")
-    rep.check("点亮" in (page.locator("#home-flash").text_content() or ""), f"戳气球 {tier} 首页绿色提示条")
-    if tier == "S3":
-        page.screenshot(path=os.path.join(shots, "balloon-done-s3.png"))
-
-
-def play_sentence_round(page, base, shots, tier, expect, rep):
-    page.goto(base + "/games/sentence-game/index.html")
-    page.wait_for_timeout(300)
-    page.locator(f'#tier-track .stop[data-tier="{tier}"]').click()
-    page.wait_for_timeout(200)
-    rep.check(expect["desc"] in page.locator("#start-desc").text_content(), f"句型 {tier} 开始卡说明")
-    page.screenshot(path=os.path.join(shots, f"sentence-home-{tier.lower()}.png"))
+    rep.check(no_tier_ui(page), f"句型拼图（{tier}）无档位条 / 试玩 / 解锁")
+    desc = page.locator("#start-desc").inner_text()
+    rep.check("S1" not in desc and "S2" not in desc and "S3" not in desc and "试玩" not in desc, "句型开始卡文案不提档位 / 试玩")
     page.evaluate(FAST_AUDIO)
     page.evaluate("CONFIG.nextSentenceDelayMs = 20")
     page.locator("#btn-start").click()
     page.wait_for_selector("#play-screen", state="visible")
     info = page.evaluate("({ mode: session.mode, per: session.optionsPerSlot, label: session.showWordLabel })")
-    rep.check(info == {"mode": expect["mode"], "per": expect["per"], "label": expect["label"]}, f"句型 {tier} 会话预设 {info}")
-    rep.check(page.locator("#options .tile").count() == expect["per"], f"句型 {tier} 候选词块 {expect['per']} 个")
-    labels = page.locator("#options .tile .tile-label").count()
-    rep.check(labels == (expect["per"] if expect["label"] else 0), f"句型 {tier} 词块英文{'显示' if expect['label'] else '隐藏'}")
-    if tier == "S3":
-        page.screenshot(path=os.path.join(shots, "sentence-play-s3.png"))
-    for _ in range(200):
-        if page.locator("#settle-screen").is_visible():
-            break
-        tile = page.locator("#options .tile").first
-        if tile.count():
-            tile.click()
-            page.wait_for_timeout(70)
-        else:
-            page.wait_for_timeout(70)
-    rep.check(page.locator("#settle-screen").is_visible(), f"句型 {tier} 一局 6 句完成进结算")
-    rep.check("点亮" in (page.locator("#settle-flash").text_content() or ""), f"句型 {tier} 结算提示点亮")
-    rep.check(page.evaluate(f"Difficulty.journey()['{tier}'].sentence") is True, f"句型 {tier} 闯关已点亮")
-    page.locator("#btn-settle-home").click()
-    page.wait_for_timeout(200)
-    st = stop_state(page, tier)
-    rep.check("done" in st["cls"] and "已点亮" in st["text"], f"句型 {tier} 回首页档位条打勾")
+    rep.check(info == {"mode": mode, "per": per, "label": label}, f"句型 {tier} 预设生效（{info}）")
+    ctx.close()
+    rep.check(not errs, f"句型 {tier} 无页面报错 {errs}")
 
 
-def play_market_round(page, base, shots, tier, expect, rep):
-    page.goto(base + "/games/market-game/index.html")
-    page.wait_for_timeout(300)
-    page.locator(f'#tier-track .stop[data-tier="{tier}"]').click()
-    page.wait_for_timeout(200)
-    rep.check(expect["desc"] in page.locator("#tier-desc").text_content(), f"超市 {tier} 开始卡说明")
-    rep.check(page.locator("#shelf .shelf-item").count() == expect["shelf"], f"超市 {tier} 货架 {expect['shelf']} 个商品")
-    page.screenshot(path=os.path.join(shots, f"market-home-{tier.lower()}.png"))
-    page.evaluate(FAST_AUDIO)
-    page.evaluate("CONFIG.orderAdvanceDelayMs = 10")
-    page.locator("#btn-start").click()
-    page.wait_for_timeout(100)
-    page.evaluate("game.backToStart(); game._introDelayMs = 5; game.startSession();")
-    orders = page.evaluate("game.orders.map(o => ({ itemId: o.lines[0].itemId, qty: o.lines[0].qty, template: o.template }))")
-    rep.check(all(1 <= o["qty"] <= expect["max"] for o in orders), f"超市 {tier} 数量 ≤ {expect['max']}")
-    rep.check(all(o["template"] in expect["templates"] for o in orders), f"超市 {tier} 句型 ⊆ {expect['templates']}")
-    allowed_items = expect["items"]
-    rep.check(all(o["itemId"] in allowed_items for o in orders), f"超市 {tier} 商品 ⊆ 档位商品池")
-    if tier == "S3":
-        wrong_id = page.evaluate("""async () => {
-          await new Promise(r => setTimeout(r, 40));
-          const upcoming = [0, 1, 2].map(i => game.orders[i] && game.orders[i].lines[0].itemId);
-          const shelf = Array.from(document.querySelectorAll('#shelf .shelf-item')).map(b => b.dataset.itemId);
-          const wrongId = shelf.find(id => upcoming.indexOf(id) < 0);
-          game.tapItem(wrongId);
-          const line = game.order.lines[0];
-          for (let k = 0; k < line.qty; k++) game.tapItem(line.itemId);
-          game.tapCheckout();
-          await new Promise(r => setTimeout(r, 60));
-          return { wrongId, nextItem: game.order && game.order.lines[0].itemId };
-        }""")
-        rep.check(wrong_id["nextItem"] == wrong_id["wrongId"], f"S3 错题回流：点错 {wrong_id['wrongId']} 换进下一单")
-    page.evaluate("""async () => {
-      for (let i = 0; i < 16 && game.state !== 'complete'; i++) {
-        await new Promise(r => setTimeout(r, 30));
-        if (game.state === 'picking' && game.order) {
-          const line = game.order.lines[0];
-          for (let k = 0; k < line.qty; k++) game.tapItem(line.itemId);
-          game.tapCheckout();
-        }
-      }
-      await new Promise(r => setTimeout(r, 60));
-    }""")
-    page.wait_for_selector("#complete-screen", state="visible", timeout=4000)
-    rep.check("点亮" in (page.locator("#complete-flash").text_content() or ""), f"超市 {tier} 结算提示点亮")
-    rep.check(page.evaluate(f"Difficulty.journey()['{tier}'].market") is True, f"超市 {tier} 闯关已点亮")
-    page.locator("#btn-back").click()
-    page.wait_for_timeout(200)
-    st = stop_state(page, tier)
-    rep.check("done" in st["cls"] and "已点亮" in st["text"], f"超市 {tier} 回首页档位条打勾")
-
-
-def smoke_gate_and_rounds(browser, base, shots, rep):
+def check_action(browser, base, shots, rep, mastered, tier, options):
     errs = []
     ctx, page = new_page(browser, errs)
-
-    # ?s=S3 只切档不绕过未开通门（游戏页内）；非法 ?s=S9 回退 S1
-    page.goto(base + "/games/pop-balloon/index.html?input=touch")
+    page.goto(base + "/games/action-stage/index.html")
     page.evaluate("localStorage.clear()")
-    page.goto(base + "/games/pop-balloon/index.html?input=touch&s=S3")
-    page.wait_for_timeout(300)
-    rep.check(page.evaluate("Difficulty.current()") == "S3", "?s=S3 深链生效")
-    rep.check(page.evaluate("Difficulty.access('balloon', 'S3')") == "trial", "?s=S3 不绕过未开通门（仍是试玩 1 局）")
-    page.goto(base + "/games/pop-balloon/index.html?input=touch")
-    page.evaluate("localStorage.clear()")
-    page.goto(base + "/games/pop-balloon/index.html?input=touch&s=S9")
-    page.wait_for_timeout(300)
-    rep.check(page.evaluate("Difficulty.current()") == "S1", "?s=S9 非法回退 S1")
-    page.goto(base + "/games/pop-balloon/index.html?input=touch&s=S3")
-    page.wait_for_timeout(300)
-
-    # 三游戏各试玩 1 局
-    get_s3_balloon_trial(page, ctx, base, shots, rep)
-    sentence_trial(page, base, shots, rep)
-    market_trial(page, base, shots, rep)
-
-    # 三游戏试玩均用完：句型首页开始按钮提示去解锁，点击直接进解锁卡；开通
-    page.goto(base + "/games/sentence-game/index.html?s=S3")
-    page.wait_for_timeout(300)
-    rep.check(page.evaluate("Difficulty.current()") == "S3", "句型页沿用 S3 档")
-    rep.check("试玩已用完" in (page.locator("#btn-start").text_content() or ""), "试玩已用：开始按钮提示去解锁")
-    page.screenshot(path=os.path.join(shots, "lobby-locked.png"))
-    url_before = page.url
-    page.locator("#btn-start").click()
-    page.wait_for_timeout(250)
-    rep.check(page.url == url_before, "试玩已用点开始不跳转（留在原地）")
-    rep.check(page.locator("#difficulty-unlock").is_visible(), "试玩已用点开始直接进解锁卡")
-    rep.check("用完" in page.locator(".unlock-sub").text_content(), "从「试玩已用完」进入的解锁卡文案区分")
-    cta = page.locator("#unlock-cta")
-    rep.check(cta.text_content().strip() == "去 CCmama 英语教练开通", "解锁卡主按钮文案")
-    rep.check(page.locator("#unlock-free").text_content().strip() == "先玩免费的 S1 / S2", "解锁卡次按钮文案")
-    page.screenshot(path=os.path.join(shots, "unlock-card.png"))
-    cta.click()
-    page.wait_for_timeout(250)
-    rep.check(page.evaluate("Difficulty.access('balloon', 'S3')") == "unlocked", "开通后 S3 unlocked")
+    if mastered:
+        seed_mastered(page, mastered)
     page.reload()
     page.wait_for_timeout(300)
-    rep.check("开始玩" in (page.locator("#btn-start").text_content() or ""), "开通后句型开始按钮恢复「开始玩 →」")
-    page.screenshot(path=os.path.join(shots, "lobby-unlocked.png"))
-
-    # 三档 × 三游戏各一局并点亮
-    sentence_expect = {
-        "S1": {"mode": 1, "per": 2, "label": True, "desc": "填 1 个空 · 每槽 2 个候选词"},
-        "S2": {"mode": 2, "per": 3, "label": True, "desc": "填 2 个空 · 每槽 3 个候选词"},
-        "S3": {"mode": 2, "per": 4, "label": False, "desc": "填 2 个空 · 每槽 4 个候选词 · 听音选图（隐藏英文）"},
-    }
-    market_expect = {
-        "S1": {"desc": "4 个常见商品，每单 1–2 个", "shelf": 4, "max": 2, "templates": ["want"], "items": ["apple", "banana", "cherry", "strawberry"]},
-        "S2": {"desc": "全部 8 个商品，每单 1–3 个", "shelf": 8, "max": 3, "templates": ["want", "can"], "items": ["apple", "banana", "cherry", "strawberry", "tomato", "potato", "fish", "loaf"]},
-        "S3": {"desc": "全部 8 个商品，每单 1–5 个，点错的商品下一单还会出现（已开通）", "shelf": 8, "max": 5, "templates": ["want", "can"], "items": ["apple", "banana", "cherry", "strawberry", "tomato", "potato", "fish", "loaf"]},
-    }
-    balloon_plan = {"S1": ("Fruits", 1, False), "S2": ("Fruits", 1, False), "S3": ("Sports", 2, True)}
-    for game in ["balloon", "sentence", "market"]:
-        for tier in ["S1", "S2", "S3"]:
-            if game == "balloon":
-                topic, stars, reflow = balloon_plan[tier]
-                play_balloon_round(page, ctx, base, shots, tier, topic, stars, reflow, rep)
-            elif game == "sentence":
-                play_sentence_round(page, base, shots, tier, sentence_expect[tier], rep)
-            else:
-                play_market_round(page, base, shots, tier, market_expect[tier], rep)
-    rep.check(page.evaluate("Difficulty.journey()['S3'].balloon && Difficulty.journey()['S3'].sentence && Difficulty.journey()['S3'].market") is True, "开通后三游戏 S3 全部点亮")
-    page.goto(base + "/index.html")
-    page.wait_for_timeout(250)
-    rep.check(not errs, f"付费门 + 三档轮转无页面报错 {errs}")
+    rep.check(no_tier_ui(page), f"动作舞台（{tier}）无档位条 / 试玩 / 解锁")
+    desc = page.locator("#start-desc").inner_text()
+    rep.check("S1" not in desc and "S2" not in desc and "S3" not in desc and "试玩" not in desc, "动作舞台开始卡文案不提档位 / 试玩")
+    page.evaluate(FAST_AUDIO)
+    page.locator("#btn-start").click()
+    page.wait_for_selector("#play-screen", state="visible")
+    info = page.evaluate("({ per: session.optionsPerQuestion, n: session.items[0].optionIds.length })")
+    rep.check(info["per"] == options and info["n"] == options, f"动作舞台 {tier} 选项卡数 {options}")
     ctx.close()
+    rep.check(not errs, f"动作舞台 {tier} 无页面报错 {errs}")
 
 
-# ---------------- 3. staging 路径隔离 ----------------
+def check_market(browser, base, shots, rep, mastered, tier, max_qty):
+    errs = []
+    ctx, page = new_page(browser, errs)
+    page.goto(base + "/games/market-game/index.html")
+    page.evaluate("localStorage.clear()")
+    if mastered:
+        seed_mastered(page, mastered)
+    page.reload()
+    page.wait_for_timeout(300)
+    rep.check(no_tier_ui(page), f"迷你超市（{tier}）无档位条 / 试玩 / 解锁")
+    desc = page.locator("#tier-desc").inner_text()
+    rep.check("S1" not in desc and "S2" not in desc and "S3" not in desc and "试玩" not in desc, "超市开始卡文案不提档位 / 试玩")
+    page.evaluate(FAST_AUDIO)
+    preset = page.evaluate("({ max: currentPreset.qtyRange.max, tiers: currentPreset.itemTiers })")
+    rep.check(preset["max"] == max_qty, f"迷你超市 {tier} 预设生效（数量上限 {max_qty}）")
+    page.locator("#btn-start").click()
+    page.wait_for_timeout(200)
+    ctx.close()
+    rep.check(not errs, f"迷你超市 {tier} 无页面报错 {errs}")
+
+
+def smoke_games(browser, base, shots, rep):
+    check_balloon(browser, base, shots, rep, 0, "S1", "same", 120)
+    check_balloon(browser, base, shots, rep, 12, "S2", "same", 240)
+    check_balloon(browser, base, shots, rep, 40, "S3", "similar", 360)
+    check_sentence(browser, base, shots, rep, 0, "S1", 2, True, 1)
+    check_sentence(browser, base, shots, rep, 40, "S3", 4, False, 2)
+    check_action(browser, base, shots, rep, 0, "S1", 2)
+    check_action(browser, base, shots, rep, 40, "S3", 3)
+    check_market(browser, base, shots, rep, 0, "S1", 2)
+    check_market(browser, base, shots, rep, 40, "S3", 5)
+
+    # 听单：无档位选择器，徽标只显示难度名（不带 S1 / 年龄）
+    errs = []
+    ctx, page = new_page(browser, errs)
+    page.goto(base + "/listen.html")
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.wait_for_timeout(400)
+    rep.check(page.locator("#tier-picker").count() == 0 and page.locator(".tier-picker").count() == 0, "听单无档位选择器")
+    badge = page.locator("#tier-badge").inner_text()
+    rep.check(badge == "启蒙", f"听单徽标只显示难度名（{badge}）")
+    rep.check("岁" not in page.locator("main").inner_text(), "听单不提年龄")
+    page.screenshot(path=os.path.join(shots, "listen.png"))
+    ctx.close()
+    rep.check(not errs, f"听单无页面报错 {errs}")
+
+
+# ---------------- 3. 监护人「简单一点 / 难一点」覆盖 ----------------
+def smoke_adjust(browser, base, shots, rep):
+    errs = []
+    ctx, page = new_page(browser, errs)
+    page.goto(base + "/games/pop-balloon/index.html?input=touch")
+    page.evaluate("localStorage.clear()")
+    seed_mastered(page, 12)
+    page.reload()
+    page.wait_for_timeout(300)
+    rep.check(page.evaluate("Difficulty.current()") == "S2", "自动档 S2（掌握 12 词）")
+    r = page.evaluate("Difficulty.adjust('easier')")
+    rep.check(r["tier"] == "S1" and r["changed"] is True, "简单一点 → S1")
+    rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S1", "微调写入本机覆盖")
+    page.reload()
+    page.wait_for_timeout(300)
+    rep.check(page.evaluate("Difficulty.current()") == "S1", "刷新后覆盖仍生效")
+    page.evaluate(FAST_AUDIO)
+    page.evaluate("CONFIG.starsToWin = 1")
+    page.locator("#level-buttons .level-group-grid .level-btn").first.click()
+    page.wait_for_function("typeof game !== 'undefined' && game && game.state === 'playing'", timeout=5000)
+    rep.check(page.evaluate("game.tier") == "S1", "覆盖后游戏按 S1 预设开局")
+    page.evaluate("Difficulty.adjust('harder')")
+    page.evaluate("Difficulty.adjust('harder')")
+    rep.check(page.evaluate("Difficulty.current()") == "S3", "难一点 ×2 → S3")
+    r2 = page.evaluate("Difficulty.adjust('harder')")
+    rep.check(r2["tier"] == "S3" and r2["changed"] is False, "已在最上面不再升")
+    ctx.close()
+    rep.check(not errs, f"难度微调流程无页面报错 {errs}")
+
+
+# ---------------- 4. staging 路径隔离 ----------------
 def smoke_staging(browser, staging_base, rep):
     errs = []
     ctx, page = new_page(browser, errs)
     page.goto(staging_base + "/index.html")
     page.evaluate("localStorage.clear()")
-    page.goto(staging_base + "/games/pop-balloon/index.html?s=S2&input=touch")
+    page.reload()
     page.wait_for_timeout(300)
+    page.locator("#placement-skip").click()
+    page.wait_for_timeout(200)
     keys = page.evaluate("Object.keys(localStorage)")
-    rep.check("stag:freegame-tier-Luna" in keys and "freegame-tier-Luna" not in keys, "staging 游戏页档位写 stag: 前缀")
-    rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S2", "staging 档位值 S2（经 stag: 包装读回）")
+    rep.check("stag:freegame-placement-skipped-Luna" in keys, "staging 首次引导跳过写 stag: 前缀")
+    bad = [k for k in keys if (k.startswith("freegame-") or k.startswith("balloon-current")) and not k.startswith("stag:")]
+    rep.check(bad == [], f"staging 不污染正式键 {bad}")
     page.goto(staging_base + "/games/pop-balloon/index.html?input=touch")
     page.wait_for_timeout(300)
-    rep.check(page.evaluate("Difficulty.current()") == "S2", "staging 游戏读到同一档位（S2）")
-    page.evaluate("Difficulty.useTrial('balloon'); Difficulty.markDone('balloon'); Difficulty.unlock('S3')")
-    keys = page.evaluate("Object.keys(localStorage)")
-    bad = [k for k in keys if k.startswith("freegame-") or k.startswith("balloon-current") and not k.startswith("stag:")]
-    rep.check("stag:freegame-journey-Luna" in keys and "stag:freegame-trial-Luna" in keys and "stag:freegame-entitlement" in keys, "staging 试玩/闯关/开通均 stag: 隔离")
-    rep.check(bad == [], f"staging 不污染正式键 {bad}")
+    page.evaluate("localStorage.clear(); localStorage.setItem('balloon-learning-data-Luna', JSON.stringify({ fruits: Object.fromEntries(Array.from({length: 12}, (_, i) => ['w' + i, { correct: 5, wrong: 0, streak: 3 }])) }))")
+    page.evaluate("Difficulty.resolve()")
+    rep.check(page.evaluate("Difficulty.current()") == "S2", "staging 掌握 12 词自动档 S2")
     ctx.close()
     rep.check(not errs, f"staging 流程无页面报错 {errs}")
 
@@ -487,8 +311,9 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, channel="chrome")
-            smoke_lobby(browser, base + "/freegame", args.shots, rep)
-            smoke_gate_and_rounds(browser, base + "/freegame", args.shots, rep)
+            smoke_placement(browser, base + "/freegame", args.shots, rep)
+            smoke_games(browser, base + "/freegame", args.shots, rep)
+            smoke_adjust(browser, base + "/freegame", args.shots, rep)
             smoke_staging(browser, base + "/freegame-dev", rep)
             browser.close()
     finally:
@@ -498,7 +323,7 @@ def main():
     if rep.failed:
         print(f"\n冒烟失败 {len(rep.failed)} 项：\n- " + "\n- ".join(rep.failed))
         sys.exit(1)
-    print(f"\n三档 UI 冒烟通过，截图在 {args.shots}")
+    print(f"\n难度 / 定级 UI 冒烟通过，截图在 {args.shots}")
 
 
 if __name__ == "__main__":

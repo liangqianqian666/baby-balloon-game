@@ -1,4 +1,4 @@
-// 推广位单测：有 Difficulty 时推广链接附当前档位 s=（保留 utm）；解锁卡 CTA 用 utm_campaign=s3_unlock&s=S3
+// 推广位单测：有 Difficulty 时推广链接附当前档位 s=（保留 utm）
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -84,17 +84,4 @@ test('promo.js：PROMO_URL 为空且本地 ?promo_preview= 时仍生效并附 s=
   const u = new URL(promo.campaignUrl('hub'));
   assert.strictEqual(u.searchParams.get('s'), 'S1');
   assert.strictEqual(u.searchParams.get('utm_campaign'), 'hub');
-});
-
-test('解锁卡 CTA：unlockUrl 带 utm_campaign=s3_unlock 与 s=S3（优先级固定 S3）', () => {
-  const { Difficulty } = load({
-    hostname: 'localhost',
-    search: '?promo_preview=' + encodeURIComponent('https://example.com/coach'),
-    href: 'http://localhost:8080/index.html',
-  });
-  Difficulty.set('S1'); // 即使当前不是 S3，解锁卡 CTA 仍指向 S3
-  const u = new URL(Difficulty.unlockUrl());
-  assert.strictEqual(u.searchParams.get('utm_campaign'), 's3_unlock');
-  assert.strictEqual(u.searchParams.get('s'), 'S3');
-  assert.strictEqual(u.searchParams.get('utm_source'), 'free_games');
 });

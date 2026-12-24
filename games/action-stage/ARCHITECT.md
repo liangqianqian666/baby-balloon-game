@@ -28,7 +28,7 @@ games/action-stage/
 - 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
 - 一局 6 题 → 结算层列出本局点对的短语 + 再玩一轮/回首页 + 进度页链接；幼儿主画面零文字零推广（进度页放 `action_parent` 推广位）
 - 首页档案沿用气球本机档案 key；一局结束写 `action-progress-<档案>`（局数 + 短语 count/lastPracticedAt，不存掌握度）
-- 档位：`shared/difficulty.js` gameId `action`；预设 S1 2 选 1 / S2 3 选 1（12 条单步池）/ S3 3 选 1 两连 + 共享动作干扰；S3 试玩 1 局
+- 档位：`shared/difficulty.js` gameId `action`（后台难度层，掌握量自动配档）；预设 S1 2 选 1 / S2 3 选 1（12 条单步池）/ S3 3 选 1 两连 + 共享动作干扰
 
 ## 文件职责表
 | 文件 | 职责 | 全局导出 |
@@ -44,11 +44,11 @@ games/action-stage/
 | main.js | 入口胶水：Difficulty 接入 + 口令流程 + 计时器 | — |
 
 ## 核心逻辑流
-1. 加载 → `Difficulty.resolve(?s=)` → `UI.init` → `AudioManager.init` → 首页：档位条 `Difficulty.mountTrack('action')` + 按档开始卡（`start-desc` / `btn-start`）+ 本机档案
+1. 加载 → `Difficulty.resolve()` → `UI.init` → `AudioManager.init` → 首页：开始卡（`start-desc` / `btn-start`，按自动难度开局）+ 本机档案
 2. 开局 `startRound()` → 读 `Difficulty.preset('action', tier)`（optionsPerQuestion/distractorMode）→ `ActionSession.create(tier, rng, options)` → `preloadRound` → `askCurrent`（450ms 后念 `Listen!` + 短语）
 3. 点卡 `pick`：错 → 重渲染（错卡变灰）+ `shakeCard` + 语音 `Try again!` + 短语；对 → 揭晓（目标高亮/其余变暗）→ `UI.playAction(steps)` 与语音 `Great!` + 短语并行 → 两者都完成停 `revealDelayMs` 后 `advance`
 4. 揭晓后点屏任意处 `advance`（卡片点击自身 stopPropagation）；`换一个` `skipCurrent`；`再听一遍` `replay`
-5. 6 题完 `finishRound` → `Progress.recordRound` + `Difficulty.finishRound('action')`（免费/已开通点亮；试玩 `useTrial` 不点亮并弹解锁卡）→ 结算层
+5. 6 题完 `finishRound` → `Progress.recordRound` + `Difficulty.finishRound('action')`（触发每日小任务/配套推荐钩子）→ 结算层
 6. 拆除：`pagehide` 清定时器 + 停语音；回首页 `goHome`
 
 ## 数据流
@@ -56,7 +56,7 @@ games/action-stage/
 - 出题：`buildRound(tier, rng, { optionsPerQuestion, distractorMode })` → 6 × `{ targetId, optionIds }`
 - 语音：文本 → `voices/manifest.json` 查表 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis；预录由 `tools/gen-voices.py`（CosyVoice `longshanshan_v3`）离线合成，文本收集 `tools/voice-texts.js`
 - 进度：`Progress` 注入 storage；档案 `balloon-profiles` / `balloon-current-profile`，进度 `action-progress-<档案>` = `{ rounds, phrases: { [短语 id]: { count, lastPracticedAt } } }`；staging 路径 `stag:` 前缀走 config.js
-- 档位：`shared/difficulty.js`（config.js 后加载）按本机档案存档位/试玩/闯关；`gameId='action'`；预设按局传入不写回 CONFIG
+- 档位：`shared/difficulty.js`（config.js 后加载）后台难度层：掌握量自动配档 + 定级起点 + 监护人微调；`gameId='action'`；预设按局传入不写回 CONFIG
 - 美术：`assets/images/<动作 id>.webp` 12 张 CC 动作姿势图 + `coach.webp` 待命（`tools/gen-poses.py` 用 qwen-image-2.0 按 CC 三视图/贴纸参考图生成 → 去白底 → 512px 透明 WebP；原始 PNG 留在 `assets/images/_raw/` 不入库）
 - 动作动图：`assets/images/anim/<动作 id>.webp` 12 个透明底循环动图（`tools/gen-anims.py`：姿势图 → wan2.2-i2v-flash 图生视频 → 抽 15fps 帧 → 取动作最大 21 帧≈1.4s → 逐帧去白底 → 统一裁剪 → 384px 内动画 WebP；原始视频留 `_raw/anim/` 不入库）；动作卡仍用静态 `img`，动图只在揭晓舞台播，`renderPlay` 预载目标动图
 - 推广位：`../../shared/promo.js`（`parent.html` 放 `<div data-promo="action_parent">`；`PROMO_URL` 空时自动隐藏）

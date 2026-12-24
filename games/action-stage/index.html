@@ -47,17 +47,15 @@
           <p class="brand-sub">Listen, point, and act with CC!</p>
         </div>
       </header>
-      <div id="tier-track" aria-label="档位"></div>
       <div class="brand-bar">
         <div class="brand-pill">
           <span class="brand-pill-label"><img class="pill-icon" src="assets/icons/ui/player.svg" alt=""> 玩家</span>
           <span id="profile-list"></span>
         </div>
       </div>
-      <div id="home-flash" class="diff-flash" hidden></div>
       <div id="start-card" class="start-card">
         <img class="home-cc" src="assets/images/coach.webp" alt="">
-        <p id="start-desc" class="tier-desc"></p>
+        <p id="start-desc" class="tier-desc">听动作短语，点出 CC 做的那个动作</p>
         <button id="btn-start" class="mode-btn" type="button">开始玩 →</button>
       </div>
       <p class="home-hint">听口令 → 点出 CC 做的动作 → 看 CC 演一遍！</p>
@@ -69,7 +67,6 @@
     <div class="play-top">
       <button id="btn-home" class="icon-btn" type="button" aria-label="回首页"><img src="assets/icons/ui/home.svg" alt=""></button>
       <div id="progress" class="progress-pill">1 / 6</div>
-      <span id="trial-badge" class="trial-badge" hidden>试玩局 · 完成这一局（试玩结束）</span>
     </div>
     <div class="stage">
       <img id="stage-cc" class="stage-cc" src="assets/images/coach.webp" alt="">
@@ -91,7 +88,6 @@
     <div class="settle-card">
       <h2 class="settle-title">Well done!</h2>
       <p class="settle-sub">This round:</p>
-      <div id="settle-flash" class="diff-flash" hidden></div>
       <ul id="settle-list" class="settle-list"></ul>
       <div class="settle-actions">
         <button id="btn-again" class="action-btn primary" type="button">再玩一轮</button>
@@ -102,7 +98,7 @@
   </div>
 
   <script src="js/config.js?v=3"></script>
-  <script src="../../shared/difficulty.js?v=2"></script>
+  <script src="../../shared/difficulty.js?v=3"></script>
   <script src="../../shared/eye-rest.js?v=1"></script>
   <script src="../../shared/daily.js?v=1"></script>
   <script src="../../shared/rec-banner.js?v=1"></script>
@@ -113,7 +109,7 @@
   <script src="js/progress.js?v=1"></script>
   <script src="js/audio.js?v=1"></script>
   <script src="js/ui.js?v=4"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="js/main.js?v=4"></script>
   <script src="../../shared/promo.js?v=1"></script>
 </body>
 </html>

@@ -116,15 +116,13 @@
       </a>
       <div class="title">
         <h1>听单 · 熏听模式</h1>
-        <p>不用看屏幕，连续听本档英语</p>
+        <p>不用看屏幕，连续听英语</p>
       </div>
     </header>
 
-    <div id="tier-picker"></div>
-
     <section class="stage">
       <div class="stage-meta">
-        <span id="tier-badge" class="badge">S1</span>
+        <span id="tier-badge" class="badge">启蒙</span>
         <span id="counter" class="counter">0 / 0</span>
         <span id="countdown" class="countdown">不限时</span>
       </div>
@@ -155,7 +153,7 @@
     </section>
   </main>
 
-  <script src="shared/difficulty.js?v=14"></script>
+  <script src="shared/difficulty.js?v=15"></script>
   <script src="shared/daily.js?v=1"></script>
   <script src="games/pop-balloon/js/levels.js?v=58"></script>
   <script src="shared/listen.js?v=1"></script>
@@ -167,7 +165,6 @@
       const FADE_MS = 650;
 
       const els = {
-        picker: document.getElementById('tier-picker'),
         badge: document.getElementById('tier-badge'),
         counter: document.getElementById('counter'),
         countdown: document.getElementById('countdown'),
@@ -313,7 +310,7 @@
       function rebuild() {
         const tier = Difficulty.current();
         const lv = Difficulty.LEVELS[tier];
-        els.badge.textContent = lv ? tier + ' ' + lv.name + ' · ' + lv.age : tier;
+        els.badge.textContent = lv ? lv.name : '';
         if (!manifest) return;
         const wasPlaying = !!(engine && engine.playing);
         queue = Listen.buildQueue({
@@ -327,10 +324,10 @@
         if (queue.length) {
           engine.index = 0; // 首句已展示，下一句从第 2 句开始
           showItem(queue[0], 0, queue.length);
-          setStatus(wasPlaying ? '已切到 ' + tier + ' · 点播放继续' : '点播放开始');
+          setStatus(wasPlaying ? '已按新难度换好内容 · 点播放继续' : '点播放开始');
         } else {
           showItem(null, 0, 0);
-          setStatus('本档暂无听力内容');
+          setStatus('暂无听力内容');
         }
       }
 
@@ -366,10 +363,8 @@
 
       setInterval(updateCountdown, 500);
 
-      Difficulty.resolve({ search: location.search });
-      Difficulty.mountPicker(els.picker);
+      Difficulty.resolve();
       Difficulty.onChange(function () {
-        Difficulty.mountPicker(els.picker);
         rebuild();
       });
       markTimer();

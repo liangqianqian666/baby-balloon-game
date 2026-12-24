@@ -4,7 +4,7 @@
 CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习数据只存本机 localStorage。
 - **站点边界**：词库贡献 / 个人词包 / 监护人账号 / 跨设备同步只在 CCmama 产品（`ccmama-cloud`）里，不在本站
 - **推广位**：`shared/promo.js`（页面放 `<div data-promo="<campaign>"></div>` 自动挂载；`PROMO_URL` 空 = 仍展示但不可点，填上后整卡跳转并带 utm + GoatCounter 事件；本地预览加 `?promo_preview=<url>`，仅 localhost 生效；存在 `Difficulty` 时推广链接自动附当前档位 `s=`）；只放看成果页（根 `report.html`）/ 进度面板 / 结算，不放路线首页与幼儿主画面
-- **全站档位**：S1/S2/S3 为后台难度分组（`shared/difficulty.js`；每游戏每档能力声明 `GAME_BANDS`）。**改版中**：学习路线首页已实现（`shared/route.js` + 根 `index.html` + `games.html`，ticket 01）；VIP 分层 / 注册送 7 天体验卡待实现——规格 `specs/0008-learning-route-and-vip.md`、ADR-0005/0006/0007；旧规格 `specs/0005-difficulty-tiers.md`
+- **全站档位**：S1/S2/S3 为后台难度分组（`shared/difficulty.js`；每游戏每档能力声明 `GAME_BANDS`）；前台不出现档位选择器/档位条/试玩解锁——难度按**掌握量**自动配（掌握 10 词起基础 / 40 词起进阶）、定级小测给起点站+起点难度（`freegame-placement-<档案>`）、监护人「简单一点/难一点」写覆盖（`freegame-tier-<档案>`）。**改版中**：学习路线首页（ticket 01）与难度自动配（ticket 02）已实现；VIP 分层 / 注册送 7 天体验卡待实现——规格 `specs/0008-learning-route-and-vip.md`、ADR-0005/0006/0007；旧规格 `specs/0005-difficulty-tiers.md`
 - 当前游戏：`games/pop-balloon/`（气球戳单词；手机端自由挑选游戏页卡「泡泡枪打气球」= 同目录 `?shooter=1` 直达射击模式）· `games/sentence-game/`（句型拼图，词库快照自气球词库）· `games/market-game/`（迷你点餐/超市打包台，词库快照自气球词库）· `games/action-stage/`（动作舞台：听动作短语点 CC 动作卡，TPR 听口令；动作短语不是词条）；新游戏并列 `games/<game>/`
 - 界面用语：**路线首页** = 根 `index.html`（4 站学习路线图 + 吉祥物 + 今日一步大按钮 + 3 个小入口）；**自由挑选游戏页** = 根 `games.html`（按站分组的全部游戏卡 + 定级小测）；**看成果** = 根 `report.html`（现为本周报告，改版中）；**开始页** = 某个游戏内选主题/模式的那一屏（如气球游戏的 `#level-screen` home 视图）
 - 跨仓统一 TODO（唯一真相源）：`~/sisiprojects/ccmama-cloud/docs/TODO.md`
@@ -41,7 +41,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ```
 index.html / games.html / README.md / LICENSE / NOTICE   — 路线首页 / 自由挑选游戏页 + 站点说明
 listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 看成果（本周报告）/ 可打印奖励（根页）
-shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· difficulty.js 全站档位 S1/S2/S3 · promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
+shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· difficulty.js 后台难度层（自动配档/定级起点/监护人微调/预设）· promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
 tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 进度面板 / 统计面板

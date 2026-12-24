@@ -38,6 +38,30 @@
   .route-head h2 { font-size: 20px; }
   .route-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
 
+  .placement-prompt {
+    margin-bottom: 12px; padding: 12px 14px; border: 2px solid var(--navy); border-radius: 16px;
+    background: #eef5ff; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .placement-prompt[hidden] { display: none; }
+  .pp-copy { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pp-copy b { font-size: 14px; }
+  .pp-copy span { font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.4; }
+  .pp-actions { display: flex; gap: 8px; align-items: center; flex: none; }
+  .pp-go {
+    display: inline-block; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--navy);
+    background: var(--orange); color: var(--navy); font-size: 13px; font-weight: 800;
+    text-decoration: none; box-shadow: 0 3px 0 var(--orange-deep);
+  }
+  .pp-skip {
+    border: 2px solid #c7d1e0; background: #fff; color: var(--muted); border-radius: 999px;
+    padding: 8px 12px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .placement-hint {
+    margin-bottom: 12px; padding: 9px 12px; border-radius: 12px; background: #fff3c9;
+    border: 1.5px solid var(--orange); font-size: 12.5px; font-weight: 700; line-height: 1.5;
+  }
+  .placement-hint[hidden] { display: none; }
+
   .stations { list-style: none; display: flex; flex-direction: column; gap: 10px; }
   .station {
     display: flex; align-items: center; gap: 12px;
@@ -166,6 +190,17 @@
         <h2>我的学习路线</h2>
         <span class="route-sub">一共 4 站 · 到站就亮下一站，不锁不强制</span>
       </div>
+      <div class="placement-prompt" id="placement-prompt" hidden>
+        <div class="pp-copy">
+          <b>先做 3 分钟定级小测？</b>
+          <span>听音选图 8 题，帮你找到从哪一站开始、用什么难度</span>
+        </div>
+        <div class="pp-actions">
+          <a class="pp-go" id="placement-go" href="placement.html">去测一测 →</a>
+          <button class="pp-skip" id="placement-skip" type="button">先跳过</button>
+        </div>
+      </div>
+      <p class="placement-hint" id="placement-hint" hidden></p>
       <ol class="stations" id="route-stations"></ol>
 
       <div class="step-box" id="today-step">
@@ -189,6 +224,7 @@
   </main>
   <script src="shared/mascot.js?v=1"></script>
   <script src="shared/daily.js?v=1"></script>
+  <script src="shared/difficulty.js?v=15"></script>
   <script src="shared/route.js?v=2"></script>
   <script>
     // 路线首页接线：4 站路线图 + 吉祥物站当前站 + 今日一步大按钮 + 3 个小入口
@@ -199,6 +235,24 @@
         const storage = localStorage;
         const profile = Route.profile(storage);
         const st = Route.progress(storage, profile);
+
+        const prompt = document.getElementById('placement-prompt');
+        if (prompt && typeof Difficulty !== 'undefined') {
+          prompt.hidden = !Difficulty.needsPlacement(storage, profile);
+        }
+        const hint = document.getElementById('placement-hint');
+        if (hint && typeof Difficulty !== 'undefined') {
+          const pl = Difficulty.placementRecord(storage, profile);
+          if (pl) {
+            const stn = Route.STATIONS.find((s) => s.id === pl.stationId);
+            const lv = Difficulty.LEVELS[pl.tier];
+            hint.textContent = '定级小测建议：从 站 ' + (stn ? stn.order + ' · ' + stn.name : pl.stationId)
+              + ' 开始 · 起点难度：' + (lv ? lv.name : pl.tier);
+            hint.hidden = false;
+          } else {
+            hint.hidden = true;
+          }
+        }
 
         const list = document.getElementById('route-stations');
         if (list) {
@@ -239,6 +293,13 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
+        const skip = document.getElementById('placement-skip');
+        if (skip) {
+          skip.addEventListener('click', () => {
+            if (typeof Difficulty !== 'undefined') Difficulty.skipPlacement(localStorage, Route.profile(localStorage));
+            render();
+          });
+        }
         render();
         window.addEventListener('pageshow', render);
       });

@@ -116,16 +116,16 @@
       <img class="emblem" src="shared/brand/ccmama-emblem.png" alt="CCmama">
       <div>
         <h1>定级小测试</h1>
-        <p>3 分钟，8 道听音选图题，推荐 S1 / S2 / S3 档位</p>
+        <p>3 分钟，8 道听音选图题，帮你找到从哪一站开始</p>
       </div>
     </header>
 
     <section id="intro" class="card">
       <h2>8 道小题，约 3 分钟</h2>
-      <p>每题听一句英文，点出对应的那一张图。做完会推荐一个合适的档位，大厅和游戏里随时都能自己改。</p>
+      <p>每题听一句英文，点出对应的那一张图。做完会告诉你从哪一站开始、用什么难度；可以先跳过，随时回来测。</p>
       <p class="note">没有倒计时，答错也不扣分；选不出来随便点一张就好。</p>
       <button id="start-btn" class="btn primary" type="button">开始测试 →</button>
-      <a class="btn ghost" href="index.html">回大厅</a>
+      <a class="btn ghost" href="index.html">回学习路线</a>
     </section>
 
     <section id="quiz" hidden>
@@ -146,13 +146,13 @@
     </section>
 
     <section id="result" class="card" hidden>
-      <span class="result-tag">推荐档位</span>
+      <span class="result-tag">推荐起点</span>
       <h2 id="result-tier"></h2>
       <p id="result-meta" class="result-meta"></p>
       <p id="result-desc" class="result-desc"></p>
       <p id="result-note" class="note" hidden></p>
       <button id="go-btn" class="btn primary" type="button"></button>
-      <a class="btn ghost" href="index.html">回大厅</a>
+      <a class="btn ghost" href="index.html">回学习路线</a>
       <button id="retry-btn" class="link-btn" type="button">再测一次</button>
     </section>
 
@@ -160,7 +160,8 @@
   </main>
 
   <script src="games/pop-balloon/js/config.js?v=50"></script>
-  <script src="shared/difficulty.js?v=14"></script>
+  <script src="shared/difficulty.js?v=15"></script>
+  <script src="shared/route.js?v=2"></script>
   <script src="shared/placement.js?v=1"></script>
   <script src="games/pop-balloon/js/levels.js?v=58"></script>
   <script>
@@ -259,22 +260,20 @@
         var res = Placement.score(state.questions, state.answers);
         var tier = res.tier;
         var lv = Difficulty.LEVELS[tier];
+        var stationId = Difficulty.STATION_FOR_TIER[tier];
+        Difficulty.savePlacement({ tier: tier, stationId: stationId, correct: res.correct });
+        var station = (typeof Route !== 'undefined')
+          ? Route.STATIONS.find(function (s) { return s.id === stationId; })
+          : null;
         $('quiz').hidden = true;
         $('result').hidden = false;
-        $('result-tier').textContent = tier + ' · ' + lv.name + '（' + lv.age + '）';
-        $('result-meta').textContent = '蓝思 ' + lv.lexile + ' · ' + lv.cefr + ' · 教练 ' + lv.coachLevels;
-        $('result-desc').textContent = res.total + ' 道题答对 ' + res.correct + ' 道，先从 ' + tier + ' 玩起正合适。';
-        var note = $('result-note');
-        if (lv.paid) {
-          note.textContent = 'S3 是待解锁的高阶档：每个游戏可以先试玩 1 局，开通在 CCmama 英语教练里完成。';
-          note.hidden = false;
-        } else {
-          note.hidden = true;
-        }
-        $('go-btn').textContent = '用 ' + tier + ' 开始玩 →';
+        $('result-tier').textContent = station ? '从 站 ' + station.order + ' · ' + station.name + ' 开始' : '已记录定级';
+        $('result-meta').textContent = '起点难度：' + lv.name;
+        $('result-desc').textContent = res.total + ' 道题答对 ' + res.correct + ' 道。难度会随着孩子掌握的词自动调整；想简单一点或难一点，可在「看成果」里改。';
+        $('result-note').hidden = true;
+        $('go-btn').textContent = '去看看我的学习路线 →';
         $('go-btn').onclick = function () {
-          Difficulty.set(tier);
-          location.href = 'games/pop-balloon/index.html';
+          location.href = 'index.html';
         };
         if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
       }

@@ -41,14 +41,14 @@ games/sentence-game/
 | audio.js | 预录语音播放 | `AudioManager` `splitSentences` |
 | voice-record.js | 录一句：状态机 `idle→starting→recording→stopping→clip⇄playing` + 展示模型 + 本机录音控制器（`start`/`stop`/`play`/`reset`，onChange/onBeforePlay/onPlayEnd/onAbort 回调） | `VoiceRecord` |
 | ui.js | DOM 渲染与事件；`buildTile(id, showLabel)` 在隐藏英文（S3 听音选图）时只渲染图/色块/数字；`initRecord`/`renderRecord` 套用录音展示模型 | `UI` |
-| main.js | 入口与流程编排；`Difficulty.resolve(?s=)`、首页档位条 `tier-track` + 按当前档开始卡（`start-desc`/`btn-start`）、`startRound` 读档位预设、一局结束 `markDone` 点亮 / 试玩 `useTrial` 不点亮、试玩局标识 | — |
+| main.js | 入口与流程编排；`Difficulty.resolve()`（掌握量自动配档）、开始卡（`start-desc`/`btn-start`）、`startRound` 读难度预设、一局结束 `finishRound` 钩子 | — |
 
 ## 核心逻辑流
-1. 加载 → `parseWords(?words=)` + `Difficulty.resolve({search})`（`?s=` 写回本机档案）→ `UI.init` → `AudioManager.init` → `refreshProfiles`（档案）→ 首页：档位条 `Difficulty.mountTrack('sentence')` + 按当前档开始卡（S1 1 槽 2 候选 / S2 2 槽 3 候选 / S3 2 槽 4 候选 + 隐藏英文）；无 Difficulty 时退回原 `renderModes`
-2. 开局 `startRound()` → 读 `Difficulty.preset('sentence', tier)`（modes/optionsPerSlot/showWordLabel）→ `SentenceSession.create(mode, rng, preferred, options)` → `preloadRound` → 渲染首句（试玩局显示「试玩局」标识）
+1. 加载 → `parseWords(?words=)` + `Difficulty.resolve()` → `UI.init` → `AudioManager.init` → `refreshProfiles`（档案）→ 首页：开始卡（难度按掌握量自动配：启蒙 1 槽 2 候选 / 基础 2 槽 3 候选 / 进阶 2 槽 4 候选 + 隐藏英文）；无 Difficulty 时退回原 `renderModes`
+2. 开局 `startRound()` → 读 `Difficulty.preset('sentence', tier)`（modes/optionsPerSlot/showWordLabel）→ `SentenceSession.create(mode, rng, preferred, options)` → `preloadRound` → 渲染首句
 3. 点词块 `pickWord` → 读单词 → 填槽（记 heard）；填满 → 读整句，读完回调后 2s → `advanceRound`（记 used）
 4. 句子拼完 → 出现「录一句」→ `VoiceRecord.start()`（6s 自动停/再点停）→ 自动回放 → 「听我的」「再录一次」；录音/回放期间 `scheduleAdvance` 让路，结束回调恢复自动下一句；离开/切题 `reset()` 清理
-5. 6 句完 → `finishRound` → `Progress.recordRound` + 免费/已开通档 `Difficulty.finishRound('sentence')` 点亮当前档（结算层/首页绿色提示；三档全亮提示通关，不自动切档）；试玩局 `useTrial` 不点亮并弹解锁卡（`Difficulty.showUnlockCard`，试玩已用再点开始也进解锁卡）；点已填槽 `tapSlot` 换词；🏠 `goHome`
+5. 6 句完 → `finishRound` → `Progress.recordRound` + `Difficulty.finishRound('sentence')`（触发每日小任务/配套推荐钩子）；点已填槽 `tapSlot` 换词；🏠 `goHome`
 
 ## 数据流
 - 出题：`buildRound(mode, rng, preferred, { optionsPerSlot })` → `{ templateId, options: { [slotKey]: [wordId×N] } }` × 6（N 按档 2/3/4，缺省 3）；`preferred` 来自 `parseWords(?words=)`，优先句型排前并占对应槽位候选（`pairedBy` 槽位运行时同样优先）；空/无效时与不传一致；`pairedBy` 槽位这里为 `[]`，由 `SentenceSession.slotOptions` / `slotOptionsFor` 按上游已选值从配对表抽样并缓存在 session
@@ -56,4 +56,4 @@ games/sentence-game/
 - 语音：句子/单词 → `manifest.json` 查文件 → fetch + decode 缓存 → BufferSource；缺条目才回退 speechSynthesis
 - 录音：`navigator.mediaDevices.getUserMedia` → `MediaRecorder` → `Blob` → 内存 object URL（`Audio` 回放）；不写 localStorage、不发请求；不支持/拒权 → 隐藏按钮或一行小提示
 - 进度：`Progress` 注入 storage；档案 `balloon-profiles` / `balloon-current-profile`，进度 `sentence-progress-<档案>` = `{ rounds, words: { [id]: { heard, used } } }`；staging 路径 `stag:` 前缀走 config.js
-- 档位：`shared/difficulty.js`（config.js 后加载）按本机档案存档位/试玩/闯关；`gameId='sentence'`；预设按局传入不写回 CONFIG；默认无 S3 专属词池（三档共用 66 词，靠模板/候选数/隐藏英文区分）
+- 档位：`shared/difficulty.js`（config.js 后加载）后台难度层：掌握量自动配档 + 定级起点 + 监护人微调；`gameId='sentence'`；预设按局传入不写回 CONFIG；默认无 S3 专属词池（三档共用 66 词，靠模板/候选数/隐藏英文区分）

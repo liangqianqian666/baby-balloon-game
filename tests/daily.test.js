@@ -196,20 +196,15 @@ test('finishRound 包装（真实 difficulty.js）：返回值与未包装时一
   assert.strictEqual(before.tasks.play, false);
 
   const res = D.finishRound('balloon');
-  assert.strictEqual(res.trial, false);
-  assert.strictEqual(res.changed, true);
-  assert.strictEqual(res.tierComplete, false);
-  assert.ok(res.flash.indexOf('完成一局') === 0);
+  assert.strictEqual(res.flash, '');
 
   const after = Daily.summary({ now });
   assert.strictEqual(after.tasks.play, true);
   assert.strictEqual(after.tasks.other, false);
   assert.deepStrictEqual(plain(after.games), ['balloon']);
 
-  // 试玩局（S3 未开通）返回值照旧，也记 play
-  D.set('S3');
-  const trial = D.finishRound('market');
-  assert.strictEqual(trial.trial, true);
+  // 换别的游戏也记 play
+  D.finishRound('market');
   const last = Daily.summary({ now });
   assert.strictEqual(last.tasks.other, true);
 });

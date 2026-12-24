@@ -6,7 +6,6 @@ let rafId = null; // 主循环句柄：显式 start/stop，首页不空转
 let inputMode = 'camera'; // 输入模式：camera=桌面挥手/鼠标，touch=移动端手指戳
 let levelScreenView = 'home'; // 选关屏视图：home=开始页，shooter=泡泡枪版选主题页
 let shooterEntry = false; // 从大厅「泡泡枪打气球」卡进入（?shooter=1）：返回/通关回大厅
-let homeFlash = ''; // 回开始页的绿色提示条文案（完成一局点亮档位）
 
 // 兼容旧代码：LearningTracker 指向 SpacedRep
 const LearningTracker = {
@@ -45,11 +44,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedProfile = localStorage.getItem('balloon-current-profile');
   if (savedProfile) CONFIG.currentProfile = savedProfile;
 
-  // 全站档位：?s=S2 带入并写回；切换/开通后立即按新档重渲染开始页
+  // 难度自动配：掌握量或监护人微调变了就按新难度重渲染开始页
   if (typeof Difficulty !== 'undefined') {
-    Difficulty.resolve({ search: location.search });
+    Difficulty.resolve();
     Difficulty.onChange(() => {
-      homeFlash = '';
       showLevelSelect(levelScreenView);
     });
   }
@@ -122,39 +120,6 @@ function showLevelSelect(view) {
   const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
   const itemsOf = (key) => resolveLevelItems(LEVELS[key], tier || undefined);
 
-  // 顶部紧凑档位条 + 点亮提示条 + 当前档统计
-  const flashEl = document.getElementById('home-flash');
-  if (flashEl) {
-    flashEl.hidden = !homeFlash;
-    flashEl.textContent = homeFlash || '';
-  }
-  const trackEl = document.getElementById('tier-track');
-  if (trackEl) {
-    if (tier) {
-      trackEl.style.display = '';
-      Difficulty.mountTrack(trackEl, 'balloon');
-    } else {
-      trackEl.style.display = 'none';
-    }
-  }
-  const statsEl = document.getElementById('tier-stats');
-  if (statsEl) {
-    if (tier) {
-      let topicCount = 0;
-      let wordCount = 0;
-      LEVEL_GROUPS.forEach((g) => {
-        g.topics.forEach((k) => {
-          const n = itemsOf(k).length;
-          if (n >= 2) { topicCount++; wordCount += n; }
-        });
-      });
-      statsEl.style.display = '';
-      statsEl.textContent = `当前 ${tier}：${topicCount} 个专题 · ${wordCount} 个词（原来的 36 个专题都在，只显示这一档有词的专题）`;
-    } else {
-      statsEl.style.display = 'none';
-    }
-  }
-
   // 开始页 / 泡泡枪版选主题页：标题、返回按钮、输入提示不同，其余列表完全一致
   document.getElementById('level-title').textContent = isShooter ? '泡泡枪打气球' : 'Pop the Balloon!';
   document.title = isShooter ? '泡泡枪打气球' : 'Pop the Balloon!';
@@ -167,17 +132,7 @@ function showLevelSelect(view) {
 
   const container = document.getElementById('level-buttons');
   container.innerHTML = '';
-  const badge = document.getElementById('trial-badge');
-  if (badge) badge.hidden = true;
-
-  // S3 未开通且试玩已用：点专题/开始直接进解锁卡（不绕门）
-  const startSelected = (levelOrKey) => {
-    if (tier && Difficulty.access('balloon', tier) === 'locked') {
-      Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'used' });
-      return;
-    }
-    startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
-  };
+  const startSelected = (levelOrKey) => startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
 
   function makeBtn(key, icon, name) {
     const level = LEVELS[key];
@@ -358,12 +313,7 @@ function bindShooterInput(game) {
 async function startGame(levelKeyOrLevel, mode) {
   const level = typeof levelKeyOrLevel === 'string' ? LEVELS[levelKeyOrLevel] : levelKeyOrLevel;
   const playMode = mode === 'shooter' ? 'shooter' : 'classic';
-  homeFlash = '';
   const tier = typeof Difficulty !== 'undefined' ? Difficulty.current() : null;
-  const trialBadge = document.getElementById('trial-badge');
-  if (trialBadge) {
-    trialBadge.hidden = !(tier && Difficulty.access('balloon', tier) === 'trial');
-  }
   // 预载只针对当前档词池（临时关卡自带已过滤 items）
   const levelView = (tier && typeof levelKeyOrLevel === 'string')
     ? Object.assign({}, level, { key: levelKeyOrLevel, tier: tier })
@@ -468,8 +418,7 @@ function switchProfile(name) {
   localStorage.setItem('balloon-current-profile', name);
   SpacedRep.init();
   Analytics.init();
-  homeFlash = '';
-  if (typeof Difficulty !== 'undefined') Difficulty.resolve({ search: '' });
+  if (typeof Difficulty !== 'undefined') Difficulty.resolve();
   showLevelSelect(levelScreenView);
 }
 
@@ -584,19 +533,9 @@ function leaveToStart() {
   showLevelSelect('home');
 }
 
-// 通关后回到开始页（大厅进入的泡泡枪回大厅）；免费/已开通档位玩完一局点亮该档；试玩局不点亮并弹解锁卡
+// 通关后回到开始页（大厅进入的泡泡枪回大厅）；finishRound 触发每日小任务/配套推荐钩子
 function startNextLevel() {
-  if (typeof Difficulty !== 'undefined') {
-    const r = Difficulty.finishRound('balloon');
-    if (r.trial) {
-      homeFlash = '';
-      if (shooterEntry) shooterEntry = false; // 试玩结束留在本页展示解锁卡
-      leaveToStart();
-      Difficulty.showUnlockCard({ gameId: 'balloon', reason: 'trial' });
-      return;
-    }
-    if (r.flash) homeFlash = r.flash;
-  }
+  if (typeof Difficulty !== 'undefined') Difficulty.finishRound('balloon');
   leaveToStart();
 }
 

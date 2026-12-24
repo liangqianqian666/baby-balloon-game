@@ -72,11 +72,8 @@ test('rec-banner.js：加载时包装 Difficulty.finishRound，原样返回结�
   assert.ok(Difficulty.finishRound.__ccmamaRecBanner);
   const shown = [];
   rec.show = (gameId) => { shown.push(gameId); return null; };
-  Difficulty.set('S1');
   const r = Difficulty.finishRound('balloon');
-  assert.strictEqual(r.trial, false);
-  assert.strictEqual(r.changed, true);
-  assert.ok(r.flash.includes('S1'));
+  assert.strictEqual(r.flash, '');
   assert.deepStrictEqual(shown, ['balloon']);
 });
 
@@ -87,15 +84,10 @@ test('rec-banner.js：重复包装幂等（只包一次），返回值对象不�
   assert.strictEqual(Difficulty.finishRound, wrapped);
   const shown = [];
   rec.show = (gameId) => { shown.push(gameId); return null; };
-  Difficulty.set('S2');
   const r = Difficulty.finishRound('market');
   assert.deepStrictEqual(shown, ['market']);
-  assert.strictEqual(r.trial, false);
-  assert.ok(r.flash.includes('S2'));
-  // 试玩局同样弹推荐，且原 trial 标记不被改写
-  Difficulty.set('S3');
-  const trial = Difficulty.finishRound('action');
-  assert.strictEqual(trial.trial, true);
+  assert.strictEqual(r.flash, '');
+  Difficulty.finishRound('action');
   assert.deepStrictEqual(shown, ['market', 'action']);
 });
 
