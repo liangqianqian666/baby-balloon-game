@@ -205,7 +205,7 @@ test('阅读 profile/tier：默认 Luna / S1，坏数据不崩', () => {
 
 test('页面接线：report.html 引 shared/report.js?v=1、含打印样式与回大厅；入口链接就位', () => {
   const html = fs.readFileSync(path.join(root, 'report.html'), 'utf8');
-  assert.ok(html.indexOf('shared/report.js?v=1') >= 0);
+  assert.ok(/shared\/report\.js\?v=\d+/.test(html));
   assert.ok(html.indexOf('@media print') >= 0);
   assert.ok(html.indexOf('window.print()') >= 0);
   assert.ok(html.indexOf('href="index.html"') >= 0);
@@ -218,4 +218,53 @@ test('页面接线：report.html 引 shared/report.js?v=1、含打印样式与�
     const page = fs.readFileSync(path.join(root, 'games', g, 'parent.html'), 'utf8');
     assert.ok(page.indexOf('../../report.html') >= 0, g + ' 进度页缺报告入口');
   });
+});
+
+test('今日时长：按本地日历日裁剪气球会话时长；>0 至少 1 分钟；坏数据归 0', () => {
+  const NOW = new Date(2026, 11, 24, 15, 0, 0).getTime();
+  const storage = makeStorage({
+    'balloon-analytics-Luna': JSON.stringify([
+      { startTime: new Date(2026, 11, 24, 10, 0, 0).getTime(), duration: 25 * 60000 },
+      // 昨天 23:50 开始、跨零点 10 分钟 → 只算今天的 10 分钟
+      { startTime: new Date(2026, 11, 23, 23, 50, 0).getTime(), duration: 20 * 60000 },
+      { startTime: new Date(2026, 11, 22, 10, 0, 0).getTime(), duration: 60 * 60000 },
+      { startTime: 'bad', duration: 1000 },
+    ]),
+  });
+  const { R } = load({ storage });
+  assert.strictEqual(R.todayMinutes(storage, 'Luna', NOW), 35);
+
+  storage.setItem('balloon-analytics-Luna', JSON.stringify([
+    { startTime: new Date(2026, 11, 24, 10, 0, 0).getTime(), duration: 20000 },
+  ]));
+  assert.strictEqual(R.todayMinutes(storage, 'Luna', NOW), 1);
+
+  storage.setItem('balloon-analytics-Luna', '{bad json');
+  assert.strictEqual(R.todayMinutes(storage, 'Luna', NOW), 0);
+});
+
+test('成长曲线：最近 14 天累计掌握词数 = 基线快照 + 时间线新掌握', () => {
+  const NOW = new Date(2026, 11, 24, 15, 0, 0).getTime();
+  const storage = makeStorage({
+    'freegame-moments-Luna': JSON.stringify({
+      snapshot: { mastered: ['a', 'b'], journey: [] },
+      moments: [
+        { type: 'mastered', wordId: 'c', at: new Date(2026, 11, 22, 10, 0, 0).getTime() },
+        { type: 'mastered', wordId: 'd', at: new Date(2026, 11, 24, 9, 0, 0).getTime() },
+        { type: 'tier', tier: 'S1', game: 'balloon', at: new Date(2026, 11, 24, 9, 0, 0).getTime() },
+      ],
+    }),
+  });
+  const { R } = load({ storage });
+  const series = R.growthSeries(storage, 'Luna', { now: NOW });
+  assert.strictEqual(series.length, 14);
+  assert.strictEqual(series[13].count, 4);
+  assert.strictEqual(series[12].count, 3);
+  assert.strictEqual(series[11].count, 3); // 22 号
+  assert.strictEqual(series[0].count, 2);
+  assert.ok(/^\d+-\d{2}$/.test(series[13].label));
+
+  const empty = R.growthSeries(makeStorage(), 'Luna', { now: NOW });
+  assert.strictEqual(empty.length, 14);
+  assert.ok(empty.every((p) => p.count === 0));
 });

@@ -97,6 +97,38 @@
   }
   .btn.secondary { background: #fff; box-shadow: 0 3px 0 rgba(19, 58, 115, .16); }
   .privacy { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 10px; }
+  .top-nav { text-align: left; font-size: 12.5px; margin-bottom: 8px; }
+  .top-nav a { color: var(--muted); font-weight: 700; text-decoration: none; }
+  .diff-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .diff-now { font-size: 14px; font-weight: 800; }
+  .diff-btn {
+    border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px;
+    padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(19, 58, 115, .16);
+  }
+  .diff-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(19, 58, 115, .16); }
+  .diff-note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .vip-head { display: flex; align-items: center; gap: 8px; }
+  .vip-pill { background: var(--orange); border: 1.5px solid var(--navy); border-radius: 999px; font-size: 11px; font-weight: 800; padding: 2px 8px; }
+  .vip-locked-box { text-align: center; padding: 8px 4px 2px; }
+  .vip-locked-box p { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 8px; }
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding: 10px 4px 0; border-bottom: 2px solid var(--line); margin-top: 6px; }
+  .bar-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+  .bar { width: 100%; max-width: 18px; background: var(--orange); border: 1.5px solid var(--navy); border-bottom: none; border-radius: 4px 4px 0 0; min-height: 4px; }
+  .bar-wrap:hover .bar { background: var(--orange-deep); }
+  .bar-day { font-size: 9px; color: var(--muted); white-space: nowrap; height: 12px; }
+  .detail-words { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
+  .dw-row { display: flex; justify-content: space-between; gap: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 9px; font-size: 12.5px; }
+  .dw-row b { font-weight: 800; }
+  .dw-row span { color: var(--muted); }
+  .dw-row.mastered { background: #f2f9f3; border-color: #b9dfc4; }
+  .cert { margin-top: 10px; padding: 16px; border: 3px double var(--navy); border-radius: 14px; text-align: center; background: #fffdf3; }
+  .cert h3 { font-size: 16px; margin-bottom: 6px; }
+  .cert .cert-big { font-size: 20px; font-weight: 900; margin: 6px 0; }
+  .cert .cert-meta { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .cloud-line { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--navy); line-height: 1.6; }
+  .cross-device { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .section-h { font-size: 14px; font-weight: 800; margin: 12px 0 4px; }
   @media (max-width: 420px) {
     body { padding: 14px 12px 28px; }
     .stat { min-width: 70px; padding: 8px 6px; }
@@ -111,27 +143,69 @@
 </head>
 <body>
   <main class="wrap">
-    <h1>本周报告</h1>
+    <p class="top-nav"><a href="index.html">← 回学习路线</a></p>
+    <h1>看成果</h1>
     <p class="subtitle" id="subtitle">数据只保存在本机浏览器</p>
 
-    <section class="card" id="overview-card">
-      <h2>本周概览</h2>
+    <section class="card" id="today-card">
+      <h2>今天的成果（免费 · 本机）</h2>
+      <div class="stats" id="today-stats">
+        <div class="stat"><div class="num" id="today-minutes">0</div><div class="label">今天玩了（分钟）</div></div>
+        <div class="stat"><div class="num" id="today-mastered">0</div><div class="label">已掌握词</div></div>
+        <div class="stat"><div class="num" id="today-station">—</div><div class="label">走到哪一站</div></div>
+      </div>
+      <p class="muted" id="today-station-progress"></p>
+    </section>
+
+    <section class="card" id="difficulty-card">
+      <h2>难度微调</h2>
+      <div class="diff-row">
+        <span>当前难度：<span class="diff-now" id="diff-now">启蒙</span></span>
+        <button type="button" class="diff-btn" id="diff-easier">简单一点</button>
+        <button type="button" class="diff-btn" id="diff-harder">难一点</button>
+      </div>
+      <p class="diff-note">难度会跟着孩子掌握的词量自动配（掌握 10 词起基础、40 词起进阶）；想手动改，点上面两个按钮即可。</p>
+    </section>
+
+    <section class="card" id="vip-report">
+      <div class="vip-head"><h2>详细成长报告</h2><span class="vip-pill">VIP</span></div>
+      <div class="vip-locked-box" id="vip-locked">
+        <p>VIP 还能看到：成长曲线、每个词掌握详情、可打印证书，并把学习成果同步到账号（换手机换平板都在）。</p>
+        <button type="button" class="btn" id="vip-unlock-btn">了解 VIP / 解锁</button>
+      </div>
+      <div id="vip-detail" hidden>
+        <p class="cloud-line" id="cloud-line"></p>
+        <p class="cross-device">VIP：学习成果记在账号里，换手机换平板都在。未开通：只在这台设备上</p>
+
+        <div class="section-h">成长曲线 · 最近 14 天累计掌握词数</div>
+        <div class="chart" id="growth-chart" role="img" aria-label="最近 14 天累计掌握词数柱状图"></div>
+
+        <div class="section-h">每个词掌握详情</div>
+        <div class="detail-words" id="word-details"></div>
+
+        <div class="section-h">可打印证书</div>
+        <div class="cert" id="certificate">
+          <h3>CCmama 学习成果证书</h3>
+          <p class="cert-meta">授予</p>
+          <p class="cert-big" id="cert-profile">—</p>
+          <p class="cert-meta">已掌握 <b id="cert-mastered">0</b> 个词 · 走到 <b id="cert-station">—</b></p>
+          <p class="cert-meta">CCmama 免费游戏 · <span id="cert-date">—</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="weekly-card">
+      <h2>本周报告</h2>
       <div class="stats" id="week-stats"></div>
       <div class="sub-title">本周最常错的 3 个词</div>
       <div class="top-hard" id="top-hard"></div>
-    </section>
-
-    <section class="card">
-      <h2>本周新学词</h2>
+      <h2 class="sub-h">本周新学词</h2>
       <div class="word-list" id="new-list"></div>
       <h2 class="sub-h">本周最常错</h2>
       <div class="word-list" id="hard-list"></div>
       <h2 class="sub-h">已经掌握</h2>
       <div class="word-list" id="mastered-list"></div>
-    </section>
-
-    <section class="card">
-      <h2>成长瞬间</h2>
+      <h2 class="sub-h">成长瞬间</h2>
       <ol class="timeline" id="moments"></ol>
     </section>
 
@@ -146,12 +220,16 @@
       <a class="btn secondary" href="index.html">回学习路线</a>
     </div>
     <div data-promo="report" style="margin-top: 14px;"></div>
-    <p class="privacy">本页不需要账号，也不会把孩子的数据上传 · 记录仅保存在本机浏览器</p>
+    <p class="privacy">简版每日成果只保存在本机；开通 VIP 后详细成长报告可同步到账号 · 本页不会保存对话原文或录音</p>
   </main>
 
   <script src="games/pop-balloon/js/config.js?v=50"></script>
   <script src="games/pop-balloon/js/levels.js?v=58"></script>
-  <script src="shared/report.js?v=1"></script>
+  <script src="shared/difficulty.js?v=15"></script>
+  <script src="shared/route.js?v=3"></script>
+  <script src="shared/learn-card.js?v=1"></script>
+  <script src="shared/vip.js?v=2"></script>
+  <script src="shared/report.js?v=2"></script>
   <script src="shared/promo.js?v=6"></script>
   <script>
     (function () {
@@ -167,7 +245,8 @@
       });
       const saved = GrowthReport.updateMoments(storage, profile, model, now);
       const suggestions = GrowthReport.buildSuggestions(model);
-      const tier = GrowthReport.currentTier(storage, profile);
+      const rstate = Route.progress(storage, profile);
+      const currentStation = rstate.stations[rstate.currentIndex];
 
       function el(tag, cls, text) {
         const node = document.createElement(tag);
@@ -215,13 +294,140 @@
         });
       }
 
-      // 副标题：玩家 · 本周日期范围 · 当前档位
-      const tierName = GrowthReport.TIER_NAMES[tier] || tier;
-      document.getElementById('subtitle').textContent =
-        '玩家 ' + profile + ' · ' + fmtDate(model.weekStart) + ' – ' + fmtDate(model.weekEnd - 1) +
-        ' · 当前档位 ' + tier + ' ' + tierName;
+      // ---- 今日成果（免费 · 本机） ----
+      document.getElementById('subtitle').textContent = '玩家 ' + profile + ' · 简版每日成果只保存在本机';
+      document.getElementById('today-minutes').textContent = GrowthReport.todayMinutes(storage, profile, now);
+      document.getElementById('today-mastered').textContent = rstate.counts.mastered;
+      document.getElementById('today-station').textContent = '站 ' + currentStation.order + ' · ' + currentStation.name;
+      document.getElementById('today-station-progress').textContent = rstate.allDone
+        ? '4 站都过啦，去自由挑选游戏练一练吧！'
+        : currentStation.text;
 
-      // 本周概览
+      // ---- 难度微调（监护人） ----
+      function refreshDiffNote(text) {
+        const note = document.querySelector('.diff-note');
+        if (text) note.textContent = text;
+      }
+      function refreshDiff() {
+        const t = Difficulty.current();
+        const lv = Difficulty.LEVELS[t] || {};
+        document.getElementById('diff-now').textContent = lv.name || t;
+      }
+      document.getElementById('diff-easier').addEventListener('click', function () {
+        const res = Difficulty.adjust('easier');
+        refreshDiff();
+        if (!res.changed) refreshDiffNote('已经是最简单啦。');
+      });
+      document.getElementById('diff-harder').addEventListener('click', function () {
+        const res = Difficulty.adjust('harder');
+        refreshDiff();
+        if (!res.changed) refreshDiffNote('已经是最难啦。');
+      });
+      refreshDiff();
+
+      // ---- VIP 详细成长报告 + 跨设备同步 ----
+      function renderGrowthChart() {
+        const chart = document.getElementById('growth-chart');
+        const series = GrowthReport.growthSeries(storage, profile, { now: now, days: 14 });
+        const max = Math.max(1, ...series.map(function (p) { return p.count; }));
+        chart.innerHTML = '';
+        series.forEach(function (p, i) {
+          const wrap = el('div', 'bar-wrap');
+          const bar = el('div', 'bar');
+          bar.style.height = Math.max(4, Math.round((p.count / max) * 100)) + '%';
+          bar.title = p.label + '：累计掌握 ' + p.count + ' 词';
+          wrap.appendChild(bar);
+          const showLabel = i === 0 || i === series.length - 1 || (i % 5 === 0 && i < series.length - 2);
+          wrap.appendChild(el('span', 'bar-day', showLabel ? p.label : ''));
+          chart.appendChild(wrap);
+        });
+        chart.setAttribute('aria-label', '最近 14 天累计掌握词数柱状图，今天 ' + series[series.length - 1].count + ' 词');
+      }
+
+      function renderWordDetails() {
+        const box = document.getElementById('word-details');
+        const items = GrowthReport.readBalloon(storage, profile, { words: words });
+        if (!items.length) {
+          box.appendChild(el('p', 'empty', '还没有练过的词，去戳气球玩一局吧！'));
+          return;
+        }
+        items.forEach(function (it) { it.mastered = GrowthReport.isMastered(it, thresholds); });
+        items.sort(function (a, b) {
+          if (a.mastered !== b.mastered) return a.mastered ? -1 : 1;
+          return (b.correct - a.correct) || (b.lastSeen - a.lastSeen);
+        });
+        items.slice(0, 80).forEach(function (it) {
+          const row = el('div', 'dw-row' + (it.mastered ? ' mastered' : ''));
+          row.appendChild(el('b', '', it.en + ' · ' + it.cn + (it.mastered ? '（已掌握）' : '')));
+          row.appendChild(el('span', '', '对 ' + it.correct + ' · 错 ' + it.wrong + ' · ' + Math.round(it.accuracy * 100) + '%'));
+          box.appendChild(row);
+        });
+      }
+
+      function renderCertificate() {
+        document.getElementById('cert-profile').textContent = profile;
+        document.getElementById('cert-mastered').textContent = rstate.counts.mastered;
+        document.getElementById('cert-station').textContent = '站 ' + currentStation.order + ' · ' + currentStation.name;
+        document.getElementById('cert-date').textContent = fmtDate(now);
+      }
+
+      function showCloud(data) {
+        const line = document.getElementById('cloud-line');
+        if (!data) {
+          line.textContent = '暂时没连上账号同步，先看这台设备的数据。';
+          return;
+        }
+        line.textContent = '账号同步（跨设备）：已掌握 ' + data.mastered_words + ' 词 · 对话 ' + data.chat_minutes + ' 分钟'
+          + (data.updated_at ? ' · ' + fmtDate(data.updated_at * 1000) + ' 更新' : '');
+      }
+
+      function syncCloud() {
+        if (typeof fetch !== 'function') { showCloud(null); return; }
+        const local = {
+          mastered_words: rstate.counts.mastered,
+          games: {
+            balloon: { mastered: rstate.counts.mastered },
+            action: { phrases: rstate.counts.phrases },
+            sentence: { sentences: rstate.counts.sentences },
+            phonics: { words: rstate.counts.phonics },
+          },
+        };
+        const hasLocal = local.mastered_words > 0 || rstate.counts.phrases > 0
+          || rstate.counts.sentences > 0 || rstate.counts.phonics > 0;
+        const opts = { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } };
+        const req = hasLocal
+          ? fetch('/api/results', Object.assign({ method: 'PUT', body: JSON.stringify(local) }, opts))
+          : fetch('/api/results', opts);
+        req.then(function (r) { return r.ok ? r.json() : null; }).then(showCloud).catch(function () { showCloud(null); });
+      }
+
+      function initVipReport() {
+        if (typeof Vip === 'undefined') return;
+        const locked = document.getElementById('vip-locked');
+        const detail = document.getElementById('vip-detail');
+        document.getElementById('vip-unlock-btn').addEventListener('click', function () {
+          Vip.load().then(function (p) {
+            if (!Vip.gate('detailed-report', p).allowed) Vip.showGate('detailed-report', p);
+          });
+        });
+        Vip.load().then(function (p) {
+          const gate = Vip.gate('detailed-report', p);
+          if (!gate.allowed) {
+            locked.hidden = false;
+            detail.hidden = true;
+            return;
+          }
+          locked.hidden = true;
+          detail.hidden = false;
+          renderGrowthChart();
+          renderWordDetails();
+          renderCertificate();
+          syncCloud();
+        });
+      }
+      initVipReport();
+
+      // ---- 本周报告（原有内容保留在看成果里） ----
       const stats = document.getElementById('week-stats');
       [
         [model.rounds.total, '本周玩了几局'],

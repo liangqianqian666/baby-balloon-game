@@ -292,4 +292,57 @@ const GrowthReport = {
     if (!items.length) return fallback.slice(0, 3);
     return items.slice(0, 3);
   },
+
+  // 今日玩了多少分钟：气球本机会话时长，按本地日历日裁剪（四舍五入到分钟，>0 至少 1 分钟）
+  todayMinutes(storage, profile, now) {
+    const n = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
+    const d = new Date(n);
+    const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const dayEnd = dayStart + 24 * 3600 * 1000;
+    const history = this._json(storage, this.analyticsKey(profile));
+    if (!Array.isArray(history)) return 0;
+    let ms = 0;
+    history.forEach((s) => {
+      if (!s || typeof s !== 'object') return;
+      const st = typeof s.startTime === 'number' ? s.startTime : 0;
+      const dur = typeof s.duration === 'number' && s.duration > 0 ? s.duration : 0;
+      if (!st || !dur) return;
+      const from = Math.max(st, dayStart);
+      const to = Math.min(st + dur, dayEnd);
+      if (to > from) ms += to - from;
+    });
+    return ms > 0 ? Math.max(1, Math.round(ms / 60000)) : 0;
+  },
+
+  // 成长曲线：最近 days 天「累计掌握词数」（基线快照 + 时间线里新掌握的事件）
+  growthSeries(storage, profile, opts) {
+    const o = opts || {};
+    const days = typeof o.days === 'number' && o.days > 0 ? Math.floor(o.days) : 14;
+    const now = typeof o.now === 'number' && Number.isFinite(o.now) ? o.now : Date.now();
+    const raw = this._json(storage, this.momentsKey(profile));
+    const prev = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+    const baseIds = prev && prev.snapshot && Array.isArray(prev.snapshot.mastered) ? prev.snapshot.mastered : [];
+    const masteredAt = [];
+    if (prev && Array.isArray(prev.moments)) {
+      prev.moments.forEach((m) => {
+        if (m && m.type === 'mastered' && typeof m.at === 'number' && Number.isFinite(m.at)) masteredAt.push(m.at);
+      });
+    }
+    masteredAt.sort((a, b) => a - b);
+    const d = new Date(now);
+    const todayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const series = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const start = todayStart - i * 24 * 3600 * 1000;
+      const end = start + 24 * 3600 * 1000;
+      let count = baseIds.length;
+      for (let j = 0; j < masteredAt.length; j++) {
+        if (masteredAt[j] < end) count++;
+      }
+      const dd = new Date(start);
+      const label = (dd.getMonth() + 1) + '-' + (dd.getDate() < 10 ? '0' : '') + dd.getDate();
+      series.push({ start: start, label: label, count: count });
+    }
+    return series;
+  },
 };

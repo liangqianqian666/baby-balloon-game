@@ -118,6 +118,18 @@ def main():
             rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "注册后玩 →", "未注册：VIP 卡片按钮为「注册后玩 →」")
             rep.check(not page.locator('.card[data-game="balloon"]').evaluate("el => el.classList.contains('locked')"), "免费卡片（戳气球）不上锁")
             page.screenshot(path=os.path.join(args.shots, "guest-games.png"))
+
+            # 看成果（未注册免费态）：简版今日成果 + 难度微调可见；详细报告上锁
+            page.goto(base + "/report.html")
+            page.wait_for_selector("#today-card", state="visible", timeout=5000)
+            rep.check(page.locator("#vip-locked").is_visible() and page.locator("#vip-detail").is_hidden(), "看成果：免费态显示简版今日成果，详细报告上锁")
+            rep.check(page.locator("#today-minutes").count() == 1 and page.locator("#today-mastered").count() == 1 and page.locator("#today-station").count() == 1, "看成果：简版今日成果三项（时长/掌握/站）")
+            page.locator("#vip-unlock-btn").click()
+            page.wait_for_selector("#vip-gate", state="visible", timeout=4000)
+            rep.check("注册就送 7 天 VIP 体验" in page.locator("#vip-gate").inner_text(), "看成果：未注册点详细报告 → 注册引导")
+            page.locator("#vip-secondary").click()
+            page.wait_for_timeout(120)
+            page.goto(base + "/games.html")
             page.locator('.card[data-game="sentence"]').click()
             page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
             gate_text = page.locator("#vip-gate").inner_text()
@@ -145,6 +157,33 @@ def main():
             rep.check(page.locator("#quick-login").get_attribute("href") == "/account", "「我的成果 · 会员」跳账号端 /account")
             page.screenshot(path=os.path.join(args.shots, "trial-route.png"))
 
+            # 看成果（体验中 VIP）：详细报告 + 跨设备同步 + 难度微调
+            page.goto(base + "/report.html")
+            page.wait_for_selector("#vip-detail", state="visible", timeout=5000)
+            page.wait_for_timeout(400)
+            rep.check(page.locator("#vip-locked").is_hidden(), "看成果：体验中隐藏解锁框")
+            rep.check(page.locator("#growth-chart .bar").count() == 14, "看成果：VIP 成长曲线 14 天")
+            rep.check(page.locator("#certificate").is_visible(), "看成果：VIP 可打印证书")
+            rep.check("VIP：学习成果记在账号里，换手机换平板都在。未开通：只在这台设备上" in page.locator(".cross-device").inner_text(), "看成果：跨设备文案与「怎么学」一致")
+            before_diff = page.locator("#diff-now").inner_text()
+            page.locator("#diff-harder").click()
+            page.wait_for_timeout(150)
+            rep.check(page.locator("#diff-now").inner_text() != before_diff, "看成果：难度微调「难一点」生效")
+            rep.check(page.evaluate("localStorage.getItem('freegame-tier-Luna')") == "S2", "看成果：难度微调写入本机覆盖")
+            # 跨设备模拟：另一台设备把成果写进账号（掌握 50 词），本机无本机进度 → 看成果读账号同步
+            page.evaluate("fetch('/api/results', {method: 'PUT', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mastered_words: 50, games: {balloon: {mastered: 50}}})}).then(r => r.status)")
+            page.wait_for_timeout(300)
+            page.reload()
+            page.wait_for_selector("#cloud-line", state="visible", timeout=5000)
+            cloud_text = ""
+            for _ in range(40):
+                cloud_text = page.locator("#cloud-line").inner_text()
+                if "已掌握 50 词" in cloud_text:
+                    break
+                page.wait_for_timeout(150)
+            rep.check("已掌握 50 词" in cloud_text, "看成果：跨设备模拟（账号里的 50 词在本机可见）")
+            page.screenshot(path=os.path.join(args.shots, "trial-report.png"))
+
             page.goto(base + "/games.html")
             page.wait_for_function("document.querySelector('.card[data-game=\"sentence\"]').classList.contains('locked') === false", timeout=5000)
             rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "开始玩 →", "体验中：VIP 卡片解锁显示「开始玩 →」")
@@ -157,7 +196,7 @@ def main():
             # 3) 到期 → 解锁卡
             expire_account(db_path, "13800138000")
             page.goto(base + "/games.html")
-            page.wait_for_function("document.querySelector('.card[data-game=\"sentence\"]').classList.contains('locked')", timeout=5000)
+            page.wait_for_selector(".card[data-game=\"sentence\"].locked", timeout=5000)
             rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "开通后玩 →", "到期：VIP 卡片变「开通后玩 →」")
             page.locator('.card[data-game="sentence"]').click()
             page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
@@ -167,6 +206,21 @@ def main():
             rep.check("开通会员" in page.locator("#vip-primary").inner_text(), "解锁卡有开通按钮")
             rep.check("VIP：学习成果记在账号里，换手机换平板都在。未开通：只在这台设备上" in unlock_text, "解锁卡含跨设备说明")
             page.screenshot(path=os.path.join(args.shots, "expired-unlock-card.png"))
+
+            # 看成果（到期免费态）：详细报告重新上锁 → 解锁卡
+            page.goto(base + "/report.html")
+            page.wait_for_selector("#vip-locked", state="visible", timeout=5000)
+            page.wait_for_timeout(300)
+            rep.check(page.locator("#vip-detail").is_hidden(), "看成果：到期后详细报告重新上锁")
+            page.locator("#vip-unlock-btn").click()
+            page.wait_for_selector("#vip-gate", state="visible", timeout=4000)
+            rep.check("开通会员继续玩" in page.locator("#vip-gate").inner_text(), "看成果：到期点解锁 → 解锁卡")
+            page.locator("#vip-secondary").click()
+            page.wait_for_timeout(120)
+            page.goto(base + "/games.html")
+            page.wait_for_selector(".card[data-game=\"sentence\"].locked", timeout=5000)
+            page.locator('.card[data-game="sentence"]').click()
+            page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
             page.locator("#vip-primary").click()
             page.wait_for_url("**/membership", timeout=5000)
             rep.check("月卡" in page.locator("main").inner_text() and "年卡" in page.locator("main").inner_text(), "解锁卡开通按钮进同域开通会员页")
