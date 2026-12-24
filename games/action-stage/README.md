@@ -39,7 +39,7 @@ python3 -m http.server 8019 --directory <repo根>
 ~/sisiprojects/ccmamaenglish/.venv/bin/python tools/gen-anims.py [--only jump,clap] [--reuse]
 ```
 
-原始视频留 `assets/images/_raw/anim/`（gitignore）；`--reuse` 复用已下载视频只重做动图。改动作 prompt 在脚本 `ANIMS` 里；`BASE` 可让某动作从别的姿势图起（stand 从坐姿起立、sit 从站姿坐下）。
+原始视频留 `assets/images/_raw/anim/`（gitignore）；`--reuse` 复用已下载视频只重做动图。改动作 prompt 在脚本 `ANIMS` 里；`BASE` 可让某动作从别的姿势图起（stand 从坐姿起立、sit 从站姿坐下）。当前 `stand.webp` 是 `sit.webp` 逐帧倒放（站↔坐互为逆过程；DashScope 欠费期间未重新生成，充值后可 `--only stand` 重跑）。
 
 ## 目录
 见 `ARCHITECT.md`。改 JS/样式后记得递增页面 `?v=N`（`node tools/bump-version.js <文件>`）。

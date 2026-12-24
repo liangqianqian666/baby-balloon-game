@@ -101,14 +101,18 @@ function pick(phraseId) {
   const index = session.index;
   const ph = PHRASES[item.targetId];
   UI.renderPlay(session, { onPick: pick });
-  // 点对：CC 按顺序演动作 → 语音夸 + 再把短语说一遍 → 停 revealDelayMs 自动下一题
-  UI.playAction(ph.steps, CONFIG.stepAnimMs, () => {
-    if (epoch !== flowToken || !session || session.index !== index) return;
-    AudioManager.speak(CONFIG.uiTexts.great + ' ' + ph.text, () => {
-      if (epoch !== flowToken || !session || session.index !== index) return;
+  // 点对：CC 演动作动图 + 语音 Great! 和短语同时进行；两者都放完再短停 revealDelayMs 自动下一题
+  const epochOk = () => epoch === flowToken && session && session.index === index;
+  let animDone = false;
+  let speechDone = false;
+  const tryNext = () => {
+    if (animDone && speechDone && epochOk()) {
       advanceTimer = setTimeout(advance, CONFIG.revealDelayMs);
-    });
-  });
+    }
+  };
+  const stepMs = CONFIG.stepAnimMs * (ph.steps.length > 1 ? 1 : CONFIG.stepLoops);
+  UI.playAction(ph.steps, stepMs, () => { animDone = true; tryNext(); });
+  AudioManager.speak(CONFIG.uiTexts.great + ' ' + ph.text, () => { speechDone = true; tryNext(); });
 }
 
 // 换一个：跳过当前题，不记练习

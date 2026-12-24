@@ -52,7 +52,7 @@ ANIMS = {
     "stomp": "The girl lifts one foot and stomps it down firmly on the floor repeatedly, fists clenched, determined.",
     "wave": "The girl raises one hand and waves it left and right cheerfully in greeting, repeating.",
     "sit": "The girl sits down from standing: she bends her knees and sits down onto the small stool behind her, then rests her hands on her knees, smiling.",
-    "stand": "The girl stands up from the stool, rising from sitting to standing tall on her feet while stretching both arms high above her head, smiling happily.",
+    "stand": "The girl stands up from the stool, rising from sitting to standing on her feet with her arms relaxed down at her sides, smiling happily. Keep her arms down, no raised arms, no stretching.",
     "touch-nose": "The girl taps the tip of her own nose with her index finger repeatedly, smiling.",
     "touch-head": "The girl pats the top of her own head with both hands repeatedly, smiling.",
     "turn": "The girl turns around in a full circle on the spot, spinning 360 degrees, scarf and cardigan swinging, then faces the camera again.",

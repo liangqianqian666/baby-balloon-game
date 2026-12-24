@@ -23,7 +23,7 @@ games/action-stage/
 
 ## 架构模式
 - 数据层（config/actions/phrases/rounds）→ 会话层（state）→ 渲染层（ui）→ 胶水（main）；纯函数可单测
-- 听音辨图：语音说动作短语 → 台下 2–3 张 CC 动作卡（两连并排两张图）→ 点对揭晓：CC 按 steps 顺序播动作循环动图（透明 WebP，每段 stepAnimMs=1.4s）+ 语音再说一遍 → 2.2s 自动下一题（点屏跳过）
+- 听音辨图：语音说动作短语 → 台下 2–3 张 CC 动作卡（两连并排两张图）→ 点对揭晓：CC 按 steps 顺序播动作循环动图（透明 WebP，单步循环 2 圈 / 两连每段 1 圈，共 ≈2.8s）并与语音 `Great!` + 短语同时播 → 两者都放完停 0.3s 自动下一题（点屏跳过）
 - 点错不挫败：错卡变灰禁用、抖一下、语音重说目标短语，继续选；「换一个」跳过当前题不记练习
 - 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
 - 一局 6 题 → 结算层列出本局点对的短语 + 再玩一轮/回首页 + 进度页链接；幼儿主画面零文字零推广（进度页放 `action_parent` 推广位）
@@ -46,7 +46,7 @@ games/action-stage/
 ## 核心逻辑流
 1. 加载 → `Difficulty.resolve(?s=)` → `UI.init` → `AudioManager.init` → 首页：档位条 `Difficulty.mountTrack('action')` + 按档开始卡（`start-desc` / `btn-start`）+ 本机档案
 2. 开局 `startRound()` → 读 `Difficulty.preset('action', tier)`（optionsPerQuestion/distractorMode）→ `ActionSession.create(tier, rng, options)` → `preloadRound` → `askCurrent`（450ms 后念 `Listen!` + 短语）
-3. 点卡 `pick`：错 → 重渲染（错卡变灰）+ `shakeCard` + 语音 `Try again!` + 短语；对 → 揭晓（目标高亮/其余变暗）→ `UI.playAction(steps)` → 语音 `Great!` + 短语 → 2.2s 后 `advance`
+3. 点卡 `pick`：错 → 重渲染（错卡变灰）+ `shakeCard` + 语音 `Try again!` + 短语；对 → 揭晓（目标高亮/其余变暗）→ `UI.playAction(steps)` 与语音 `Great!` + 短语并行 → 两者都完成停 `revealDelayMs` 后 `advance`
 4. 揭晓后点屏任意处 `advance`（卡片点击自身 stopPropagation）；`换一个` `skipCurrent`；`再听一遍` `replay`
 5. 6 题完 `finishRound` → `Progress.recordRound` + `Difficulty.finishRound('action')`（免费/已开通点亮；试玩 `useTrial` 不点亮并弹解锁卡）→ 结算层
 6. 拆除：`pagehide` 清定时器 + 停语音；回首页 `goHome`

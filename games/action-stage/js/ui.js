@@ -47,8 +47,9 @@ const UI = {
     container.appendChild(add);
   },
 
-  // 舞台大图：待命姿势（去掉残留动画类）
+  // 舞台大图：待命姿势（并作废未播完的动作队列，点屏跳过/换题后旧定时器不再改舞台）
   resetStage() {
+    this._actionToken = (this._actionToken || 0) + 1;
     const img = this.els.stage;
     if (!img) return;
     img.className = 'stage-cc';
@@ -117,11 +118,14 @@ const UI = {
     setTimeout(() => card.classList.remove('shake'), 500);
   },
 
-  // 点对后 CC 按顺序演动作：切到该动作循环动图（自带 1.4s 循环，播完换回待命图）；每段 stepMs
+  // 点对后 CC 按顺序演动作：切到该动作循环动图（自带 1.4s 一圈，可循环多圈）；每段 stepMs
   playAction(steps, stepMs, onDone) {
     const img = this.els.stage;
+    const token = (this._actionToken || 0) + 1;
+    this._actionToken = token;
     let i = 0;
     const run = () => {
+      if (token !== this._actionToken) return;
       if (i >= steps.length) {
         this.resetStage();
         if (onDone) onDone();
