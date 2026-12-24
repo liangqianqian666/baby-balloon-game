@@ -19,7 +19,7 @@ const Difficulty = {
   // 各游戏开局旋钮（按局读取，不永久改写全局 CONFIG；docs/adr/0002）
   _PRESETS: {
     balloon: {
-      S1: { balloonCount: 4, distractorMode: 'cross', hintLightFrames: 120, hintStrongFrames: 300, showCnHint: true, dwellFrames: 8, shooterTapHitFactor: 1.9, reflow: false },
+      S1: { balloonCount: 4, distractorMode: 'same', hintLightFrames: 120, hintStrongFrames: 300, showCnHint: true, dwellFrames: 8, shooterTapHitFactor: 1.9, reflow: false },
       S2: { balloonCount: 4, distractorMode: 'same', hintLightFrames: 240, hintStrongFrames: 480, showCnHint: false, dwellFrames: 12, shooterTapHitFactor: 1.6, reflow: false },
       S3: { balloonCount: 4, distractorMode: 'similar', hintLightFrames: 360, hintStrongFrames: 600, showCnHint: false, dwellFrames: 16, shooterTapHitFactor: 1.3, reflow: true },
     },
@@ -43,7 +43,7 @@ const Difficulty = {
   // 每游戏每档「本档能玩什么」（大厅卡片一行说明；未列出的档 = 该档不展示此游戏）
   GAME_BANDS: {
     balloon: {
-      S1: { caps: ['image', 'cross'], note: '4 气球 · 跨类干扰 · 中文提示' },
+      S1: { caps: ['image', 'same'], note: '4 气球 · 同类干扰 · 中文提示' },
       S2: { caps: ['image', 'same'], note: '4 气球 · 同类干扰' },
       S3: { caps: ['image', 'similar', 'reflow'], note: '4 气球 · 形近近音 · 错题回流' },
     },

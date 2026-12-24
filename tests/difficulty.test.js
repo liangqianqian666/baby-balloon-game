@@ -173,7 +173,7 @@ test('set / onChange：合法档写存储并通知订阅者；非法值忽略不
 
 test('preset：三游戏 × 三档预设齐全，返回深拷贝（修改返回值不污染预设）', () => {
   const { D } = load();
-  const ball = { S1: 'cross', S2: 'same', S3: 'similar' };
+  const ball = { S1: 'same', S2: 'same', S3: 'similar' };
   ['S1', 'S2', 'S3'].forEach((t) => {
     const p = D.preset('balloon', t);
     assert.strictEqual(p.tier, t);
