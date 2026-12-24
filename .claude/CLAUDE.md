@@ -42,7 +42,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ```
 index.html / games.html / how.html / README.md / LICENSE / NOTICE   — 路线首页 / 自由挑选游戏页 / 怎么学·给监护人看 + 站点说明
 listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 看成果（本周报告）/ 可打印奖励（根页）
-shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· learn-card.js 「能学到什么」通用卡片（每站 3 行 ≤12 字，VIP 解锁卡复用）· account-pill.js 登录/账号入口挂件（读同域 `/api/entitlement`；静态预览自动占位）· vip.js 免费/VIP 门（VIP 游戏：动作舞台/句型拼图/自然拼读/AI 对话；未注册→注册引导、到期→解锁卡、体验中/会员→可玩）· difficulty.js 后台难度层（自动配档/定级起点/监护人微调/预设）· promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
+shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· learn-card.js 「能学到什么」通用卡片（每站 3 行 ≤12 字，VIP 解锁卡复用）· account-pill.js 登录/账号入口挂件（读同域 `/api/entitlement`；静态预览自动占位）· vip.js 免费/VIP 门（VIP 游戏：动作舞台/句型拼图/自然拼读/AI 对话 + 内容门：进阶词库/句子听单/详细报告；未注册→注册引导、到期→解锁卡、体验中/会员→可玩）· word-banks.js 词库分层（基础 S1+S2 / 进阶 S3）· listen-zh.json 句子听单中文对照（`tools/gen-listen-zh.js` 生成）· difficulty.js 后台难度层（自动配档/定级起点/监护人微调/预设）· promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
 tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 进度面板 / 统计面板

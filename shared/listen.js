@@ -312,4 +312,99 @@ const Listen = {
 
     return engine;
   },
+
+  // ---- 听单中英对照 & VIP 句子听单（纯函数，供根 listen.html 与单测用） ----
+
+  // 词 / 短语听单的中文小字：取词条中文释义（只显示不播报）
+  zhForWordItem(item, words) {
+    if (!item) return '';
+    const w = words && item.wordId ? words[item.wordId] : null;
+    return w && typeof w.cn === 'string' ? w.cn : '';
+  },
+
+  // 句型拼图句子 → 中文小字（由词库中文释义拼出；认不出返回空串）
+  zhForSentenceGameSentence(text, words) {
+    const t = String(text || '').trim();
+    const list = Object.keys(words || {}).map((id) => Object.assign({ id: id }, words[id]));
+    const byEn = (en) => list.find((w) => w.en === en || (w.plural && w.plural === en)) || null;
+    if (t.indexOf(' ') < 0) {
+      const direct = byEn(t);
+      if (direct) return direct.cn;
+    }
+    let m = /^I want (one hundred|\S+) (.+)\.$/.exec(t);
+    if (m) {
+      const num = m[1] === 'one hundred'
+        ? { cn: '一百' }
+        : (list.find((w) => w.en === m[1] && w.tags && w.tags[0] === 'numbers') || list.find((w) => w.en === m[1]));
+      const noun = byEn(m[2]);
+      if (num && noun) return '我想要' + num.cn + '个' + noun.cn + '。';
+      return '';
+    }
+    m = /^I see (.+)\.$/.exec(t);
+    if (m) {
+      let rest = m[1].replace(/^(a|an) /, '');
+      let color = null;
+      const colorWord = list.find((w) => w.tags && w.tags[0] === 'colors' && rest.indexOf(w.en + ' ') === 0);
+      if (colorWord) { color = colorWord; rest = rest.slice(colorWord.en.length + 1); }
+      const noun = byEn(rest);
+      if (noun) return '我看见' + (color ? color.cn + '的' : '') + noun.cn + '。';
+      return '';
+    }
+    m = /^I like (.+)\.$/.exec(t);
+    if (m) {
+      const w = byEn(m[1]);
+      if (w) return '我喜欢' + w.cn + '。';
+    }
+    return '';
+  },
+
+  // 迷你超市句子 → 中文小字
+  zhForMarketSentence(text, items) {
+    const t = String(text || '').trim();
+    const qty = { one: '一', two: '二', three: '三', four: '四', five: '五' };
+    const list = Object.keys(items || {}).map((id) => items[id]);
+    const byEn = (en) => list.find((it) => it.en === en || (it.plural && it.plural === en)) || null;
+    let m = /^I want (\w+) (.+), please\.$/.exec(t);
+    if (m) {
+      const item = byEn(m[2]);
+      if (item && qty[m[1]]) return '我想要' + qty[m[1]] + '个' + item.cn + '，谢谢。';
+      return '';
+    }
+    m = /^Can I have (\w+) (.+)\?$/.exec(t);
+    if (m) {
+      const item = byEn(m[2]);
+      if (item && qty[m[1]]) return '我可以要' + qty[m[1]] + '个' + item.cn + '吗？';
+      return '';
+    }
+    m = /^Oh, that's (?:a|an) (.+)!$/.exec(t);
+    if (m) {
+      const item = byEn(m[1]);
+      if (item) return '哦，那是' + item.cn + '！';
+    }
+    return '';
+  },
+
+  // 句子听单：合并句型拼图 / 迷你超市 / 动作舞台现有音源；缺音源（无对应 mp3）自动跳过
+  // sources: [{ base, manifest, zh(text), source }] → [{ text, cn, file, base, source }]
+  buildSentenceQueue(sources, opts) {
+    const o = opts || {};
+    const rng = typeof o.rng === 'function' ? o.rng : Math.random;
+    const seen = {};
+    const queue = [];
+    (Array.isArray(sources) ? sources : []).forEach((src, si) => {
+      const manifest = (src && src.manifest) || {};
+      const base = (src && src.base) || '';
+      const zh = src && typeof src.zh === 'function' ? src.zh : function () { return ''; };
+      Object.keys(manifest).forEach((text) => {
+        const file = manifest[text];
+        if (!file || typeof file !== 'string') return;
+        if (seen[text]) return;
+        seen[text] = true;
+        let cn = '';
+        try { cn = String(zh(text) || ''); } catch (e) { cn = ''; }
+        queue.push({ text: text, cn: cn, file: file, base: base, source: src && src.source ? src.source : ('src' + si) });
+      });
+    });
+    return this.shuffle(queue, rng);
+  },
 };

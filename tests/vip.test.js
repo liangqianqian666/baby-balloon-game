@@ -91,6 +91,24 @@ test('引导模型：未注册 → 注册送 7 天体验；已注册到期 → �
   assert.strictEqual(Vip.guide('sentence', { authenticated: true, state: 'trial' }), null);
 });
 
+test('内容型 VIP 门：进阶词库 / 句子听单 / 详细报告未开通时按注册引导或解锁卡拦截', () => {
+  const { Vip } = load();
+  assert.deepStrictEqual(plain(Vip.VIP_FEATURES), ['advanced-words', 'sentence-listen', 'detailed-report']);
+  const guest = { authenticated: false, state: 'unregistered' };
+  const expired = { authenticated: true, state: 'free' };
+  const trial = { authenticated: true, state: 'trial' };
+
+  assert.deepStrictEqual(plain(Vip.gate('advanced-words', guest)), { allowed: false, kind: 'register' });
+  assert.deepStrictEqual(plain(Vip.gate('sentence-listen', expired)), { allowed: false, kind: 'unlock' });
+  assert.deepStrictEqual(plain(Vip.gate('sentence-listen', trial)), { allowed: true, kind: 'vip' });
+  assert.deepStrictEqual(plain(Vip.gate('detailed-report', expired)), { allowed: false, kind: 'unlock' });
+
+  const g = plain(Vip.guide('sentence-listen', guest));
+  assert.ok(g.note.indexOf('句子听单') >= 0, '引导文案说明是句子听单');
+  const u = plain(Vip.guide('advanced-words', expired));
+  assert.ok(u.note.indexOf('进阶词库') >= 0, '解锁卡文案说明是进阶词库');
+});
+
 test('无 DOM 环境安全：showGate 无 document 返回 null', () => {
   const { Vip } = load();
   assert.strictEqual(Vip.showGate('sentence', null), null);

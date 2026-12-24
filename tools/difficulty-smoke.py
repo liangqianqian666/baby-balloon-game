@@ -144,6 +144,8 @@ def smoke_placement(browser, base, shots, rep):
 def check_balloon(browser, base, shots, rep, mastered, tier, mode, light):
     errs = []
     ctx, page = new_page(browser, errs)
+    if tier == "S3":
+        mock_vip(page, "trial")  # 进阶词库是 VIP：先给体验中权益，才验证 S3 预设
     page.goto(base + "/games/pop-balloon/index.html?input=touch")
     page.evaluate("localStorage.clear()")
     if mastered:

@@ -6,6 +6,7 @@ let rafId = null; // 主循环句柄：显式 start/stop，首页不空转
 let inputMode = 'camera'; // 输入模式：camera=桌面挥手/鼠标，touch=移动端手指戳
 let levelScreenView = 'home'; // 选关屏视图：home=开始页，shooter=泡泡枪版选主题页
 let shooterEntry = false; // 从大厅「泡泡枪打气球」卡进入（?shooter=1）：返回/通关回大厅
+let vipPayload = null;    // /api/entitlement 权益（进阶词库 VIP 门用）
 
 // 兼容旧代码：LearningTracker 指向 SpacedRep
 const LearningTracker = {
@@ -48,6 +49,12 @@ window.addEventListener('DOMContentLoaded', () => {
   if (typeof Difficulty !== 'undefined') {
     Difficulty.resolve();
     Difficulty.onChange(() => {
+      showLevelSelect(levelScreenView);
+    });
+  }
+  if (typeof Vip !== 'undefined') {
+    Vip.load().then((p) => {
+      vipPayload = p;
       showLevelSelect(levelScreenView);
     });
   }
@@ -108,6 +115,39 @@ window.addEventListener('pagehide', () => {
   Analytics.flush();
 });
 
+function advancedWordLocked() {
+  if (typeof Vip === 'undefined' || typeof WordBanks === 'undefined') return false;
+  if (!WordBanks.isAdvanced(Difficulty.current())) return false;
+  return !Vip.gate('advanced-words', vipPayload).allowed;
+}
+
+function unlockAdvanced() {
+  if (typeof Vip === 'undefined') return;
+  Vip.load().then((p) => {
+    vipPayload = p;
+    if (advancedWordLocked()) Vip.showGate('advanced-words', p);
+  });
+}
+
+function refreshVipBanner() {
+  const container = document.getElementById('level-buttons');
+  if (!container || !container.parentNode) return;
+  let banner = document.getElementById('vip-lock-banner');
+  if (!advancedWordLocked()) {
+    if (banner) banner.remove();
+    return;
+  }
+  if (!banner) {
+    banner = document.createElement('button');
+    banner.type = 'button';
+    banner.id = 'vip-lock-banner';
+    banner.className = 'vip-lock-banner';
+    banner.textContent = '进阶词库 · VIP：注册体验 7 天或开通会员后可以玩这一档的词 →';
+    banner.addEventListener('click', () => unlockAdvanced());
+    container.parentNode.insertBefore(banner, container);
+  }
+}
+
 function showLevelSelect(view) {
   levelScreenView = view === 'shooter' ? 'shooter' : 'home';
   const isShooter = levelScreenView === 'shooter';
@@ -132,7 +172,11 @@ function showLevelSelect(view) {
 
   const container = document.getElementById('level-buttons');
   container.innerHTML = '';
-  const startSelected = (levelOrKey) => startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
+  refreshVipBanner();
+  const startSelected = (levelOrKey) => {
+    if (advancedWordLocked()) { unlockAdvanced(); return; }
+    startGame(levelOrKey, isShooter ? 'shooter' : 'classic');
+  };
 
   function makeBtn(key, icon, name) {
     const level = LEVELS[key];

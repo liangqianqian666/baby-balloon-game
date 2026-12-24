@@ -5,7 +5,7 @@
 ## 分组
 - 先补全常用词，再出图；新词禁止与既有词条重复 id 或同义图（颜色/水果 `orange` 已拆为 `orange_color` / `orange`）；同组内 `display` 不能重复。
 - 动物按栖息地分组（Pets/Farm/Grassland/Forest/Sea Animals），不建大杂烩动物组。
-- 新词必须定档：有效档 = `TIER_EXCEPTIONS` 词条例外 || `TIER_DEFAULTS` 专题默认档 || S2（`wordTier`）；需要跨档就加例外；句型快照 `games/sentence-game/js/words.js` 同步 `tier` 字段；`tests/tier.test.js` / `words.test.js` 守护——增删词后记得同步 `tier.test.js` 里写死的总词数与三档词数断言。
+- 新词必须定档：有效档 = `TIER_EXCEPTIONS` 词条例外 || `TIER_DEFAULTS` 专题默认档 || S2（`wordTier`）；**词库分层（`shared/word-banks.js`）**：S1/S2 → 基础词库（免费），S3 + 以后新增进阶词 → 进阶词库（VIP）；新增词按 `wordTier` 归类自动进对应词库（不另设清单）。听单句子中文对照改了词库/句子模板后跑 `node tools/gen-listen-zh.js` 重生成 `shared/listen-zh.json`；需要跨档就加例外；句型快照 `games/sentence-game/js/words.js` 同步 `tier` 字段；`tests/tier.test.js` / `words.test.js` 守护——增删词后记得同步 `tier.test.js` 里写死的总词数与三档词数断言。
 - 词条 `id` 全局唯一；同一词属多个专题用 `tags`；改/合并词条 id 必须同步 `spaced-rep.js` 的 `LEGACY_*` 迁移表（`tests/spaced-rep.test.js` 校验）。新专题必须同步：`WORDS`（词条含 cn + tags）、`WORD_TAGS`、`LEVELS`（选题单 wordIds + 模板）、`LEVEL_CATEGORIES`（导航）、`LEVEL_GROUPS`（首页两级分组：大类 → 专题，顺序与 `LEVEL_CATEGORIES` 一致），缺一 `tests/levels.test.js` 会挂。
 - 合并/拆分专题必须同步 `js/spaced-rep.js` 的 `LEGACY_LEVEL_KEYS`（整组合并）/ `LEGACY_MOVED_ITEMS`（拆分挪 item），否则孩子旧进度变孤儿。
 - 词条图**不用 emoji**：有实拍优先用实拍，没有实拍用品牌扁平 SVG；画风细则与自动校验 → `games/pop-balloon/docs/ICON-STYLE.md`；`tests/levels.test.js` 守护无 emoji 且组内画风单一。

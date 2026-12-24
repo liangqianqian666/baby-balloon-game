@@ -5,6 +5,13 @@
 const Vip = {
   VIP_GAMES: ['action', 'sentence', 'phonics', 'chat'],
   FREE_GAMES: ['listen', 'balloon', 'shooter', 'market'],
+  // 内容型 VIP 门（不是单独游戏）：进阶词库 / 句子听单 / 详细成长报告
+  VIP_FEATURES: ['advanced-words', 'sentence-listen', 'detailed-report'],
+  FEATURE_NOTES: {
+    'advanced-words': '进阶词库（进阶单词）是 VIP 内容。',
+    'sentence-listen': '句子听单是 VIP 内容。',
+    'detailed-report': '详细成长报告是 VIP 内容。',
+  },
   ENDPOINT: '/api/entitlement',
   REGISTER_HREF: '/register',
   MEMBERSHIP_HREF: '/membership',
@@ -23,8 +30,12 @@ const Vip = {
     return 'expired';
   },
 
+  isVipFeature(feature) {
+    return this.VIP_FEATURES.indexOf(feature) >= 0;
+  },
+
   gate(gameId, payload) {
-    if (!this.isVip(gameId)) return { allowed: true, kind: 'free' };
+    if (!this.isVip(gameId) && !this.isVipFeature(gameId)) return { allowed: true, kind: 'free' };
     const access = this.access(payload);
     if (access === 'vip') return { allowed: true, kind: 'vip' };
     return { allowed: false, kind: access === 'guest' ? 'register' : 'unlock' };
@@ -40,13 +51,15 @@ const Vip = {
   // 引导模型：未注册 → 注册送 7 天体验；已注册到期 → 解锁卡；可玩时返回 null
   guide(gameId, payload) {
     const access = this.access(payload);
-    if (!this.isVip(gameId) || access === 'vip') return null;
+    const featureNote = this.FEATURE_NOTES[gameId] || '这个游戏是 VIP 内容。';
+    if (!this.isVip(gameId) && !this.isVipFeature(gameId)) return null;
+    if (access === 'vip') return null;
     const why = '免费能认词；想让孩子会把词用起来、会拼读、敢开口，';
     if (access === 'guest') {
       return {
         kind: 'register',
         title: '注册就送 7 天 VIP 体验',
-        note: '这个游戏是 VIP 内容。用手机号注册一个账号，就能免费体验 7 天全部 VIP 游戏。',
+        note: featureNote + '用手机号注册一个账号，就能免费体验 7 天全部 VIP 内容。',
         learn: this._learnModel('VIP 能多学什么', '注册（CCmama 账号）送 7 天全 VIP 体验卡；到期自动回免费层，学习成果不丢。'),
         why: why + '注册就能先体验 7 天。',
         primary: { text: '去注册 · 领 7 天体验 →', href: this.REGISTER_HREF },
@@ -56,7 +69,7 @@ const Vip = {
     return {
       kind: 'unlock',
       title: '开通会员继续玩',
-      note: '你的学习成果都还在。开通会员后，动作舞台、句型拼图、自然拼读和 AI 对话都能继续玩。',
+      note: featureNote + '你的学习成果都还在。开通会员后，动作舞台、句型拼图、自然拼读和 AI 对话都能继续玩。',
       learn: this._learnModel('VIP 能多学什么', this.CROSS_DEVICE),
       why: why + '开通会员就能继续玩。',
       primary: { text: '去开通会员 →', href: this.MEMBERSHIP_HREF },

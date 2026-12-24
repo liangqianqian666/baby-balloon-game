@@ -331,7 +331,7 @@ test('listen.js：定时关闭 — 播放中改时长、暂停保留剩余、不
 
 test('listen.html 接线：引用 listen.js?v=1、档位、每日任务、页面隐藏暂停', () => {
   const html = fs.readFileSync(path.join(root, 'listen.html'), 'utf8');
-  assert.ok(/shared\/listen\.js\?v=1/.test(html), 'listen.html 应引用 shared/listen.js?v=1');
+  assert.ok(/shared\/listen\.js\?v=\d+/.test(html), 'listen.html 应引用 shared/listen.js?v=');
   assert.ok(/shared\/difficulty\.js\?v=\d+/.test(html), 'listen.html 应加载档位层');
   assert.ok(/games\/pop-balloon\/js\/levels\.js\?v=\d+/.test(html));
   assert.ok(/Daily\.mark\('listen'\)/.test(html), '开始播放应调用 Daily.mark(\'listen\')');
@@ -347,4 +347,91 @@ test('listen.html 接线：引用 listen.js?v=1、档位、每日任务、页面
   assert.strictEqual(station.id, 'listen-words', '听单应挂在站 1 听和认词');
   const gamesHtml = fs.readFileSync(path.join(root, 'games.html'), 'utf8');
   assert.ok(/Route\.STATIONS/.test(gamesHtml) && /Route\.GAMES/.test(gamesHtml), '自由挑选游戏页按 Route 数据渲染听单入口');
+});
+
+test('中英对照：词条中文由词库释义拼出；句子听单中文由句子模式 + 词库释义拼出', () => {
+  const { Listen, WORDS } = loadListen(true);
+  assert.strictEqual(Listen.zhForWordItem({ wordId: 'apple' }, WORDS), WORDS.apple.cn);
+  assert.strictEqual(Listen.zhForWordItem({ wordId: 'nope' }, WORDS), '');
+  assert.strictEqual(Listen.zhForWordItem(null, WORDS), '');
+
+  const sCtx = { console };
+  vm.createContext(sCtx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'games', 'sentence-game', 'js', 'words.js'), 'utf8'), sCtx);
+  const sWords = vm.runInContext('WORDS', sCtx);
+  assert.strictEqual(Listen.zhForSentenceGameSentence('I see a cat.', sWords), '我看见猫。');
+  assert.strictEqual(Listen.zhForSentenceGameSentence('I see a red apple.', sWords), '我看见红色的苹果。');
+  assert.strictEqual(Listen.zhForSentenceGameSentence('I like apples.', sWords), '我喜欢苹果。');
+  assert.strictEqual(Listen.zhForSentenceGameSentence('I want two apples.', sWords), '我想要2个苹果。');
+  assert.strictEqual(Listen.zhForSentenceGameSentence('Unknown sentence.', sWords), '');
+
+  const mCtx = { console };
+  vm.createContext(mCtx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'games', 'market-game', 'js', 'catalog.js'), 'utf8'), mCtx);
+  const items = vm.runInContext('ITEMS', mCtx);
+  assert.strictEqual(Listen.zhForMarketSentence('I want five apples, please.', items), '我想要五个苹果，谢谢。');
+  assert.strictEqual(Listen.zhForMarketSentence('Can I have two fish?', items), '我可以要二个鱼吗？');
+  assert.strictEqual(Listen.zhForMarketSentence('Odd sentence.', items), '');
+});
+
+test('句子听单：合并多来源音源、缺音源自动跳过、按文本去重、带中文对照与来源', () => {
+  const { Listen } = loadListen(withLevelsOrNot());
+  function withLevelsOrNot() { return true; }
+  const sources = [
+    { source: 'sentence', base: 'games/sentence-game/assets/voices/phrases/', manifest: { 'I see a cat.': 'a.mp3', 'No audio.': undefined }, zh: () => '我看见猫。' },
+    { source: 'market', base: 'games/market-game/assets/voices/phrases/', manifest: { 'I want one apple, please.': 'b.mp3' }, zh: () => '我想要一个苹果，谢谢。' },
+    { source: 'action', base: 'games/action-stage/assets/voices/phrases/', manifest: { 'I see a cat.': 'dup.mp3', 'Jump!': 'c.mp3' }, zh: () => '跳一跳' },
+  ];
+  const q = Listen.buildSentenceQueue(sources, { rng: seeded(7) });
+  assert.strictEqual(q.length, 3, '缺音源与重复文本被跳过');
+  const byText = {};
+  q.forEach((it) => { byText[it.text] = it; });
+  assert.ok(byText['I see a cat.']);
+  assert.strictEqual(byText['I see a cat.'].source, 'sentence');
+  assert.strictEqual(byText['I see a cat.'].cn, '我看见猫。');
+  assert.ok(byText['I see a cat.'].base.indexOf('sentence-game') >= 0);
+  assert.strictEqual(byText['Jump!'].cn, '跳一跳');
+  assert.ok(byText['I want one apple, please.']);
+  assert.ok(!('No audio.' in byText));
+
+  // 真实现有音源合计 761 句（句型拼图 647 + 迷你超市 93 + 动作舞台 21），缺音源不混入
+  const realSources = [
+    ['sentence-game', 'games/sentence-game/assets/voices/manifest.json'],
+    ['market-game', 'games/market-game/assets/voices/manifest.json'],
+    ['action-stage', 'games/action-stage/assets/voices/manifest.json'],
+  ].map(([g, rel]) => ({
+    source: g,
+    base: 'games/' + g + '/assets/voices/phrases/',
+    manifest: JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')),
+    zh: () => '',
+  }));
+  const real = Listen.buildSentenceQueue(realSources, { rng: seeded(1) });
+  assert.strictEqual(real.length, 761, '句子听单复用现有 761 句音源');
+  real.forEach((it) => {
+    assert.ok(it.file && it.base, it.text);
+    assert.ok(typeof it.cn === 'string');
+  });
+
+  // 预生成的中英对照表覆盖全部 761 句
+  const zhMap = JSON.parse(fs.readFileSync(path.join(root, 'shared', 'listen-zh.json'), 'utf8'));
+  assert.strictEqual(Object.keys(zhMap).length, 761, '共享对照表应覆盖 761 句');
+  real.forEach((it) => {
+    assert.ok(zhMap[it.text] && zhMap[it.text].length > 0, '缺中文对照: ' + it.text);
+    assert.strictEqual(it.cn, '');
+  });
+});
+
+test('免费 / VIP 分栏过滤：基础词库（S1+S2）免费听词，进阶词库（S3）归 VIP', () => {
+  const ctx = { console };
+  vm.createContext(ctx);
+  const wbSrc = fs.readFileSync(path.join(root, 'shared', 'word-banks.js'), 'utf8');
+  vm.runInContext(LEVELS_SRC, ctx);
+  vm.runInContext(LISTEN_SRC, ctx);
+  vm.runInContext(wbSrc, ctx);
+  const WordBanks = vm.runInContext('WordBanks', ctx);
+  const wordTier = vm.runInContext('wordTier', ctx);
+  const WORDS = vm.runInContext('WORDS', ctx);
+  const split = JSON.parse(vm.runInContext('JSON.stringify(WordBanks.split(WORDS, wordTier))', ctx));
+  split.base.forEach((id) => assert.ok(['S1', 'S2'].includes(wordTier(id))));
+  split.advanced.forEach((id) => assert.strictEqual(wordTier(id), 'S3'));
 });

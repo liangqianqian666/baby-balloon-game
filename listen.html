@@ -36,6 +36,16 @@
   .title h1 { font-size: 22px; color: #fff; line-height: 1.25; letter-spacing: .4px; }
   .title p { font-size: 12.5px; color: #a7c8f2; margin-top: 4px; }
 
+  .listen-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .listen-tab {
+    flex: 1; padding: 10px 8px; border-radius: 14px; border: 2px solid var(--navy);
+    background: #fff; color: var(--navy); font-family: inherit; font-weight: 800;
+    font-size: 13.5px; cursor: pointer; line-height: 1.25;
+  }
+  .listen-tab small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .listen-tab.active { background: var(--orange); box-shadow: 0 3px 0 var(--orange-deep); }
+  .listen-tab.active small { color: var(--navy); }
+
   .stage {
     background: var(--paper); border: 3px solid var(--navy); border-radius: 26px;
     padding: 20px 18px 20px; box-shadow: 0 8px 0 rgba(0, 0, 0, .22);
@@ -57,6 +67,8 @@
     font-size: 29px; font-weight: 800; line-height: 1.32; color: var(--navy);
     word-break: break-word;
   }
+  .sentence-cn { min-height: 20px; text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); padding: 0 4px 8px; }
+  .sentence-cn:empty { display: none; }
   .status { text-align: center; font-size: 12.5px; color: var(--muted); min-height: 18px; }
 
   .timer-row { display: flex; gap: 7px; justify-content: center; margin: 16px 0 18px; }
@@ -120,6 +132,11 @@
       </div>
     </header>
 
+    <div class="listen-tabs" role="tablist" aria-label="听单分类">
+      <button type="button" class="listen-tab active" id="tab-words" role="tab" aria-selected="true">词 + 短语<small>免费 · 中英对照</small></button>
+      <button type="button" class="listen-tab" id="tab-sentences" role="tab" aria-selected="false">句子<small>VIP · 中英对照</small></button>
+    </div>
+
     <section class="stage">
       <div class="stage-meta">
         <span id="tier-badge" class="badge">启蒙</span>
@@ -127,6 +144,7 @@
         <span id="countdown" class="countdown">不限时</span>
       </div>
       <p id="current-text" class="sentence">正在加载听力内容…</p>
+      <p id="sentence-cn" class="sentence-cn"></p>
       <p id="status" class="status">点播放开始</p>
 
       <div id="timer-row" class="timer-row" role="group" aria-label="定时关闭">
@@ -154,21 +172,32 @@
   </main>
 
   <script src="shared/difficulty.js?v=15"></script>
+  <script src="shared/word-banks.js?v=1"></script>
+  <script src="shared/learn-card.js?v=1"></script>
+  <script src="shared/vip.js?v=2"></script>
   <script src="shared/daily.js?v=1"></script>
   <script src="games/pop-balloon/js/levels.js?v=58"></script>
-  <script src="shared/listen.js?v=1"></script>
+  <script src="shared/listen.js?v=2"></script>
   <script>
     (function () {
       const MANIFEST_URL = 'games/pop-balloon/assets/voices/manifest.json';
       const VOICE_BASE = 'games/pop-balloon/assets/voices/phrases/';
+      const ZH_URL = 'shared/listen-zh.json';
       const GAP_MS = 1000;
       const FADE_MS = 650;
+      // 句子听单：复用句型拼图 / 迷你超市 / 动作舞台现有 761 句音源，中文对照来自 shared/listen-zh.json
+      const SENTENCE_SOURCES = [
+        { source: 'sentence', base: 'games/sentence-game/assets/voices/phrases/', url: 'games/sentence-game/assets/voices/manifest.json' },
+        { source: 'market', base: 'games/market-game/assets/voices/phrases/', url: 'games/market-game/assets/voices/manifest.json' },
+        { source: 'action', base: 'games/action-stage/assets/voices/phrases/', url: 'games/action-stage/assets/voices/manifest.json' },
+      ];
 
       const els = {
         badge: document.getElementById('tier-badge'),
         counter: document.getElementById('counter'),
         countdown: document.getElementById('countdown'),
         text: document.getElementById('current-text'),
+        cn: document.getElementById('sentence-cn'),
         status: document.getElementById('status'),
         timerRow: document.getElementById('timer-row'),
         play: document.getElementById('btn-play'),
@@ -176,22 +205,45 @@
         next: document.getElementById('btn-next'),
         iconPlay: document.getElementById('icon-play'),
         iconPause: document.getElementById('icon-pause'),
+        tabWords: document.getElementById('tab-words'),
+        tabSentences: document.getElementById('tab-sentences'),
       };
 
-      let manifest = null;
+      let manifest = null;     // 词 + 短语音源（pop-balloon manifest）
       let queue = [];
       let engine = null;
       let wantTimer = Listen.DEFAULT_TIMER_MIN;
       let fadeTimer = null;
       let failStreak = 0;
+      let payload = null;      // /api/entitlement 权益
+      let activeTab = 'words'; // 'words' | 'sentences'
+      let lockedFeature = '';  // 'advanced-words' | 'sentence-listen'
+      let sentenceData = null; // [{ source, base, manifest, zh }]
+      let sentenceLoading = false;
 
       const audio = new Audio();
       audio.preload = 'auto';
 
       function setStatus(text) { els.status.textContent = text; }
 
+      function allowed(feature) {
+        if (typeof Vip === 'undefined') return true;
+        return Vip.gate(feature, payload).allowed;
+      }
+
       function showItem(item, index, total) {
-        els.text.textContent = item ? item.text : '本档暂无听力内容';
+        if (item) {
+          els.text.textContent = item.text;
+          els.cn.textContent = item.cn || '';
+        } else if (lockedFeature) {
+          els.text.textContent = lockedFeature === 'advanced-words' ? '进阶词库 · VIP' : '句子听单 · VIP';
+          els.cn.textContent = lockedFeature === 'advanced-words'
+            ? '注册体验 7 天或开通会员后可以听进阶词库'
+            : '注册体验 7 天或开通会员后可以听句子';
+        } else {
+          els.text.textContent = activeTab === 'sentences' ? '句子听单 · VIP' : '暂无听力内容';
+          els.cn.textContent = '';
+        }
         els.counter.textContent = total ? '第 ' + (index + 1) + ' / ' + total + ' 句' : '第 0 / 0 句';
       }
 
@@ -268,7 +320,7 @@
           }
           finish(false); // 缺音频不崩：直接跳下一句
         };
-        audio.src = VOICE_BASE + item.file;
+        audio.src = (item.base || VOICE_BASE) + item.file;
         try {
           const p = audio.play();
           if (p && typeof p.catch === 'function') {
@@ -294,7 +346,7 @@
           onState: function (state) {
             syncButtons();
             updateCountdown();
-            if (state === 'playing') setStatus('正在播放 · 不用看屏幕也能听');
+            if (state === 'playing') setStatus('正在播放 · 中文只显示不播报');
             else if (state === 'paused') setStatus('已暂停');
           },
           onExpire: function () {
@@ -307,31 +359,134 @@
         updateCountdown();
       }
 
-      function rebuild() {
+      function wordQueue() {
         const tier = Difficulty.current();
-        const lv = Difficulty.LEVELS[tier];
-        els.badge.textContent = lv ? lv.name : '';
-        if (!manifest) return;
-        const wasPlaying = !!(engine && engine.playing);
-        queue = Listen.buildQueue({
+        const list = Listen.buildQueue({
           words: WORDS,
           levels: LEVELS,
           manifest: manifest,
           tier: tier,
           tierOf: wordTier,
         });
+        return list.map(function (it) {
+          return Object.assign({}, it, { cn: Listen.zhForWordItem(it, WORDS), base: VOICE_BASE });
+        });
+      }
+
+      function loadSentenceData() {
+        if (sentenceData) return Promise.resolve(sentenceData);
+        if (sentenceLoading) return Promise.resolve(null);
+        sentenceLoading = true;
+        const manifestFetches = SENTENCE_SOURCES.map(function (s) {
+          return fetch(s.url).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+        });
+        const zhFetch = fetch(ZH_URL).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+        return Promise.all(manifestFetches.concat([zhFetch])).then(function (all) {
+          const zh = all.pop() || {};
+          sentenceData = SENTENCE_SOURCES.map(function (s, i) {
+            return {
+              source: s.source,
+              base: s.base,
+              manifest: all[i] || {},
+              zh: function (text) { return zh[text] || ''; },
+            };
+          });
+          sentenceLoading = false;
+          return sentenceData;
+        });
+      }
+
+      function showLocked(feature) {
+        lockedFeature = feature;
+        if (engine) { engine.destroy(); engine = null; }
+        queue = [];
+        showItem(null, 0, 0);
+        setStatus(feature === 'advanced-words' ? '点播放解锁进阶词库' : '点播放解锁句子');
+      }
+
+      function finishRebuild() {
+        const wasPlaying = !!(engine && engine.playing);
         makeEngine();
         if (queue.length) {
           engine.index = 0; // 首句已展示，下一句从第 2 句开始
           showItem(queue[0], 0, queue.length);
-          setStatus(wasPlaying ? '已按新难度换好内容 · 点播放继续' : '点播放开始');
+          setStatus(wasPlaying ? '已换好内容 · 点播放继续' : '点播放开始');
         } else {
           showItem(null, 0, 0);
-          setStatus('暂无听力内容');
+          setStatus(activeTab === 'sentences' ? '暂无句子听源' : '暂无听力内容');
         }
       }
 
+      function rebuild() {
+        const tier = Difficulty.current();
+        const lv = Difficulty.LEVELS[tier];
+        els.badge.textContent = activeTab === 'words' ? (lv ? lv.name : '') : '句子 · VIP';
+        if (engine && engine.playing) engine.pause();
+        lockedFeature = '';
+        if (activeTab === 'words') {
+          // 进阶词库（S3）是 VIP：看得到但上锁
+          if (typeof WordBanks !== 'undefined' && WordBanks.isAdvanced(tier) && !allowed('advanced-words')) {
+            showLocked('advanced-words');
+            return;
+          }
+          if (!manifest) return;
+          queue = wordQueue();
+          finishRebuild();
+        } else {
+          if (!allowed('sentence-listen')) {
+            showLocked('sentence-listen');
+            return;
+          }
+          if (!sentenceData) {
+            els.text.textContent = '正在准备句子听单…';
+            els.cn.textContent = '';
+            els.counter.textContent = '第 0 / 0 句';
+            setStatus('点播放开始');
+            loadSentenceData().then(function (sources) {
+              if (sources && activeTab === 'sentences') rebuild();
+            });
+            return;
+          }
+          queue = Listen.buildSentenceQueue(sentenceData);
+          finishRebuild();
+        }
+      }
+
+      function setTab(tab) {
+        activeTab = tab;
+        els.tabWords.classList.toggle('active', tab === 'words');
+        els.tabSentences.classList.toggle('active', tab === 'sentences');
+        els.tabWords.setAttribute('aria-selected', String(tab === 'words'));
+        els.tabSentences.setAttribute('aria-selected', String(tab === 'sentences'));
+      }
+
+      els.tabWords.addEventListener('click', function () {
+        setTab('words');
+        rebuild();
+      });
+      els.tabSentences.addEventListener('click', function () {
+        if (allowed('sentence-listen')) {
+          setTab('sentences');
+          rebuild();
+          return;
+        }
+        if (typeof Vip === 'undefined') return;
+        Vip.load().then(function (p) {
+          payload = p;
+          if (!Vip.gate('sentence-listen', payload).allowed) {
+            Vip.showGate('sentence-listen', payload);
+            return;
+          }
+          setTab('sentences');
+          rebuild();
+        });
+      });
+
       els.play.addEventListener('click', function () {
+        if (lockedFeature && !allowed(lockedFeature)) {
+          if (typeof Vip !== 'undefined') Vip.showGate(lockedFeature, payload);
+          return;
+        }
         if (!engine || !queue.length) return;
         if (engine.playing) {
           engine.pause();
@@ -364,11 +519,13 @@
       setInterval(updateCountdown, 500);
 
       Difficulty.resolve();
-      Difficulty.onChange(function () {
-        rebuild();
-      });
+      Difficulty.onChange(function () { rebuild(); });
       markTimer();
       rebuild();
+
+      if (typeof Vip !== 'undefined') {
+        Vip.load().then(function (p) { payload = p; rebuild(); });
+      }
 
       fetch(MANIFEST_URL)
         .then(function (r) {
