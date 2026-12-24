@@ -29,6 +29,8 @@
   .title { flex: 1; min-width: 0; }
   .title h1 { font-size: 26px; color: #fff; line-height: 1.2; letter-spacing: .5px; }
   .title p { font-size: 14px; color: #a7c8f2; margin-top: 5px; }
+  .header-side { flex: none; }
+  .header-side .account-pill { color: var(--navy); }
 
   .route-card {
     background: var(--paper); border: 3px solid var(--navy); border-radius: 26px;
@@ -195,6 +197,7 @@
         <h1>CCmama 免费游戏</h1>
         <p>跟着路线一站一站学 · 打开就能玩，不用注册</p>
       </div>
+      <div class="header-side"><div id="account-pill" data-account-pill></div></div>
     </header>
 
     <section class="route-card">
@@ -226,7 +229,8 @@
       <nav class="quick-links" aria-label="更多入口">
         <a class="quick-link" id="quick-freeplay" href="games.html">自由挑选游戏</a>
         <a class="quick-link" id="quick-results" href="report.html">看成果</a>
-        <span class="quick-link disabled" id="quick-login" aria-disabled="true">登录注册<small>即将上线</small></span>
+        <!-- 同域接口可用时：未登录显示「登录 / 注册」；已登录这格变成「我的成果 · 会员」跳 /account -->
+        <span class="quick-link disabled" id="quick-login" aria-disabled="true">登录 / 注册<small>即将上线</small></span>
       </nav>
       <p class="how-entry"><a href="how.html">怎么学 · 给监护人看 →</a></p>
     </section>
@@ -240,6 +244,7 @@
   <script src="shared/difficulty.js?v=15"></script>
   <script src="shared/route.js?v=2"></script>
   <script src="shared/learn-card.js?v=1"></script>
+  <script src="shared/account-pill.js?v=1"></script>
   <script>
     // 路线首页接线：4 站路线图 + 吉祥物站当前站 + 今日一步大按钮 + 3 个小入口
     (function () {
@@ -334,6 +339,22 @@
             if (typeof Difficulty !== 'undefined') Difficulty.skipPlacement(localStorage, Route.profile(localStorage));
             render();
           });
+        }
+        function renderQuickLogin(model) {
+          const cur = document.getElementById('quick-login');
+          if (!cur || typeof AccountPill === 'undefined') return;
+          const q = AccountPill.quickLinkModel(model);
+          if (q.available) {
+            cur.outerHTML = '<a class="quick-link" id="quick-login" href="' + q.href + '">'
+              + q.text + '<small>' + q.sub + '</small></a>';
+          } else {
+            cur.outerHTML = '<span class="quick-link disabled" id="quick-login" aria-disabled="true">'
+              + q.text + '<small>' + q.sub + '</small></span>';
+          }
+        }
+        const pillEl = document.getElementById('account-pill');
+        if (pillEl && typeof AccountPill !== 'undefined') {
+          AccountPill.mount(pillEl, { onModel: renderQuickLogin });
         }
         render();
         window.addEventListener('pageshow', render);

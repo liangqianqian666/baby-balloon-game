@@ -19,7 +19,7 @@ CCmama 免费游戏站：打开就能玩，**不用注册、无账号**；学习
 index.html          路线首页（学习路线 4 站 + 今日一步大按钮 + 3 个小入口）
 games.html          自由挑选游戏页（按站分组的全部游戏 + 定级小测）
 how.html            「怎么学 · 给监护人看」页（4 站道理 / VIP 内容 / 跨设备说明）
-shared/             跨游戏共享：route.js 学习路线纯逻辑、learn-card.js「能学到什么」通用卡片、difficulty.js 后台难度层（自动配档/定级/微调/预设）、promo.js 推广位、brand/ 品牌图、icons/ 游戏卡片封面
+shared/             跨游戏共享：route.js 学习路线纯逻辑、learn-card.js「能学到什么」通用卡片、account-pill.js 登录/账号入口挂件、difficulty.js 后台难度层（自动配档/定级/微调/预设）、promo.js 推广位、brand/ 品牌图、icons/ 游戏卡片封面
 tests/              根单测（公共档位层；node --test tests/*.test.js）
 games/pop-balloon/  气球游戏（自包含：页面/JS/资源/工具/测试/文档）
 games/sentence-game/ 句型拼图游戏（自包含：页面/JS/资源/工具/测试/文档）

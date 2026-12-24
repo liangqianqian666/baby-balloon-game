@@ -356,7 +356,7 @@ test('路线首页接线：路线图 / 大按钮 / 3 个小入口都在；旧 8 
   assert.ok(/shared\/mascot\.js\?v=\d+/.test(html), '缺 shared/mascot.js');
   assert.ok(html.includes('href="games.html"'), '缺自由挑选游戏入口');
   assert.ok(html.includes('href="report.html"'), '缺看成果入口');
-  assert.ok(html.includes('登录注册'), '缺登录注册占位入口');
+  assert.ok(html.includes('登录 / 注册'), '缺登录 / 注册入口');
   // 旧结构已撤
   ['tier-widget', 'tier-chip', 'today-quests', 'rec-card-slot', 'mascot-buddy" id', 'data-game=', 'data-promo=', 'shared/promo.js', 'printables.html', 'href="listen.html"'].forEach((needle) => {
     assert.ok(html.indexOf(needle) < 0, '首页不应再有旧结构: ' + needle);
