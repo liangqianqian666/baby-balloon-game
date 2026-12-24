@@ -10,6 +10,10 @@ const UI = {
     this.els.profileList = document.getElementById('profile-list');
     this.els.progress = document.getElementById('progress');
     this.els.stage = document.getElementById('stage-cc');
+    this.els.caption = document.getElementById('stage-caption');
+    this.els.captionTag = document.getElementById('caption-tag');
+    this.els.captionEn = document.getElementById('caption-en');
+    this.els.captionCn = document.getElementById('caption-cn');
     this.els.options = document.getElementById('options');
     this.els.replay = document.getElementById('btn-replay');
     this.els.skip = document.getElementById('btn-skip');
@@ -82,6 +86,9 @@ const UI = {
     if (!item) return;
     this.els.progress.textContent = (session.index + 1) + ' / ' + session.items.length;
     this.resetStage();
+    this.hideCaption();
+    // 点对揭晓：舞台下方出现英文 + 中文短语字幕（答错由 main 调 showCaption 说明点错的是哪张）
+    if (session.revealed) this.showCaption(item.targetId);
     // 趁听口令的空档预载目标动图，点对揭晓时不白屏
     PHRASES[item.targetId].steps.forEach((step) => { new Image().src = ACTIONS[step].anim; });
     const wrong = ActionSession.wrongIds(session);
@@ -108,6 +115,22 @@ const UI = {
       });
       container.appendChild(card);
     });
+  },
+
+  // 舞台下方字幕：英文短语 + 中文释义；tag 为可选小标签（答错时「Try again! 这张是」）
+  showCaption(phraseId, tag) {
+    const c = this.els.caption;
+    const p = PHRASES[phraseId];
+    if (!c || !p) return;
+    this.els.captionTag.hidden = !tag;
+    this.els.captionTag.textContent = tag || '';
+    this.els.captionEn.textContent = p.text;
+    this.els.captionCn.textContent = p.cn || '';
+    c.hidden = false;
+  },
+
+  hideCaption() {
+    if (this.els.caption) this.els.caption.hidden = true;
   },
 
   // 点错：该卡抖一下变灰（重渲染已禁用；这里只补抖一下的动画类）

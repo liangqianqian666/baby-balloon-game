@@ -23,8 +23,8 @@ games/action-stage/
 
 ## 架构模式
 - 数据层（config/actions/phrases/rounds）→ 会话层（state）→ 渲染层（ui）→ 胶水（main）；纯函数可单测
-- 听音辨图：语音说动作短语 → 台下 2–3 张 CC 动作卡（两连并排两张图）→ 点对揭晓：CC 按 steps 顺序播动作循环动图（透明 WebP，单步循环 2 圈 / 两连每段 1 圈，共 ≈2.8s）并与语音 `Great!` + 短语同时播 → 两者都放完停 0.3s 自动下一题（点屏跳过）
-- 点错不挫败：错卡变灰禁用、抖一下、语音重说目标短语，继续选；「换一个」跳过当前题不记练习
+- 听音辨图：语音说动作短语 → 台下 2–3 张 CC 动作卡（两连并排两张图）→ 点对揭晓：CC 按 steps 顺序播动作循环动图（透明 WebP，单步循环 2 圈 / 两连每段 1 圈，共 ≈2.8s）并与语音 `Great!` + 短语同时播 → 两者都放完停 0.3s 自动下一题（点屏跳过）；舞台下方字幕显示英文短语 + 中文释义
+- 点错不挫败：错卡变灰禁用、抖一下、语音重说目标短语，字幕用「Try again! 这张是 + 英文/中文」说明点错的卡是什么，继续选；「换一个」跳过当前题不记练习
 - 语音全部预录（iPad Chrome TTS 静音）；AudioManager 代际 token 打断 + 手势内解锁 AudioContext
 - 一局 6 题 → 结算层列出本局点对的短语 + 再玩一轮/回首页 + 进度页链接；幼儿主画面零文字零推广（进度页放 `action_parent` 推广位）
 - 首页档案沿用气球本机档案 key；一局结束写 `action-progress-<档案>`（局数 + 短语 count/lastPracticedAt，不存掌握度）
@@ -35,12 +35,12 @@ games/action-stage/
 |---|---|---|
 | config.js | 可调参数（题数/停留/动效时长/提示句）+ staging 存储隔离 | `CONFIG` |
 | actions.js | 12 个动作定义（cn 中文名 / img 姿势图 / anim 循环动图） | `ACTIONS` `COACH_IMG` |
-| phrases.js | 18 条动作短语（text/steps/tier）+ 档位短语池 + 共享动作数 | `PHRASES` `PHRASE_TIERS` `phrasesForTier` `sharedActionCount` |
+| phrases.js | 18 条动作短语（text 英文/cn 中文/steps/tier）+ 档位短语池 + 共享动作数 | `PHRASES` `PHRASE_TIERS` `phrasesForTier` `sharedActionCount` |
 | rounds.js | 抽样/洗牌/干扰项/一局构建（注入 rng） | `shuffleList` `sampleDistinct` `distractorsFor` `buildItem` `buildRound` |
 | state.js | 一局会话状态（pick/next/skip/wrongIds/done） | `ActionSession` |
 | progress.js | 本机档案 + 短语级进度存储（注入 storage） | `Progress` |
 | audio.js | 预录语音播放 + 预载一局语音 | `splitSentences` `AudioManager` |
-| ui.js | DOM 渲染与事件（动作卡、舞台动效、结算列表） | `UI` |
+| ui.js | DOM 渲染与事件（动作卡、舞台动图、字幕、结算列表） | `UI` |
 | main.js | 入口胶水：Difficulty 接入 + 口令流程 + 计时器 | — |
 
 ## 核心逻辑流

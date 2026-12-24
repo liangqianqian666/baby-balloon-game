@@ -55,8 +55,10 @@ def run() -> None:
         page = b.new_context(viewport={"width": 390, "height": 844}).new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
 
-        # 大厅
-        page.goto(base + "/index.html")
+        # 游戏列表：学习路线改版后在大厅 games.html，旧版在 index.html
+        page.goto(base + "/games.html")
+        if page.locator('.card[data-game="action"]').count() == 0:
+            page.goto(base + "/index.html")
         page.wait_for_selector('.card[data-game="action"]')
         page.screenshot(path=str(SHOTS / "lobby.png"))
         page.click('.card[data-game="action"]')
@@ -71,8 +73,18 @@ def run() -> None:
         wrong = page.evaluate("(() => { const it = ActionSession.current(session); return it.optionIds.find(id => id !== it.targetId); })()")
         page.click(f'.action-card[data-phrase="{wrong}"]')
         assert "is-wrong" in page.eval_on_selector(f'.action-card[data-phrase="{wrong}"]', "el => el.className")
-        page.click(f'.action-card[data-phrase="{current_target(page)}"]')
+        # 点错字幕：Try again! 这张是 + 点错卡的英文/中文
+        assert not page.evaluate("document.getElementById('stage-caption').hidden")
+        assert page.text_content("#caption-tag") == "Try again! 这张是"
+        assert page.text_content("#caption-en") == page.evaluate("(id) => PHRASES[id].text", wrong)
+        assert page.text_content("#caption-cn") == page.evaluate("(id) => PHRASES[id].cn", wrong)
+        target = current_target(page)
+        page.click(f'.action-card[data-phrase="{target}"]')
         assert page.evaluate("session.revealed")
+        # 答对字幕：目标短语英文 + 中文，无 Try again 标签
+        assert page.text_content("#caption-en") == page.evaluate("(id) => PHRASES[id].text", target)
+        assert page.text_content("#caption-cn") == page.evaluate("(id) => PHRASES[id].cn", target)
+        assert page.eval_on_selector("#caption-tag", "el => el.hidden")
         page.screenshot(path=str(SHOTS / "s1-revealed.png"))
         page.wait_for_timeout(450)
         assert page.text_content("#progress") == "2 / 6"
@@ -80,6 +92,7 @@ def run() -> None:
         page.click("#btn-skip")
         page.wait_for_timeout(120)
         assert page.text_content("#progress") == "3 / 6"
+        assert page.evaluate("document.getElementById('stage-caption').hidden")
         assert page.evaluate("session.practiced.length") == before
         for _ in range(4):
             page.wait_for_timeout(150)
