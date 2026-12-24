@@ -74,6 +74,13 @@ def seed_mastered(page, n):
     }""", n)
 
 
+def mock_vip(page, state: str = "trial"):
+    """静态冒烟服务没有账号端：把 /api/entitlement 拦成体验中，VIP 游戏页才放行。"""
+    labels = {"trial": "体验中", "member": "会员", "free": "免费"}
+    payload = {"authenticated": True, "state": state, "state_label": labels.get(state, ""), "expires_at": None, "expires_text": ""}
+    page.route("**/api/entitlement", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(payload)))
+
+
 def no_tier_ui(page):
     """4 个游戏页前台档位 / 试玩 / 解锁界面都已退场。"""
     return (
@@ -160,6 +167,7 @@ def check_balloon(browser, base, shots, rep, mastered, tier, mode, light):
 def check_sentence(browser, base, shots, rep, mastered, tier, per, label, mode):
     errs = []
     ctx, page = new_page(browser, errs)
+    mock_vip(page, "trial")
     page.goto(base + "/games/sentence-game/index.html")
     page.evaluate("localStorage.clear()")
     if mastered:
@@ -182,6 +190,7 @@ def check_sentence(browser, base, shots, rep, mastered, tier, per, label, mode):
 def check_action(browser, base, shots, rep, mastered, tier, options):
     errs = []
     ctx, page = new_page(browser, errs)
+    mock_vip(page, "trial")
     page.goto(base + "/games/action-stage/index.html")
     page.evaluate("localStorage.clear()")
     if mastered:

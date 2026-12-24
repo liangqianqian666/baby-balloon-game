@@ -42,7 +42,7 @@ CCmama 免费游戏站：打开就能玩、**不用注册、无账号**；学习
 ```
 index.html / games.html / how.html / README.md / LICENSE / NOTICE   — 路线首页 / 自由挑选游戏页 / 怎么学·给监护人看 + 站点说明
 listen.html / placement.html / report.html / printables.html — 听单熏听 / 定级小测 / 看成果（本周报告）/ 可打印奖励（根页）
-shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· learn-card.js 「能学到什么」通用卡片（每站 3 行 ≤12 字，VIP 解锁卡复用）· account-pill.js 登录/账号入口挂件（读同域 `/api/entitlement`；静态预览自动占位）· difficulty.js 后台难度层（自动配档/定级起点/监护人微调/预设）· promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
+shared/            — route.js 学习路线纯逻辑（4 站/过站/当前站/今日一步）· learn-card.js 「能学到什么」通用卡片（每站 3 行 ≤12 字，VIP 解锁卡复用）· account-pill.js 登录/账号入口挂件（读同域 `/api/entitlement`；静态预览自动占位）· vip.js 免费/VIP 门（VIP 游戏：动作舞台/句型拼图/自然拼读/AI 对话；未注册→注册引导、到期→解锁卡、体验中/会员→可玩）· difficulty.js 后台难度层（自动配档/定级起点/监护人微调/预设）· promo.js 推广位 · daily.js 每日小任务+按时间推荐 · listen.js 听单核心 · placement.js 定级核心 · report.js 周报聚合 · eye-rest.js 护眼休息提醒 · mascot.js 吉祥物挂件 · rec-banner.js 每局配套推荐 · brand/ 品牌图 · icons/ 自由挑选游戏页卡片封面与挂件装饰
 tests/             — 根单测（公共档位层等跨游戏逻辑；CI 与 pre-commit 都跑）
 games/pop-balloon/
   index.html / parent.html / stats.html     — 游戏主页 / 进度面板 / 统计面板
@@ -93,7 +93,7 @@ games/action-stage/
 - **自动检查**：仓库根 `node --test tests/*.test.js`（公共档位层）+ 各游戏目录内（`cd games/<game>`）跑 `node --test tests/*.test.js` + 各 JS 文件 `node --check` + `node tools/check-syntax-compat.js`（游戏与根 `shared/*.js` 各一份，CI `check.yml` 同步运行）；本地钩子 `git config core.hooksPath .githooks`（pre-commit 查暂存区 JS 语法 + iOS 语法兼容（含 shared）+ 单测（根 + 各游戏）+ 暂存区缓存版本检查（`STAGED=1`，不受工作区并行改动干扰））
 - **真机问题**：先问清 4 项再动手——iPadOS 版本（设置→通用→关于本机）/ 正式站还是 staging / 完全失效还是偶发 / 屏幕顶部是否有白底红字 `ERROR:`（首页自带启动期错误提示层）
 - **真机复现**：优先本机复现（`?input=touch` 或 Chrome DevTools 设备模拟）；需看 iPad 控制台时用 Safari Web Inspector（iPad 设置→Safari→高级→网页检查器 + Mac Safari 开发菜单）
-- **UI 冒烟**：先跑 `python3 tools/ui-smoke.py`（起本地服务 + 系统 Chrome headless，走 pop-balloon 泡泡枪/经典流程并截图到 `/tmp/pop-balloon-smoke`；改游戏界面后必跑；戳气球进关后等 ~1.2s 再点——气球淡入 + 免疫帧，通关回首页等 ~3.5s）；档位相关改动再跑 `python3 tools/difficulty-smoke.py`（三档 × 三游戏 + 试玩/解锁/开通 + `?s=` 深链 + staging 隔离，截图到 `/tmp/difficulty-smoke`）；别的游戏或临时流程用 Playwright（系统 Chrome、**headless**）按 390×844 走，要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
+- **UI 冒烟**：先跑 `python3 tools/ui-smoke.py`（起本地服务 + 系统 Chrome headless，走 pop-balloon 泡泡枪/经典流程并截图到 `/tmp/pop-balloon-smoke`；改游戏界面后必跑；戳气球进关后等 ~1.2s 再点——气球淡入 + 免疫帧，通关回首页等 ~3.5s）；档位相关改动再跑 `python3 tools/difficulty-smoke.py`（三档 × 三游戏 + 试玩/解锁/开通 + `?s=` 深链 + staging 隔离，截图到 `/tmp/difficulty-smoke`）；VIP 门改动跑 `python3 tools/vip-smoke.py`（起 ccmama-cloud 挂免费站到 /，走 未注册→注册→7 天体验→到期→解锁卡，截图 `/tmp/vip-smoke`）；别的游戏或临时流程用 Playwright（系统 Chrome、**headless**）按 390×844 走，要快跑可 `page.evaluate` 里 `AudioManager.speak = (t, cb) => cb && cb()`、`CONFIG.nextSentenceDelayMs = 60`；别依赖 headed 窗口（会被误关，报 TargetClosedError）
 
 ## TODO（手动）
 - [x] GitHub 给 main 设 Ruleset 禁止直推（2026-08 完成）

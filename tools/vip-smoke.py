@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""VIP 门同域冒烟：起 ccmama-cloud（挂免费游戏站到 /）→ 未注册 → 注册 → 7 天体验 → 到期 → 解锁卡。
+
+依赖：python3 + playwright（系统 Chrome，headless）+ 同级仓库 ../ccmama-cloud（含 .venv）。
+用法：python3 tools/vip-smoke.py [--shots /tmp/vip-smoke]
+"""
+import argparse
+import os
+import shutil
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLOUD_DIR = os.path.normpath(os.path.join(ROOT, "..", "ccmama-cloud"))
+CLOUD_PY = os.path.join(CLOUD_DIR, ".venv", "bin", "python")
+
+
+class Report:
+    def __init__(self):
+        self.failed = []
+
+    def check(self, ok, msg):
+        print(("PASS " if ok else "FAIL ") + msg)
+        if not ok:
+            self.failed.append(msg)
+
+
+def free_port() -> int:
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def start_cloud(tmp: str, port: int):
+    env = dict(os.environ)
+    env.update({
+        "CC_CLOUD_DB": os.path.join(tmp, "vip-smoke.db"),
+        "CC_FREEGAME_DIR": ROOT,
+        "CC_COOKIE_SECURE": "false",
+        "CC_FORCE_HTTPS": "false",
+        "CC_BIND_HOST": "127.0.0.1",
+        "CC_BIND_PORT": str(port),
+        "PYTHONPATH": os.path.join(CLOUD_DIR, "src"),
+    })
+    proc = subprocess.Popen(
+        [CLOUD_PY, "-m", "ccmama_cloud.main"],
+        cwd=tmp,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.STDOUT,
+    )
+    deadline = time.time() + 20
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError("ccmama-cloud 启动失败")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=1) as r:
+                if r.status == 200:
+                    return proc, env["CC_CLOUD_DB"]
+        except Exception:
+            time.sleep(0.2)
+    proc.terminate()
+    raise RuntimeError("ccmama-cloud 健康检查超时")
+
+
+def expire_account(db_path: str, phone: str) -> None:
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE accounts SET entitlement_expires_at = 1.0, signup_trial_expires_at = 1.0"
+        " WHERE phone = ?",
+        (phone,),
+    )
+    conn.commit()
+    conn.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--shots", default="/tmp/vip-smoke", help="截图输出目录")
+    args = ap.parse_args()
+    if not os.path.exists(CLOUD_PY):
+        print(f"跳过：找不到 {CLOUD_PY}（需要同级 ccmama-cloud 仓库与 .venv）")
+        return 0
+    os.makedirs(args.shots, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="vip-smoke-")
+    port = free_port()
+    base = f"http://127.0.0.1:{port}"
+    proc = None
+    rep = Report()
+    try:
+        proc, db_path = start_cloud(tmp, port)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, channel="chrome")
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+            page = ctx.new_page()
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)))
+
+            # 1) 未注册：路线首页右上角显示「登录 / 注册」；自由挑选页 VIP 卡上锁；点击 → 注册引导
+            page.goto(base + "/index.html")
+            page.wait_for_function("document.querySelector('#account-pill') && document.querySelector('#account-pill').textContent.indexOf('登录 / 注册') >= 0", timeout=5000)
+            rep.check(True, "路线首页右上角显示「登录 / 注册」")
+            page.screenshot(path=os.path.join(args.shots, "guest-route.png"))
+
+            page.goto(base + "/games.html")
+            page.wait_for_selector("#games-root .card[data-vip]")
+            page.wait_for_function("document.querySelector('.card[data-game=\"sentence\"]').classList.contains('locked')", timeout=5000)
+            rep.check(page.locator('.card[data-game="sentence"] .vip-badge').count() == 1, "句型拼图卡片有 VIP 标记")
+            rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "注册后玩 →", "未注册：VIP 卡片按钮为「注册后玩 →」")
+            rep.check(not page.locator('.card[data-game="balloon"]').evaluate("el => el.classList.contains('locked')"), "免费卡片（戳气球）不上锁")
+            page.screenshot(path=os.path.join(args.shots, "guest-games.png"))
+            page.locator('.card[data-game="sentence"]').click()
+            page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
+            gate_text = page.locator("#vip-gate").inner_text()
+            rep.check("注册就送 7 天 VIP 体验" in gate_text, "未注册点 VIP 游戏 → 注册引导（送 7 天体验）")
+            rep.check(page.locator("#vip-gate .learn-card").count() == 1 and page.locator("#vip-gate .learn-card li").count() == 3, "注册引导复用「能学到什么」卡片（3 行）")
+            rep.check(page.locator("#vip-primary").get_attribute("href") == "/register", "注册引导主按钮去 /register")
+            page.screenshot(path=os.path.join(args.shots, "guest-register-guide.png"))
+            page.locator("#vip-secondary").click()
+            page.wait_for_timeout(150)
+            rep.check(page.locator("#vip-gate").count() == 0, "「先玩免费的」关闭引导留在自由挑选页")
+
+            # 2) 注册 → 7 天体验生效
+            page.goto(base + "/register")
+            page.fill('input[name="phone"]', "13800138000")
+            page.fill('input[name="password"]', "secret1")
+            page.fill('input[name="password2"]', "secret1")
+            page.click('button[type="submit"]')
+            page.wait_for_url("**/account", timeout=5000)
+            rep.check("体验中" in page.locator("main").inner_text(), "注册后账号页显示体验中")
+
+            page.goto(base + "/index.html")
+            page.wait_for_function("document.querySelector('#account-pill') && document.querySelector('#account-pill').textContent.indexOf('我的账号') >= 0", timeout=5000)
+            rep.check(True, "登录后右上角显示「我的账号」")
+            rep.check("我的成果 · 会员" in page.locator("#quick-login").inner_text(), "首页小入口变成「我的成果 · 会员」")
+            rep.check(page.locator("#quick-login").get_attribute("href") == "/account", "「我的成果 · 会员」跳账号端 /account")
+            page.screenshot(path=os.path.join(args.shots, "trial-route.png"))
+
+            page.goto(base + "/games.html")
+            page.wait_for_function("document.querySelector('.card[data-game=\"sentence\"]').classList.contains('locked') === false", timeout=5000)
+            rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "开始玩 →", "体验中：VIP 卡片解锁显示「开始玩 →」")
+            page.locator('.card[data-game="sentence"]').click()
+            page.wait_for_selector("#play-screen, #home-screen", timeout=5000)
+            page.wait_for_timeout(500)
+            rep.check("#vip-gate" not in page.content() or page.locator("#vip-gate").count() == 0, "体验中进句型拼图不弹门")
+            rep.check("sentence-game" in page.url, "体验中可正常进入 VIP 游戏页")
+
+            # 3) 到期 → 解锁卡
+            expire_account(db_path, "13800138000")
+            page.goto(base + "/games.html")
+            page.wait_for_function("document.querySelector('.card[data-game=\"sentence\"]').classList.contains('locked')", timeout=5000)
+            rep.check(page.locator('.card[data-game="sentence"] .go').inner_text().strip() == "开通后玩 →", "到期：VIP 卡片变「开通后玩 →」")
+            page.locator('.card[data-game="sentence"]').click()
+            page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
+            unlock_text = page.locator("#vip-gate").inner_text()
+            rep.check("开通会员继续玩" in unlock_text, "到期点 VIP 游戏 → 解锁卡")
+            rep.check(page.locator("#vip-gate .learn-card").count() == 1, "解锁卡复用「能学到什么」卡片")
+            rep.check("开通会员" in page.locator("#vip-primary").inner_text(), "解锁卡有开通按钮")
+            rep.check("VIP：学习成果记在账号里，换手机换平板都在。未开通：只在这台设备上" in unlock_text, "解锁卡含跨设备说明")
+            page.screenshot(path=os.path.join(args.shots, "expired-unlock-card.png"))
+            page.locator("#vip-primary").click()
+            page.wait_for_url("**/membership", timeout=5000)
+            rep.check("月卡" in page.locator("main").inner_text() and "年卡" in page.locator("main").inner_text(), "解锁卡开通按钮进同域开通会员页")
+
+            # 4) 直接进 VIP 游戏页 URL 也会被拦
+            page.goto(base + "/games/action-stage/index.html")
+            page.wait_for_selector("#vip-gate", state="visible", timeout=5000)
+            rep.check("开通会员继续玩" in page.locator("#vip-gate").inner_text(), "到期直接打开动作舞台也被 VIP 门拦住")
+            page.locator("#vip-secondary").click()
+            page.wait_for_url("**/games.html", timeout=5000)
+            rep.check("games.html" in page.url, "关闭解锁卡回自由挑选页")
+
+            rep.check(not errs, f"VIP 门流程无页面报错 {errs}")
+            browser.close()
+    finally:
+        if proc is not None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except Exception:
+                proc.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    if rep.failed:
+        print(f"\n冒烟失败 {len(rep.failed)} 项：\n- " + "\n- ".join(rep.failed))
+        sys.exit(1)
+    print(f"\nVIP 门同域冒烟通过，截图在 {args.shots}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

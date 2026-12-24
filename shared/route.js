@@ -50,9 +50,9 @@ const Route = {
     },
     chat: {
       name: 'AI 对话', en: 'Say It!',
-      desc: '和 AI 英语教练开口聊一聊',
-      href: '', icon: 'shared/icons/chat.svg',
-      station: 'speak', available: false,
+      desc: '和 AI 英语教练开口聊一聊 · 站 4 敢开口直通对话页',
+      href: '/chat', icon: 'shared/icons/chat.svg',
+      station: 'speak',
     },
   },
 

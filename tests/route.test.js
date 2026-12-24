@@ -69,14 +69,19 @@ test('站定义契约：4 站顺序、名字、过站目标齐全；每站游戏
     assert.strictEqual(Route.GAMES[g].station, Route.STATIONS.find((s) => s.games.indexOf(g) >= 0).id, g + ' 站归属不一致');
   });
 
-  // 可玩的游戏：页面文件与图标真实存在
+  // 可玩的游戏：站内页面文件与图标真实存在；同域账号端路由（/chat）单独校验
   Object.keys(Route.GAMES).forEach((g) => {
     const meta = Route.GAMES[g];
     if (meta.available === false) return;
     const page = meta.href.split('?')[0];
-    assert.ok(fs.existsSync(path.join(root, page)), g + ' 页面不存在: ' + page);
+    if (page.charAt(0) === '/') {
+      assert.ok(['/chat'].indexOf(page) >= 0, g + ' 同域路由不在白名单: ' + page);
+    } else {
+      assert.ok(fs.existsSync(path.join(root, page)), g + ' 页面不存在: ' + page);
+    }
     assert.ok(fs.existsSync(path.join(root, meta.icon)), g + ' 图标不存在: ' + meta.icon);
   });
+  assert.strictEqual(Route.GAMES.chat.href, '/chat', '站 4 敢开口直通对话页');
 });
 
 test('数据契约：句型拼图一局句数与 route.js 的 SENTENCES_PER_ROUND 一致', () => {
@@ -213,6 +218,20 @@ test('过站与当前站：站 1 到 30 词换站 2；站 2 要口令 12 + 句�
   assert.strictEqual(st.currentId, 'phonics');
   assert.strictEqual(st.stations[2].done, false);
   assert.strictEqual(st.stations[2].text, '拼读 17 / 18 词');
+
+  // 站 3 拼读 18 词过 → 站 4 敢开口直通对话页
+  storage = makeStorage({
+    'balloon-learning-data-Luna': JSON.stringify(masteredData(30)),
+    'action-progress-Luna': JSON.stringify({ rounds: 1, phrases }),
+    'sentence-progress-Luna': JSON.stringify({ rounds: 2, words: {} }),
+    'phonics-learning-data-Luna': ph(18),
+  });
+  ({ Route: R } = load({ storage }));
+  const speakStep = R.todayStep(storage, 'Luna', { now: new Date(2026, 11, 24, 9, 0, 0) });
+  assert.strictEqual(speakStep.stationId, 'speak');
+  assert.strictEqual(speakStep.game, 'chat');
+  assert.strictEqual(speakStep.href, '/chat');
+  assert.strictEqual(speakStep.available, true);
 
   // 站 4 聊满 5 分钟 → 全过
   storage = makeStorage({

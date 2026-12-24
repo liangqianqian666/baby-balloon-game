@@ -27,7 +27,7 @@ games/market-game/   迷你点餐 / 超市打包台（自包含：页面/JS/资�
 games/action-stage/  动作舞台：听动作短语点 CC 动作卡（自包含：页面/JS/资源/工具/测试/文档/进度页）
 .github/workflows/  CI（游戏检查）+ GitHub Pages 部署
 tools/release.sh    发布脚本（fetch/push 重试 + main 一致性校验后打 tag）
-tools/ui-smoke.py / tools/difficulty-smoke.py  无头 Chrome UI 冒烟（泡泡枪/经典；三档 × 三游戏 + 付费门 + staging）
+tools/ui-smoke.py / tools/difficulty-smoke.py / tools/vip-smoke.py  无头 Chrome UI 冒烟（泡泡枪/经典；定级+自动难度+微调；VIP 门同域 未注册→注册→体验→到期→解锁卡）
 tools/bump-version.js  改 JS/CSS 后一键把引用页的 ?v=N +1
 ```
 

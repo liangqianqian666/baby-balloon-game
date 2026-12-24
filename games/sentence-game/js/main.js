@@ -203,6 +203,8 @@ function startFromHome() {
 window.addEventListener('DOMContentLoaded', () => {
   preferredWords = parseWords(new URLSearchParams(location.search).get('words') || '');
   if (hasDifficulty()) Difficulty.resolve();
+  // VIP 门：读同域账号权益；未注册 → 注册引导，已注册到期 → 解锁卡
+  if (typeof Vip !== 'undefined') Vip.enforce('sentence', { fallbackHref: '../../games.html' });
   UI.init();
   UI.initRecord({
     onTap: () => {

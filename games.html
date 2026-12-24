@@ -48,6 +48,7 @@
 
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .card {
+    position: relative;
     display: flex; flex-direction: column;
     background: var(--paper); border: 3px solid var(--navy); border-radius: 24px;
     padding: 22px 20px 20px; min-height: 210px;
@@ -72,6 +73,13 @@
     background: #f6f8fc; border-color: #c7d1e0; color: #8a99b2; cursor: default; box-shadow: none;
   }
   .card.disabled h2, .card.disabled h2 small { color: #8a99b2; }
+  .vip-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--orange); border: 2px solid var(--navy); border-radius: 999px;
+    padding: 2px 8px; font-size: 10.5px; font-weight: 800; color: var(--navy);
+  }
+  .card.vip.locked { background: #f6f8fc; border-color: #9aa6ba; }
+  .card.vip.locked .go { background: #eef2f9; color: var(--muted); border-color: #c7d1e0; box-shadow: none; }
   .card.disabled .go.locked { background: #eef2f9; color: #8a99b2; border-color: #c7d1e0; box-shadow: none; }
 
   footer { margin-top: 26px; font-size: 12px; color: #8da7cf; text-align: center; line-height: 1.8; }
@@ -127,24 +135,48 @@
 
     <footer>学习记录只保存在本机浏览器，不上传 · 代码 MIT 开源（品牌素材除外，见 NOTICE）</footer>
   </main>
-  <script src="shared/route.js?v=2"></script>
+  <script src="shared/route.js?v=3"></script>
+  <script src="shared/learn-card.js?v=1"></script>
+  <script src="shared/vip.js?v=1"></script>
   <script>
     // 自由挑选游戏页接线：按学习路线的 4 站分组渲染全部游戏（数据来自 Route.STATIONS / Route.GAMES）
+    // VIP 游戏（动作舞台 / 句型拼图 / 自然拼读 / AI 对话）看得见但上锁：未注册 → 注册引导，已注册到期 → 解锁卡
     (function () {
+      let payload = null;
+
       function cardHtml(id) {
         const g = Route.GAMES[id];
         if (!g) return '';
         const soon = g.available === false;
+        const vip = typeof Vip !== 'undefined' && Vip.isVip(id);
+        const badge = vip ? '<span class="vip-badge">VIP</span>' : '';
         const icon = '<span class="icon" aria-hidden="true"><img src="' + g.icon + '" alt=""></span>';
         const info = '<span class="info"><h2><small>' + g.en + '</small>' + g.name + '</h2><p>' + g.desc + '</p></span>';
         if (soon) {
-          return '<div class="card disabled" data-game="' + id + '" aria-disabled="true">' + icon + info
+          return '<div class="card disabled" data-game="' + id + '" aria-disabled="true">' + badge + icon + info
             + '<span class="go locked">即将上线</span></div>';
         }
         const attrs = ' href="' + g.href + '" data-game="' + id + '"'
+          + (vip ? ' data-vip="1"' : '')
           + (id === 'shooter' ? ' id="card-shooter"' : '')
           + (g.touchOnly ? ' data-touch-only="1"' : '');
-        return '<a class="card"' + attrs + '>' + icon + info + '<span class="go">开始玩 →</span></a>';
+        return '<a class="card' + (vip ? ' vip' : '') + '"' + attrs + '>' + badge + icon + info
+          + '<span class="go">开始玩 →</span></a>';
+      }
+
+      function applyVip(p) {
+        payload = p;
+        if (typeof Vip === 'undefined') return;
+        document.querySelectorAll('#games-root .card[data-vip]').forEach((card) => {
+          const gate = Vip.gate(card.dataset.game, p);
+          card.classList.toggle('locked', !gate.allowed);
+          const go = card.querySelector('.go');
+          if (go) {
+            go.textContent = gate.allowed
+              ? '开始玩 →'
+              : (gate.kind === 'register' ? '注册后玩 →' : '开通后玩 →');
+          }
+        });
       }
 
       function render() {
@@ -159,6 +191,20 @@
         // 泡泡枪只支持触屏：电脑（非 coarse 指针）不显示这张卡
         if (!matchMedia('(pointer: coarse)').matches) {
           root.querySelectorAll('.card[data-touch-only]').forEach((c) => { c.style.display = 'none'; });
+        }
+        if (typeof Vip !== 'undefined') {
+          Vip.load().then(applyVip);
+          root.addEventListener('click', (e) => {
+            const card = e.target.closest ? e.target.closest('.card[data-vip]') : null;
+            if (!card) return;
+            const gate = Vip.gate(card.dataset.game, payload);
+            if (gate.allowed) return;
+            e.preventDefault();
+            Vip.load().then((p) => {
+              applyVip(p);
+              if (!Vip.gate(card.dataset.game, p).allowed) Vip.showGate(card.dataset.game, p);
+            });
+          });
         }
       }
 

@@ -175,6 +175,8 @@ function startFromHome() {
 
 window.addEventListener('DOMContentLoaded', () => {
   if (hasDifficulty()) Difficulty.resolve();
+  // VIP 门：读同域账号权益；未注册 → 注册引导，已注册到期 → 解锁卡
+  if (typeof Vip !== 'undefined') Vip.enforce('action', { fallbackHref: '../../games.html' });
   UI.init();
   AudioManager.init();
   refreshProfiles();

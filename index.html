@@ -242,13 +242,16 @@
   <script src="shared/mascot.js?v=1"></script>
   <script src="shared/daily.js?v=1"></script>
   <script src="shared/difficulty.js?v=15"></script>
-  <script src="shared/route.js?v=2"></script>
+  <script src="shared/route.js?v=3"></script>
   <script src="shared/learn-card.js?v=1"></script>
   <script src="shared/account-pill.js?v=1"></script>
+  <script src="shared/vip.js?v=1"></script>
   <script>
     // 路线首页接线：4 站路线图 + 吉祥物站当前站 + 今日一步大按钮 + 3 个小入口
     (function () {
       const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      let vippayload = null;
+      let currentStep = null;
 
       function render() {
         const storage = localStorage;
@@ -302,6 +305,7 @@
           if (typeof Daily !== 'undefined') daily = Daily.summary({ profile: profile, now: Date.now() });
         } catch (e) {}
         const step = Route.todayStep(storage, profile, { now: Date.now(), daily: daily });
+        currentStep = step;
         const btn = document.getElementById('today-step-btn');
         if (btn) { btn.textContent = step.label; btn.href = step.href; }
         const title = document.getElementById('today-step-title');
@@ -355,6 +359,20 @@
         const pillEl = document.getElementById('account-pill');
         if (pillEl && typeof AccountPill !== 'undefined') {
           AccountPill.mount(pillEl, { onModel: renderQuickLogin });
+        }
+        // 「开始今天这一步」指向 VIP 游戏时，未注册 → 注册引导，已注册到期 → 解锁卡
+        const stepBtn = document.getElementById('today-step-btn');
+        if (stepBtn && typeof Vip !== 'undefined') {
+          Vip.load().then((p) => { vippayload = p; });
+          stepBtn.addEventListener('click', (e) => {
+            if (!currentStep || !currentStep.available || !Vip.isVip(currentStep.game)) return;
+            if (Vip.gate(currentStep.game, vippayload).allowed) return;
+            e.preventDefault();
+            Vip.load().then((p) => {
+              vippayload = p;
+              if (!Vip.gate(currentStep.game, p).allowed) Vip.showGate(currentStep.game, p);
+            });
+          });
         }
         render();
         window.addEventListener('pageshow', render);
