@@ -49,7 +49,7 @@ freegame/
 3. 每帧：`update()`（手部→摆动→提示计时→停留命中）与 `renderer.draw()`（纯渲染）分离
 3b. 泡泡枪（仅 touch）：`bindShooterInput` 点按 → `requestFire`（`Shooter.pickBalloon` 宽容选球，点空白也能开火）→ 每帧 `_updateShooter` 调 `Shooter.step` 推进单发（aiming 平滑转向 → 发射后坐/闪光 → flying 落点跟随气球 → landed）→ `_resolveShot` 三路：correct→`onCorrect`、wrong→水花+`onWrong`、empty→只出水花不写记录；锁定期间 `canShooterFire` 拒绝新点击
 4. 答对：`onCorrect`→TRANSITION → **语音回调链**结束（roundId 校验）→ 补气球 + `pickTarget`→PLAYING
-5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING；通关：星满→COMPLETE→延迟回首页（`startNextLevel` 调 `Difficulty.markDone('balloon')` 点亮当前档 + 绿色提示条；试玩局 `useTrial` 不点亮并弹 `Difficulty.showUnlockCard`；S3 未开通时游戏内显示「试玩局」标识，试玩已用点专题直接进解锁卡）
+5. 答错：抖动 + streak 清零 + 语音锁，保持 PLAYING（S2/S3 答错语音末尾补「意思是××」，等播完再触发提示）；通关：星满→COMPLETE→延迟回首页（`startNextLevel` 调 `Difficulty.markDone('balloon')` 点亮当前档 + 绿色提示条；试玩局 `useTrial` 不点亮并弹 `Difficulty.showUnlockCard`；S3 未开通时游戏内显示「试玩局」标识，试玩已用点专题直接进解锁卡）
 6. 拆除：回首页 `setState(IDLE)` + `stopLoop()`；`pagehide` → destroy + Camera.stop + flush
 
 ## 数据流
@@ -58,7 +58,7 @@ freegame/
 - 语音：句子 → `voices/manifest.json` 查文件 → fetch + decodeAudioData 缓存 → BufferSource 依次播；缺条目才回退 speechSynthesis（iPad Chrome TTS 静音，开局 `preloadLevel` 预热）；预录由 `tools/gen-voices.py` 用 CosyVoice（`longshanshan_v3` 龙闪闪）离线合成
 - staging 隔离：路径含 `-dev` 时 Storage 读写自动加 `stag:` 前缀（config.js 顶部，与正式站同域）
 - 档位：`shared/difficulty.js`（config.js 后加载）按本机档案存 `freegame-tier/journey/trial-<档案>` + `freegame-entitlement`；本游戏 `gameId='balloon'`（大厅泡泡枪卡同 ID）
-- 旋钮：S1 同类干扰/2s 轻提示+中文/8 帧/容错 1.9×；S2 同类/4s/12 帧/1.6×（与历史默认一致）；S3 形近近音/6s/16 帧/1.3×/错题回流；全部按局读预设，不写回 CONFIG
+- 旋钮：S1 同类干扰/2s 轻提示+中文/8 帧/容错 1.9×；S2 同类/4s/12 帧/1.6×（与历史默认一致）；S3 形近近音/6s/16 帧/1.3×/错题回流；S2/S3 答错语音补中文释义（showCnHint=false 时）；全部按局读预设，不写回 CONFIG
 - 渲染：Canvas 2D 单层（视频镜像背景 → 星星瓶 → 气球 → 特效 → 手光标）；DOM 仅提示/计分，由 UI 垫片读写
 - 移动端（touch）：气球 2×2 网格 + 大半径（`balloonRadiusTouch`）；桌面有摄像头画全屏镜像，无摄像头降级 CCmama 夜空场景（深蓝渐变天幕/星点/月牙/描边纸云山丘）
 - 视觉：首页与游戏内统一 CCmama 品牌（`ccmamaenglish/docs/BRAND.md` 色板 + `assets/brand/` 徽章/字标 + `assets/icons/` 专题封面/按钮 SVG；词条图实拍优先、无实拍用品牌扁平 SVG（`assets/images/`），不用 emoji；style.css `:root` 变量与画布色值同步）

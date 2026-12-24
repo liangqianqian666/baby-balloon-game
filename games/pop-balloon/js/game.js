@@ -361,13 +361,13 @@ class Game {
       this.hintTimer++;
       const lightFrames = this.preset ? this.preset.hintLightFrames : CONFIG.hint.lightFrames;
       const strongFrames = this.preset ? this.preset.hintStrongFrames : CONFIG.hint.strongFrames;
-      // 轻提示：正确气球开始闪烁 + 提示文字（中文提示是否播报看 showCnHint）
-      if (this.hintTimer === lightFrames && this.hintLevel < 1) {
+      // 轻提示：正确气球开始闪烁 + 提示文字（中文提示是否播报看 showCnHint）；答错播报中先等它说完
+      if (this.hintTimer >= lightFrames && this.hintLevel < 1 && !this._speaking) {
         this.hintLevel = 1;
         this._showChineseHint();
       }
       // 强提示：正确气球高亮箭头指向
-      if (this.hintTimer === strongFrames && this.hintLevel < 2) {
+      if (this.hintTimer >= strongFrames && this.hintLevel < 2 && !this._speaking) {
         this.hintLevel = 2;
         AudioManager.speakGeneric('Here!');
       }
@@ -499,14 +499,16 @@ class Game {
     AudioManager.playWrong();
     this._speaking = true;
     const round = this.roundId;
-    const wrongText = 'No! ' + this.level.wrongSay(balloon.item, this.targetItem);
+    // S2/S3 平时不念中文，答错时补一句中文释义帮孩子找到目标（S1 提示自带中文，不用补）
+    const cnOnWrong = !!(this.targetItem.cn && this.preset && this.preset.showCnHint === false);
+    const wrongText = 'No! ' + this.level.wrongSay(balloon.item, this.targetItem) + (cnOnWrong ? ` 意思是${this.targetItem.cn}` : '');
     AudioManager.speakGeneric(wrongText, () => {
       if (round === this.roundId) this._speaking = false; // 过期回调不动新回合的锁
     });
-    // 兜底：TTS 回调丢失时自动解锁，避免答错反馈被永久禁用（同类 bug）
+    // 兜底：TTS 回调丢失时自动解锁，避免答错反馈被永久禁用（同类 bug）；补了中文的语音更长
     this._setTimeout(() => {
       if (round === this.roundId) this._speaking = false;
-    }, CONFIG.wrongSpeechTimeoutMs);
+    }, CONFIG.wrongSpeechTimeoutMs + (cnOnWrong ? 2000 : 0));
   }
 
   // 触屏短按（未蓄满就松手）：提示"多按一会儿"
